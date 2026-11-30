@@ -93,6 +93,7 @@
         <div class="col-md-4 mb-4">
             <div class="card shadow-sm menu-card">
                 <div class="card-body">
+
                     <h5 class="card-title">Publicações</h5>
 
                     <button class="btn btn-primary"
@@ -104,14 +105,51 @@
                     </button>
 
                     <div class="collapse mt-3" id="submenuPublicacoes">
+
                         <ul class="list-group">
+
+                            <!-- Publicação principal -->
                             <li class="list-group-item">
-                                <a href="{% url 'registry_of_publication' %}">Cadastrar Publicação</a>
+                                <strong>Publicação</strong>
+                                <div class="mt-2">
+                                    <a href="{% url 'registry_of_publication' %}">Cadastrar Publicação</a>
+                                    <br>
+                                    <a href="{% url 'list_of_publications' %}">Listar Publicações</a>
+                                </div>
                             </li>
+
+                            <!-- Livros -->
                             <li class="list-group-item">
-                                <a href="{% url 'list_of_publications' %}">Listar Publicações</a>
+                                <strong>Livros</strong>
+                                <div class="mt-2">
+                                    <a href="{% url 'registry_of_book' %}">Cadastrar Livro</a>
+                                    <br>
+                                    <a href="{% url 'list_of_books' %}">Listar Livros</a>
+                                </div>
                             </li>
+
+                            <!-- Revistas -->
+                            <li class="list-group-item">
+                                <strong>Revistas</strong>
+                                <div class="mt-2">
+                                    <a href="{% url 'registry_of_magazine' %}">Cadastrar Revista</a>
+                                    <br>
+                                    <a href="{% url 'list_of_magazines' %}">Listar Revistas</a>
+                                </div>
+                            </li>
+
+                            <!-- Folhetos -->
+                            <li class="list-group-item">
+                                <strong>Folhetos</strong>
+                                <div class="mt-2">
+                                    <a href="{% url 'registry_of_leaflet' %}">Cadastrar Folheto</a>
+                                    <br>
+                                    <a href="{% url 'list_of_leaflets' %}">Listar Folhetos</a>
+                                </div>
+                            </li>
+
                         </ul>
+
                     </div>
                 </div>
             </div>

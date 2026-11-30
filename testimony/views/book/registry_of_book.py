@@ -1,20 +1,36 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 
-from testimony.models import Book
+from testimony.models import Publication, Book
 
 
 def registry_of_book(request):
 
+    publications = Publication.objects.exclude(
+        id__in=Book.objects.values_list('id', flat=True)
+    )
+
     if request.method == 'POST':
 
+        publication_id = request.POST.get('publication_id')
+        chapter_quantity = request.POST.get('chapter_quantity')
+
+        # Retrieve existing publication
+        publication = get_object_or_404(
+            Publication,
+            id=publication_id
+        )
+
+        # Retrieve inherited publication data
+        description = publication.description
+        year = publication.year
+
+        # Create Book using the existing parent record
         book = Book(
-            id=request.POST.get('id').strip(),
-            description=request.POST.get('description').strip(),
-            year=int(request.POST.get('year')),
-            chapter_quantity=int(
-                request.POST.get('chapter_quantity')
-            )
+            publication_ptr=publication,
+            description=description,
+            year=year,
+            chapter_quantity=int(chapter_quantity)
         )
 
         book.save()
@@ -29,5 +45,8 @@ def registry_of_book(request):
 
     return render(
         request,
-        'testimony/book/registry/registry_of_book.html'
+        'testimony/book/registry/registry_of_book.html',
+        {
+            'publications': publications
+        }
     )

@@ -2,7 +2,8 @@
 {% load static %}
 
 <main class="container mt-5">
-    <h2 class="mb-4">Cadastro de Livro</h2>
+
+    <h2 class="mb-4">Cadastro de livro</h2>
 
     <!-- Notifications -->
     {% if messages %}
@@ -18,7 +19,7 @@
                         type="button"
                         class="btn-close"
                         data-bs-dismiss="alert"
-                        aria-label="Fechar">
+                        aria-label="Close">
                     </button>
 
                 </div>
@@ -29,57 +30,72 @@
     {% endif %}
 
     <form id="book-form" method="POST">
+
         {% csrf_token %}
 
         <div class="row mb-3">
-            <div class="col-md-3">
-                <label for="id" class="form-label">ID</label>
-                <input
-                    type="text"
-                    class="form-control"
-                    id="id"
-                    name="id"
-                    placeholder="Digite o ID"
-                    required
-                >
+
+            <!-- Publication -->
+            <div class="col-md-8">
+
+                <label for="publication" class="form-label">
+                    Publication
+                </label>
+
+                <select
+                    class="form-select"
+                    id="publication"
+                    name="publication_id"
+                    required>
+
+                    <option value="">Select a publication</option>
+
+                    {% for publication in publications %}
+
+                        <option value="{{ publication.id }}">
+                            {{ publication.description }} - {{ publication.year }}
+                        </option>
+
+                    {% empty %}
+
+                        <option value="" disabled>
+                            No publications available
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
             </div>
 
-            <div class="col-md-3">
-                <label for="description" class="form-label">Descrição</label>
-                <input
-                    type="text"
-                    class="form-control"
-                    id="description"
-                    name="description"
-                    placeholder="Digite a descrição"
-                    required
-                >
-            </div>
+            <!-- Chapter Quantity -->
+            <div class="col-md-4">
 
-            <div class="col-md-3">
-                <label for="year" class="form-label">Ano</label>
-                <input
-                    type="number"
-                    class="form-control"
-                    id="year"
-                    name="year"
-                    min="1900"
-                    max="2100"
-                    required
-                >
-            </div>
+                <label for="chapter-quantity" class="form-label">
+                    Chapter Quantity
+                </label>
 
-            <div class="col-md-3">
-                <label for="chapter-quantity" class="form-label">Quantidade de Capítulos</label>
                 <input
                     type="number"
                     class="form-control"
                     id="chapter-quantity"
                     name="chapter_quantity"
+                    placeholder="Enter chapter quantity"
                     min="1"
                     required
                 >
+
             </div>
+
         </div>
+
+        <!-- Buttons -->
+        <div class="d-flex gap-2">
+
+         
+
+        </div>
+
     </form>
+
 </main>

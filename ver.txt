@@ -8,6 +8,9 @@ list_person
 registry_of_person 
 registry_of_territory
 list_of_territories
+registry_of_publication
+list_of_publications
+
 
 
 
@@ -22,3 +25,122 @@ pip install pymysql
 
 
 
+<!-- Main content -->
+{% load static %}
+
+<main class="container mt-5">
+    <h2 class="mb-4">Cadastro de Livro</h2>
+
+    <!-- Notifications -->
+    {% if messages %}
+        {% for message in messages %}
+
+            {% if 'book' in message.tags %}
+
+                <div class="alert alert-{{ message.level_tag }} alert-dismissible fade show" role="alert">
+
+                    {{ message }}
+
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Fechar">
+                    </button>
+
+                </div>
+
+            {% endif %}
+
+        {% endfor %}
+    {% endif %}
+
+    <form id="book-form" method="POST">
+        {% csrf_token %}
+
+        <div class="row mb-3">
+            <div class="col-md-3">
+                <label for="id" class="form-label">ID</label>
+                <input
+                    type="text"
+                    class="form-control"
+                    id="id"
+                    name="id"
+                    placeholder="Digite o ID"
+                    required
+                >
+            </div>
+
+            <div class="col-md-3">
+                <label for="description" class="form-label">Descrição</label>
+                <input
+                    type="text"
+                    class="form-control"
+                    id="description"
+                    name="description"
+                    placeholder="Digite a descrição"
+                    required
+                >
+            </div>
+
+            <div class="col-md-3">
+                <label for="year" class="form-label">Ano</label>
+                <input
+                    type="number"
+                    class="form-control"
+                    id="year"
+                    name="year"
+                    min="1900"
+                    max="2100"
+                    required
+                >
+            </div>
+
+            <div class="col-md-3">
+                <label for="chapter-quantity" class="form-label">Quantidade de Capítulos</label>
+                <input
+                    type="number"
+                    class="form-control"
+                    id="chapter-quantity"
+                    name="chapter_quantity"
+                    min="1"
+                    required
+                >
+            </div>
+        </div>
+    </form>
+</main>
+
+from django.shortcuts import render, redirect
+from django.contrib import messages
+
+from testimony.models import Book
+
+
+def registry_of_book(request):
+
+    if request.method == 'POST':
+
+        book = Book(
+            id=request.POST.get('id').strip(),
+            description=request.POST.get('description').strip(),
+            year=int(request.POST.get('year')),
+            chapter_quantity=int(
+                request.POST.get('chapter_quantity')
+            )
+        )
+
+        book.save()
+
+        messages.success(
+            request,
+            "Livro cadastrado com sucesso!",
+            extra_tags="book"
+        )
+
+        return redirect('registry_of_book')
+
+    return render(
+        request,
+        'testimony/book/registry/registry_of_book.html'
+    )

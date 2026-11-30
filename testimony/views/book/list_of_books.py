@@ -2,6 +2,7 @@ from django.shortcuts import render
 
 from testimony.models import Book
 
+
 def list_of_books(request):
 
     books = Book.objects.order_by(
