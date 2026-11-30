@@ -48,6 +48,9 @@ from testimony.views.leaflet.list_of_leaflets import list_of_leaflets
 from testimony.views.study.registry_of_study import registry_of_study
 from testimony.views.study.list_of_studies import list_of_studies
 
+# Publication
+from testimony.views.publication.registry_of_publication import registry_of_publication
+from testimony.views.publication.list_of_publications import list_of_publications
 
 
 urlpatterns = [
@@ -57,43 +60,48 @@ urlpatterns = [
     # Homepage
     path('', homepage, name='homepage'),
 
-    # Cartas
+    # Letter
     path('letter/registry/', registry_of_letter, name='registry_of_letter'),
     path('letter/list/', list_of_letters, name='list_of_letters'),
 
-    # Territórios
+    # Territory
     path('territory/registry/', registry_of_territory, name='registry_of_territory'),
     path('territory/list/', list_of_territories, name='list_of_territories'),
 
-    # Entregas
+    # Letter Delivery
     path('letterdelivery/registry/', registry_of_letter_delivery, name='registry_of_letter_delivery'),
     path('letterdelivery/list/', list_of_letters_deliveries, name='list_of_letters_deliveries'),
 
-    #  Pessoas
+    #  Person
     path('person/registry/', registry_of_person, name='registry_of_person'),
     path('person/list/', list_of_persons, name='list_of_persons'),
 
-    #  Conversas
+    #  Conversation
     path('conversation/registry/', registry_of_conversation, name='registry_of_conversation'),
     path('conversation/list/', list_of_conversations, name='list_of_conversations'),
 
-    # Revistas
+    # Magazine
     path('magazine/registry/', registry_of_magazine, name='registry_of_magazine'),
     path('magazine/list/', list_of_magazines, name='list_of_magazines'),
 
-    #  Livros
+    #  Book
     path('book/registry/', registry_of_book, name='registry_of_book'),
     path('book/list/', list_of_books, name='list_of_books'),
 
-    # Vídeos
+    # Vídeo
     path('video/registry/', registry_of_video, name='registry_of_video'),
     path('video/list/', list_of_videos, name='list_of_videos'),
 
-    # Folhetos
+    # Leaflet
     path('leaflet/registry/', registry_of_leaflet, name='registry_of_leaflet'),
     path('leaflet/list/', list_of_leaflets, name='list_of_leaflets'),
 
-    # Estudos
+    # Estudy
     path('study/registry/', registry_of_study, name='registry_of_study'),
     path('study/list/', list_of_studies, name='list_of_studies'),
+
+    # Publication
+    path('publication/registry/', registry_of_publication, name='registry_of_publication'),
+    path('publication/list/', list_of_publications, name='list_of_publications'),
+    
 ]

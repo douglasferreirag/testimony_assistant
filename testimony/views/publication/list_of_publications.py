@@ -14,7 +14,7 @@ def list_of_publications(request):
 
     return render(
         request,
-        'testimony/list_of_publications.html',
+        'testimony/publication/list/list_of_publications.html',
         {
             'publications': publications
         }
