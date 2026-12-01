@@ -16,7 +16,8 @@ registry_of_magazine
 list_of_magazines
 registry_of_video
 list_of_videos
-
+list_of_letters_deliveries
+registry_of_letter_delivery
 
 
 

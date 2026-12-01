@@ -3,6 +3,8 @@ from django.shortcuts import (
     redirect
 )
 
+from django.contrib import messages
+
 from testimony.models import (
     Study,
     Conversation,
@@ -30,14 +32,20 @@ def registry_of_study(request):
             conversation=conversation,
             publication=publication,
             where_to_continue=request.POST.get(
-                'where_to_continue'
+                'continuation_point'
             )
         )
 
         study.save()
 
+        messages.success(
+            request,
+            'Estudo cadastrado com sucesso!',
+            extra_tags='study'
+        )
+
         return redirect(
-            'list_of_studies'
+            'registry_of_study'
         )
 
     conversations = (

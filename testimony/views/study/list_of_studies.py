@@ -9,6 +9,7 @@ def list_of_studies(request):
         Study.objects
         .select_related(
             'conversation',
+            'conversation__person',
             'publication'
         )
     )

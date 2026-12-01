@@ -3,31 +3,107 @@
 {% load static %}
 
 <main class="container mt-5">
-        <h2 class="mb-4">Cadastro de Estudo</h2>
-        
-        <form method="post">
-            {% csrf_token %}
-            <div class="row mb-3">
-                <div class="col-md-4">
-                    <label for="conversa_id" class="form-label">ID da Conversa</label>
-                    <select class="form-select" id="conversa_id" name="conversa_id" required>
-                        <option value="" selected disabled>Selecione a conversa</option>
-                        <!-- opções de conversas virão do backend -->
-                    </select>
+
+    <h2 class="mb-4">Cadastro de Estudo</h2>
+
+    <!-- Study messages -->
+    {% if messages %}
+        {% for message in messages %}
+            {% if 'study' in message.tags %}
+                <div class="alert alert-{{ message.level_tag }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
-                <div class="col-md-4">
-                    <label for="publicacao_id" class="form-label">ID da Publicação</label>
-                    <select class="form-select" id="publicacao_id" name="publicacao_id" required>
-                        <option value="" selected disabled>Selecione a publicação</option>
-                        <!-- opções de publicações virão do backend -->
-                    </select>
-                </div>
-                <div class="col-md-4">
-                    <label for="ondecontinuar" class="form-label">Onde Continuar</label>
-                    <input type="text" class="form-control" id="ondecontinuar" name="ondecontinuar" placeholder="Digite onde continuar" required>
-                </div>
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+
+    <form method="post" id="study-form">
+
+        {% csrf_token %}
+
+        <div class="row mb-3">
+
+            <!-- Conversa -->
+            <div class="col-md-4">
+
+                <label for="conversation_id" class="form-label">
+                    Conversa
+                </label>
+
+                <select
+                    class="form-select"
+                    id="conversation_id"
+                    name="conversation_id"
+                    required
+                >
+
+                    <option value="" selected disabled>
+                        Selecione a conversa
+                    </option>
+
+                    {% for conversation in conversations %}
+
+                        <option value="{{ conversation.id }}">
+                            {{ conversation.id }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
             </div>
 
-            
-        </form>
+            <!-- Publicação -->
+            <div class="col-md-4">
+
+                <label for="publication_id" class="form-label">
+                    Publicação
+                </label>
+
+                <select
+                    class="form-select"
+                    id="publication_id"
+                    name="publication_id"
+                    required
+                >
+
+                    <option value="" selected disabled>
+                        Selecione a publicação
+                    </option>
+
+                    {% for publication in publications %}
+
+                        <option value="{{ publication.id }}">
+                            {{ publication.description }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <!-- Ponto de continuação -->
+            <div class="col-md-4">
+
+                <label for="continuation_point" class="form-label">
+                    Onde Continuar
+                </label>
+
+                <input
+                    type="text"
+                    class="form-control"
+                    id="continuation_point"
+                    name="continuation_point"
+                    placeholder="Digite onde continuar"
+                    required
+                >
+
+            </div>
+
+        </div>
+
+    </form>
+
 </main>
