@@ -12,7 +12,8 @@ registry_of_publication
 list_of_publications
 registry_of_leaflet
 list_of_leaflets
-
+registry_of_magazine
+list_of_magazines
 
 
 

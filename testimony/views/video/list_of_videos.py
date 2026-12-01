@@ -7,6 +7,7 @@ def list_of_videos(request):
 
     videos = (
         Video.objects
+        .select_related('publication_ptr')
         .order_by('description')
     )
 
