@@ -17,7 +17,7 @@
                     <th>Descrição</th>
                     <th>Ano</th>
                     <th>Tamanho</th>
-                    <th>Base</th>
+                   
                 </tr>
             </thead>
 
@@ -29,8 +29,8 @@
                     <td>{{ leaflet.id }}</td>
                     <td>{{ leaflet.description }}</td>
                     <td>{{ leaflet.year }}</td>
-                    <td>{{ leaflet.size }}</td>
-                    <td>{{ leaflet.base }}</td>
+                    <td>{{  leaflet.get_size_display  }}</td>
+               
                 </tr>
 
                 {% empty %}

@@ -5,12 +5,12 @@ from .publication import Publication
 
 class Leaflet(Publication):
 
-    LARGE = 'LARGE'
-    SMALL = 'SMALL'
+    LARGE = 'Large'
+    SMALL = 'Small'
 
     SIZE_CHOICES = (
-        (LARGE, 'Large'),
-        (SMALL, 'Small')
+        (LARGE, 'Grande'),
+        (SMALL, 'Pequeno')
     )
 
     size = models.CharField(

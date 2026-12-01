@@ -1,41 +1,43 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 
-from testimony.models import Leaflet
+from testimony.models import Publication, Leaflet
 
 
 def registry_of_leaflet(request):
 
+    publications = Publication.objects.exclude(
+        id__in=Leaflet.objects.values_list('id', flat=True)
+    )
+
     if request.method == 'POST':
 
-        leaflet_id = request.POST.get('id').strip()
+        publication_id = request.POST.get('publication_id')
+        size = request.POST.get('size')
 
-        if Leaflet.objects.filter(id=leaflet_id).exists():
+        # Retrieve existing publication
+        publication = get_object_or_404(
+            Publication,
+            id=publication_id
+        )
 
-            messages.warning(
-                request,
-                'This leaflet is already registered!',
-                extra_tags='leaflet'
-            )
+        # Retrieve inherited publication data
+        description = publication.description
+        year = publication.year
 
-            return redirect('registry_of_leaflet')
-
+        # Create Leaflet using the existing parent record
         leaflet = Leaflet(
-            id=leaflet_id,
-            description=request.POST.get(
-                'description'
-            ).strip(),
-            year=int(
-                request.POST.get('year')
-            ),
-            size=request.POST.get('size')
+            publication_ptr=publication,
+            description=description,
+            year=year,
+            size=size
         )
 
         leaflet.save()
 
         messages.success(
             request,
-            'Leaflet successfully registered!',
+            'Folheto cadastrado com sucesso!',
             extra_tags='leaflet'
         )
 
@@ -43,5 +45,8 @@ def registry_of_leaflet(request):
 
     return render(
         request,
-        'testimony/leaflet/registry/registry_of_leaflet.html'
+        'testimony/leaflet/registry/registry_of_leaflet.html',
+        {
+            'publications': publications
+        }
     )
