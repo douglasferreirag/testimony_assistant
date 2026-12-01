@@ -1,13 +1,19 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 
-from testimony.models import Publication, Leaflet
+from testimony.models import Publication, Leaflet, Magazine, Book, Video
 
 
 def registry_of_leaflet(request):
 
     publications = Publication.objects.exclude(
+        id__in=Magazine.objects.values_list('id', flat=True)
+    ).exclude(
         id__in=Leaflet.objects.values_list('id', flat=True)
+    ).exclude(
+        id__in=Book.objects.values_list('id', flat=True)
+    ).exclude(
+        id__in=Video.objects.values_list('id', flat=True)
     )
 
     if request.method == 'POST':
@@ -17,7 +23,7 @@ def registry_of_leaflet(request):
 
         # Retrieve existing publication
         publication = get_object_or_404(
-            Publication,
+            publications,
             id=publication_id
         )
 

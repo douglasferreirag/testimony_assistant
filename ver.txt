@@ -10,6 +10,9 @@ registry_of_territory
 list_of_territories
 registry_of_publication
 list_of_publications
+registry_of_leaflet
+list_of_leaflets
+
 
 
 

@@ -1,24 +1,68 @@
-<!-- Conteúdo principal -->
+<!-- Main content -->
+
 {% load static %}
 
 <main class="container mt-5">
-        <h2 class="mb-4">Cadastro de Revista</h2>
-        
-        <form method="post">
-            {% csrf_token %}
-            <div class="row mb-3">
-                <div class="col-md-4">
-                    <label for="publication_id" class="form-label">ID</label>
-                    <input type="text" class="form-control" id="id" name="id" placeholder="Digite o ID" required>
+
+    {% if messages %}
+        {% for message in messages %}
+            {% if 'magazine' in message.tags %}
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    {{ message }}
+
+                    <button type="button" 
+                            class="btn-close" 
+                            data-bs-dismiss="alert" 
+                            aria-label="Close">
+                    </button>
                 </div>
-                <div class="col-md-4">
-                    <label for="descricao" class="form-label">Descrição</label>
-                    <input type="text" class="form-control" id="descricao" name="descricao" placeholder="Digite a descrição" required>
-                </div>
-                <div class="col-md-4">
-                    <label for="ano" class="form-label">Ano</label>
-                    <input type="number" class="form-control" id="ano" name="ano" min="1900" max="2100" required>
-                </div>
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+
+    <h2 class="mb-4">Cadastro de revistas</h2>
+
+    <form method="POST" id = "magazine-form">
+
+        {% csrf_token %}
+
+        <div class="row mb-3">
+
+            <!-- Publication -->
+            <div class="col-md-6">
+                <label for="publication_id" class="form-label">
+                    Publicação
+                </label>
+
+                <select class="form-select" id="publication_id" name="publication_id" required>
+                    <option value="">Selecione a publicação</option>
+
+                    {% for publication in publications %}
+                        <option value="{{ publication.id }}">
+                            {{ publication.id }} - {{ publication.description }} ({{ publication.year }})
+                        </option>
+                    {% endfor %}
+
+                </select>
             </div>
-        </form>
+
+            <!-- Magazine Type -->
+            <div class="col-md-6">
+                <label for="type" class="form-label">
+                    Tipo da revista
+                </label>
+
+                <select class="form-select" id="type" name="type" required>
+                    <option value="">Selecione o tipo da revista</option>
+                    <option value="AWAKE">Despertai</option>
+                    <option value="WATCHTOWER">A Sentinela</option>
+                </select>
+            </div>
+
+        </div>
+
+     
+
+    </form>
+
 </main>

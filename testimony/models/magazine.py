@@ -9,8 +9,8 @@ class Magazine(Publication):
     WATCHTOWER = 'WATCHTOWER'
 
     TYPE_CHOICES = (
-        (AWAKE, 'Awake!'),
-        (WATCHTOWER, 'The Watchtower')
+        (AWAKE, 'Despertai'),
+        (WATCHTOWER, 'A Sentinela')
     )
 
     type = models.CharField(
