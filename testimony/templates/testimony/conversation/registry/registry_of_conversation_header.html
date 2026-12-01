@@ -15,23 +15,43 @@
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav ms-auto">
 
+                  <!-- Register -->
                 <li class="nav-item">
-                    <a class="nav-link active" href="{% url 'registry_of_conversation' %}">
+
+                    <a
+                        class="nav-link"
+                        href="#"
+                        onclick="document.getElementById('conversation-form').requestSubmit(); return false;">
+
                         Cadastrar
+
                     </a>
+
                 </li>
 
+                <!-- Clear -->
                 <li class="nav-item">
-                    <a class="nav-link" href="#" onclick="document.getElementById('conversation-form').reset(); return false;">
+
+                    <a
+                        class="nav-link"
+                        href="#"
+                        onclick="document.getElementById('conversation-form').reset(); return false;">
+
                         Limpar
+
                     </a>
+
                 </li>
 
+                <!-- Home -->
                 <li class="nav-item">
+
                     <a class="nav-link" href="/">
                         Página Inicial
                     </a>
+
                 </li>
+
 
             </ul>
         </div>
