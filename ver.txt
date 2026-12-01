@@ -14,6 +14,9 @@ registry_of_leaflet
 list_of_leaflets
 registry_of_magazine
 list_of_magazines
+registry_of_video
+list_of_videos
+
 
 
 

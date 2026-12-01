@@ -1,7 +1,10 @@
 from django.shortcuts import (
     render,
-    redirect
+    redirect,
+    get_object_or_404
 )
+
+from django.contrib import messages
 
 from testimony.models import (
     Delivery,
@@ -14,32 +17,33 @@ def registry_of_letter_delivery(request):
 
     if request.method == 'POST':
 
-        letter = Letter.objects.get(
-            id=request.POST.get(
-                'id_letter'
-            )
+        letter = get_object_or_404(
+            Letter,
+            id=request.POST.get('letter_id')
         )
 
-        territory = Territory.objects.get(
-            id=request.POST.get(
-                'id_territory'
-            )
+        territory = get_object_or_404(
+            Territory,
+            id=request.POST.get('territory_id')
         )
 
         delivery = Delivery(
             letter=letter,
             territory=territory,
-            delivery_date=request.POST.get(
-                'delivery_date'
-            ),
-            location=request.POST.get(
-                'location'
-            )
+            delivery_date=request.POST.get('delivery_date'),
+            location=request.POST.get('location')
         )
 
         delivery.save()
 
-       
+        messages.success(
+            request,
+            'Entrega de carta cadastrada com sucesso!',
+            extra_tags='letter_delivery'
+        )
+
+        return redirect('registry_of_letter_delivery')
+
     letters = Letter.objects.all()
 
     territories = Territory.objects.all()
