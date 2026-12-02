@@ -1,0 +1,92 @@
+<!-- Main content -->
+{% load static %}
+
+<main class="container mt-5">
+
+    <h2 class="mb-4">Listagem de Relatórios Mensais</h2>
+
+    <!-- Monthly Report messages -->
+    {% if messages %}
+        {% for message in messages %}
+            {% if 'monthly_report' in message.tags %}
+                <div class="alert alert-{{ message.level_tag }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+
+    <!-- Monthly Report table -->
+    <div class="table-responsive">
+
+        <table class="table table-striped table-bordered">
+
+            <thead class="table-dark">
+
+                <tr>
+                    <th>ID</th>
+                    <th>Mês</th>
+                    <th>Ano</th>
+                    <th>Participou do Ministério?</th>
+                    <th>Horas</th>
+                    <th>Estudos Bíblicos</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for report in monthly_reports %}
+
+                <tr>
+
+                    <td>{{ report.id }}</td>
+
+                    <td>{{ report.get_month_display }}</td>
+
+                    <td>{{ report.year }}</td>
+
+                    <td>
+                        {% if report.participated %}
+                            Sim
+                        {% else %}
+                            Não
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if report.hours != None %}
+                            {{ report.hours }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if report.studies != None %}
+                            {{ report.studies }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="6" class="text-center">
+                        Nenhum relatório mensal cadastrado.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</main>

@@ -52,6 +52,10 @@ from testimony.views.study.list_of_studies import list_of_studies
 from testimony.views.publication.registry_of_publication import registry_of_publication
 from testimony.views.publication.list_of_publications import list_of_publications
 
+# Monthly Report
+from testimony.views.monthlyreport.registry_of_monthly_report import registry_of_monthly_report
+from testimony.views.monthlyreport.list_of_monthly_reports import list_of_monthly_reports
+
 
 urlpatterns = [
 
@@ -103,5 +107,10 @@ urlpatterns = [
     # Publication
     path('publication/registry/', registry_of_publication, name='registry_of_publication'),
     path('publication/list/', list_of_publications, name='list_of_publications'),
+
+    # Monthly Report
+    path('monthlyreport/registry/', registry_of_monthly_report, name='registry_of_monthly_report'),
+    path('monthlyreport/list/', list_of_monthly_reports, name='list_of_monthly_reports'),   
+    
     
 ]

@@ -149,14 +149,14 @@
                             </li>
 
                             <!-- Vídeos -->
-                                <li class="list-group-item">
-                                    <strong>Vídeos</strong>
-                                    <div class="mt-2">
-                                        <a href="{% url 'registry_of_video' %}">Cadastrar Vídeo</a>
-                                        <br>
-                                        <a href="{% url 'list_of_videos' %}">Listar Vídeos</a>
-                                    </div>
-                                </li>
+                            <li class="list-group-item">
+                                <strong>Vídeos</strong>
+                                <div class="mt-2">
+                                    <a href="{% url 'registry_of_video' %}">Cadastrar Vídeo</a>
+                                    <br>
+                                    <a href="{% url 'list_of_videos' %}">Listar Vídeos</a>
+                                </div>
+                            </li>
 
                         </ul>
 
@@ -177,6 +177,45 @@
                             <li class="list-group-item"><a href="{% url 'list_of_studies' %}">Listar Estudos</a></li>
                         </ul>
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card Relatórios Mensais -->
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm menu-card">
+                <div class="card-body">
+
+                    <h5 class="card-title">Relatórios Mensais</h5>
+
+                    <button class="btn btn-primary"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#submenuMonthlyReports"
+                            aria-expanded="false"
+                            aria-controls="submenuMonthlyReports">
+                        Acessar
+                    </button>
+
+                    <div class="collapse mt-3" id="submenuMonthlyReports">
+
+                        <ul class="list-group">
+
+                            <li class="list-group-item">
+                                <a href="{% url 'registry_of_monthly_report' %}">
+                                    Cadastrar Relatório
+                                </a>
+                            </li>
+
+                            <li class="list-group-item">
+                                <a href="{% url 'list_of_monthly_reports' %}">
+                                    Listar Relatórios
+                                </a>
+                            </li>
+
+                        </ul>
+
+                    </div>
+
                 </div>
             </div>
         </div>

@@ -21,6 +21,9 @@ registry_of_letter_delivery
 
 
 
+Gerar a migration
+Execute:
+python manage.py makemigrations testimony
 
 
 python manage.py runserver

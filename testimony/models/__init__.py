@@ -9,3 +9,4 @@ from .magazine import Magazine
 from .leaflet import Leaflet
 from .video import Video
 from .study import Study
+from .monthlyreport import MonthlyReport

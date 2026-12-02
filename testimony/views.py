@@ -81,3 +81,11 @@ def registry_of_study(request):
 
 def list_of_studies(request):
     return render(request, 'testimony/studies/list/list_of_studies.html')
+
+# Monthly Reports
+
+def registry_of_monthly_report(request):
+    return render(request, 'testimony/monthly_report/registry/registry_of_monthly_report.html')
+
+def list_of_monthly_reports(request):
+    return render(request, 'testimony/monthly_report/list/list_of_monthly_reports.html')
