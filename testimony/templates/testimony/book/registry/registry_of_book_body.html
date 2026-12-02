@@ -3,7 +3,7 @@
 
 <main class="container mt-5">
 
-    <h2 class="mb-4">Cadastro de livro</h2>
+    <h2 class="mb-4 text-center">Cadastro de livro</h2>
 
     <!-- Notifications -->
     {% if messages %}
@@ -33,66 +33,82 @@
 
         {% csrf_token %}
 
-        <div class="row mb-3">
+        <div class="row justify-content-center">
 
-            <!-- Publication -->
-            <div class="col-md-8">
+            <div class="col-lg-8">
 
-                <label for="publication" class="form-label">
-                    Publication
-                </label>
+                <div class="card shadow-sm">
 
-                <select
-                    class="form-select"
-                    id="publication"
-                    name="publication_id"
-                    required>
+                    <!-- Card Header -->
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Dados do livro</h5>
+                    </div>
 
-                    <option value="">Select a publication</option>
+                    <!-- Card Body -->
+                    <div class="card-body">
 
-                    {% for publication in publications %}
+                        <div class="row g-3">
 
-                        <option value="{{ publication.id }}">
-                            {{ publication.description }} - {{ publication.year }}
-                        </option>
+                            <!-- Publication -->
+                            <div class="col-md-8">
 
-                    {% empty %}
+                                <label for="publication" class="form-label">
+                                    Publicação
+                                </label>
 
-                        <option value="" disabled>
-                            No publications available
-                        </option>
+                                <select
+                                    class="form-select"
+                                    id="publication"
+                                    name="publication_id"
+                                    required>
 
-                    {% endfor %}
+                                    <option value="">Selecione uma publicação</option>
 
-                </select>
+                                    {% for publication in publications %}
 
+                                        <option value="{{ publication.id }}">
+                                            {{ publication.description }} - {{ publication.year }}
+                                        </option>
+
+                                    {% empty %}
+
+                                        <option value="" disabled>
+                                            Nenhuma publicação disponível
+                                        </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+                            </div>
+
+                            <!-- Chapter Quantity -->
+                            <div class="col-md-4">
+
+                                <label for="chapter-quantity" class="form-label">
+                                    Quantidade de capítulos
+                                </label>
+
+                                <input
+                                    type="number"
+                                    class="form-control"
+                                    id="chapter-quantity"
+                                    name="chapter_quantity"
+                                    placeholder="Ex.: 20"
+                                    min="1"
+                                    required
+                                >
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+              
             </div>
-
-            <!-- Chapter Quantity -->
-            <div class="col-md-4">
-
-                <label for="chapter-quantity" class="form-label">
-                    Chapter Quantity
-                </label>
-
-                <input
-                    type="number"
-                    class="form-control"
-                    id="chapter-quantity"
-                    name="chapter_quantity"
-                    placeholder="Enter chapter quantity"
-                    min="1"
-                    required
-                >
-
-            </div>
-
-        </div>
-
-        <!-- Buttons -->
-        <div class="d-flex gap-2">
-
-         
 
         </div>
 

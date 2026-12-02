@@ -2,65 +2,99 @@
 
 <main class="container mt-5">
 
-    <h2 class="mb-4">Cadastro de Vídeo</h2>
+    <!-- Card Dados do Vídeo -->
+    <div class="card shadow-sm border-0">
 
-    <!-- Mensagens de sucesso -->
-    {% for message in messages %}
-        {% if 'video' in message.tags %}
-            <div class="alert alert-{{ message.level_tag }} alert-dismissible fade show" role="alert">
-                {{ message }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        {% endif %}
-    {% endfor %}
+        <!-- Cabeçalho -->
+        <div class="card-header bg-dark text-white py-3">
+            <h4 class="mb-0">Dados do Vídeo</h4>
+        </div>
 
-    <!-- Formulário de cadastro -->
-    <form method="POST" id="video-form">
+        <!-- Conteúdo -->
+        <div class="card-body p-4">
 
-        {% csrf_token %}
+            <!-- Mensagens -->
+            {% if messages %}
+                {% for message in messages %}
+                    {% if 'video' in message.tags %}
+                        <div class="alert alert-{{ message.level_tag }} alert-dismissible fade show"
+                             role="alert">
 
-        <div class="row mb-3">
+                            {{ message }}
 
-            <!-- Seleção da publicação -->
-            <div class="col-md-8">
-                <label for="publication_id" class="form-label">Publicação</label>
+                            <button type="button"
+                                    class="btn-close"
+                                    data-bs-dismiss="alert"
+                                    aria-label="Close">
+                            </button>
 
-                <select class="form-select" id="publication_id" name="publication_id" required>
-                    <option value="">Selecione uma publicação</option>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
 
-                    {% for publication in publications %}
-                        <option value="{{ publication.id }}">
-                            {{ publication.description }}
-                        </option>
-                    {% endfor %}
+            <!-- Formulário -->
+            <form method="POST" id="video-form">
 
-                </select>
-            </div>
+                {% csrf_token %}
 
-            <!-- Tempo de duração -->
-            <div class="col-md-4">
-                <label for="duration" class="form-label">Tempo (hh:mm:ss)</label>
+                <div class="row mb-3">
 
-                <input
-                    type="time"
-                    class="form-control"
-                    id="duration"
-                    name="duration"
-                    step="1"
-                    value="00:00:00"
-                    required
-                >
-            </div>
+                    <!-- Publicação -->
+                    <div class="col-md-8 mb-3">
+
+                        <label for="publication_id" class="form-label">
+                            Publicação
+                        </label>
+
+                        <select
+                            class="form-select"
+                            id="publication_id"
+                            name="publication_id"
+                            required
+                        >
+
+                            <option value="" selected disabled>
+                                Selecione uma publicação
+                            </option>
+
+                            {% for publication in publications %}
+
+                                <option value="{{ publication.id }}">
+                                    {{ publication.description }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <!-- Tempo de duração -->
+                    <div class="col-md-4 mb-3">
+
+                        <label for="duration" class="form-label">
+                            Tempo (hh:mm:ss)
+                        </label>
+
+                        <input
+                            type="time"
+                            class="form-control"
+                            id="duration"
+                            name="duration"
+                            step="1"
+                            value="00:00:00"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+            </form>
 
         </div>
 
-     
-    </form>
+    </div>
 
 </main>
-
-<script>
-    function clearForm() {
-        document.getElementById('video-form').reset();
-    }
-</script>

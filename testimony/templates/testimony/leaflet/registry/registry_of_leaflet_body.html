@@ -1,9 +1,10 @@
 <!-- Main content -->
+
 {% load static %}
 
 <main class="container mt-5">
 
-    <h2 class="mb-4">Cadastro de Folheto</h2>
+    <h2 class="mb-4 text-center">Cadastro de Folheto</h2>
 
     <!-- Notifications -->
     {% if messages %}
@@ -33,59 +34,90 @@
 
         {% csrf_token %}
 
-        <div class="row mb-3">
+        <div class="row justify-content-center">
 
-            <!-- Publication -->
-            <div class="col-md-8">
+            <div class="col-lg-10">
 
-                <label for="publication" class="form-label">
-                    Publicação
-                </label>
+                <div class="card shadow-sm">
 
-                <select
-                    class="form-select"
-                    id="publication"
-                    name="publication_id"
-                    required>
+                    <!-- Card Header -->
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Dados do folheto</h5>
+                    </div>
 
-                    <option value="">Selecione uma publicação</option>
+                    <!-- Card Body -->
+                    <div class="card-body p-4">
 
-                    {% for publication in publications %}
+                        <div class="row g-3">
 
-                        <option value="{{ publication.pk }}">
-                            {{ publication.description }}
-                        </option>
+                            <!-- Publication -->
+                            <div class="col-md-7">
 
-                    {% empty %}
+                                <label for="publication" class="form-label">
+                                    Publicação
+                                </label>
 
-                        <option value="" disabled>
-                            Nenhuma publicação disponível
-                        </option>
+                                <select
+                                    class="form-select"
+                                    id="publication"
+                                    name="publication_id"
+                                    required>
 
-                    {% endfor %}
+                                    <option value="">Selecione uma publicação</option>
 
-                </select>
+                                    {% for publication in publications %}
 
-            </div>
+                                        <option value="{{ publication.pk }}">
+                                            {{ publication.description }} - {{ publication.year }}
+                                        </option>
 
-            <!-- Size -->
-            <div class="col-md-4">
+                                    {% empty %}
 
-                <label for="size" class="form-label">
-                    Tamanho
-                </label>
+                                        <option value="" disabled>
+                                            Nenhuma publicação disponível
+                                        </option>
 
-                <select
-                    class="form-select"
-                    id="size"
-                    name="size"
-                    required>
+                                    {% endfor %}
 
-                    <option value="">Selecione o tamanho</option>
-                    <option value="Small">Pequeno</option>
-                    <option value="Large">Grande</option>
+                                </select>
 
-                </select>
+                            </div>
+
+                            <!-- Size -->
+                            <div class="col-md-5">
+
+                                <label for="size" class="form-label">
+                                    Tamanho
+                                </label>
+
+                                <select
+                                    class="form-select"
+                                    id="size"
+                                    name="size"
+                                    required>
+
+                                    <option value="">Selecione o tamanho</option>
+                                    <option value="SMALL">Pequeno</option>
+                                    <option value="LARGE">Grande</option>
+
+                                </select>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Form Actions -->
+                <div class="mt-4">
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Salvar folheto
+                    </button>
+
+                </div>
 
             </div>
 

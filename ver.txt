@@ -19,6 +19,8 @@ list_of_videos
 list_of_letters_deliveries
 registry_of_letter_delivery
 
+parei vendo - registro de pessoa
+
 
 
 Gerar a migration

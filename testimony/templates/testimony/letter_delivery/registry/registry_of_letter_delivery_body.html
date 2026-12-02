@@ -2,7 +2,7 @@
 
 <main class="container mt-5">
 
-    <h2 class="mb-4">Cadastro de Entrega de Cartas</h2>
+    <h2 class="mb-4 text-center">Cadastro de Entrega de Cartas</h2>
 
     <!-- Mensagens de sucesso -->
     {% if messages %}
@@ -28,102 +28,148 @@
 
         {% csrf_token %}
 
-        <div class="row mb-3">
+        <div class="row g-4">
 
-            <!-- Carta -->
-            <div class="col-md-6">
+            <!-- Dados da carta -->
+            <div class="col-lg-4">
 
-                <label for="letter_id" class="form-label">
-                    Carta
-                </label>
+                <div class="card shadow-sm h-100">
 
-                <select class="form-select"
-                        id="letter_id"
-                        name="letter_id"
-                        required>
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Dados da carta</h5>
+                    </div>
 
-                    <option value="" selected disabled>
-                        Selecione a carta
-                    </option>
+                    <div class="card-body p-4">
 
-                    {% for letter in letters %}
+                        <div class="mb-3">
 
-                        <option value="{{ letter.id }}">
-                            {{ letter.description }}
-                        </option>
+                            <label for="letter_id" class="form-label">
+                                Carta
+                            </label>
 
-                    {% endfor %}
+                            <select class="form-select"
+                                    id="letter_id"
+                                    name="letter_id"
+                                    required>
 
-                </select>
+                                <option value="" selected disabled>
+                                    Selecione a carta
+                                </option>
 
-            </div>
+                                {% for letter in letters %}
 
-            <!-- Território -->
-            <div class="col-md-6">
+                                    <option value="{{ letter.id }}">
+                                        {{ letter.description }}
+                                    </option>
 
-                <label for="territory_id" class="form-label">
-                    Território
-                </label>
+                                {% endfor %}
 
-                <select class="form-select"
-                        id="territory_id"
-                        name="territory_id"
-                        required>
+                            </select>
 
-                    <option value="" selected disabled>
-                        Selecione o território
-                    </option>
+                        </div>
 
-                    {% for territory in territories %}
+                    </div>
 
-                        <option value="{{ territory.id }}">
-                            {{ territory.description }}
-                        </option>
-
-                    {% endfor %}
-
-                </select>
+                </div>
 
             </div>
 
-        </div>
+            <!-- Dados do território -->
+            <div class="col-lg-4">
 
-        <div class="row mb-3">
+                <div class="card shadow-sm h-100">
 
-            <!-- Local -->
-            <div class="col-md-6">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Dados do território</h5>
+                    </div>
 
-                <label for="location" class="form-label">
-                    Local
-                </label>
+                    <div class="card-body p-4">
 
-                <input type="text"
-                       class="form-control"
-                       id="location"
-                       name="location"
-                       placeholder="Digite o local da entrega"
-                       required>
+                        <div class="mb-3">
+
+                            <label for="territory_id" class="form-label">
+                                Território
+                            </label>
+
+                            <select class="form-select"
+                                    id="territory_id"
+                                    name="territory_id"
+                                    required>
+
+                                <option value="" selected disabled>
+                                    Selecione o território
+                                </option>
+
+                                {% for territory in territories %}
+
+                                    <option value="{{ territory.id }}">
+                                        {{ territory.description }}
+                                    </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                </div>
 
             </div>
 
-            <!-- Data da entrega -->
-            <div class="col-md-6">
+            <!-- Dados da entrega -->
+            <div class="col-lg-4">
 
-                <label for="delivery_date" class="form-label">
-                    Data da Entrega
-                </label>
+                <div class="card shadow-sm h-100">
 
-                <input type="date"
-                       class="form-control"
-                       id="delivery_date"
-                       name="delivery_date"
-                       required>
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Dados da entrega</h5>
+                    </div>
+
+                    <div class="card-body p-4">
+
+                        <!-- Local -->
+                        <div class="mb-3">
+
+                            <label for="location" class="form-label">
+                                Local
+                            </label>
+
+                            <input type="text"
+                                   class="form-control"
+                                   id="location"
+                                   name="location"
+                                   placeholder="Digite o local da entrega"
+                                   required>
+
+                        </div>
+
+                        <!-- Data da entrega -->
+                        <div class="mb-3">
+
+                            <label for="delivery_date" class="form-label">
+                                Data da entrega
+                            </label>
+
+                            <input type="date"
+                                   class="form-control"
+                                   id="delivery_date"
+                                   name="delivery_date"
+                                   required>
+
+                        </div>
+
+                    </div>
+
+                </div>
 
             </div>
 
         </div>
 
        
+
     </form>
 
 </main>

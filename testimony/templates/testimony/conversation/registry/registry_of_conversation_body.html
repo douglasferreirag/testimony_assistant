@@ -1,9 +1,9 @@
-
 <!-- Main content -->
 {% load static %}
 
 <main class="container mt-5">
-    <h2 class="mb-4">Cadastro de Conversa</h2>
+
+    <h2 class="mb-4 text-center">Cadastro de Conversa</h2>
 
     <!-- Conversation messages -->
     {% if messages %}
@@ -18,50 +18,133 @@
     {% endif %}
 
     <form id="conversation-form" method="POST">
+
         {% csrf_token %}
 
-        <div class="row mb-3">
-            <div class="col-md-6">
-                <label for="person_id" class="form-label">Id da Pessoa</label>
-                <select class="form-select" id="person_id" name="person_id" required>
-                    <option value="" selected disabled>Selecione a pessoa</option>
+        <div class="row g-4">
 
-                    {% for person in persons %}
-                        <option value="{{ person.id }}">
-                            {{ person.id }} - {{ person.name }}
-                        </option>
-                    {% endfor %}
+            <!-- Conversation Data Card -->
+            <div class="col-lg-4">
 
-                </select>
+                <div class="card shadow-sm h-100">
+
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Dados da conversa</h5>
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="mb-3">
+
+                            <label for="conversation_date" class="form-label">
+                                Data da conversa
+                            </label>
+
+                            <input
+                                type="date"
+                                class="form-control"
+                                id="conversation_date"
+                                name="conversation_date"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+                </div>
+
             </div>
 
-            <div class="col-md-6">
-                <label for="territory_id" class="form-label">Id do Território</label>
-                <select class="form-select" id="territory_id" name="territory_id" required>
-                    <option value="" selected disabled>Selecione o território</option>
+            <!-- Person Data Card -->
+            <div class="col-lg-4">
 
-                    {% for territory in territories %}
-                        <option value="{{ territory.id }}">
-                            {{ territory.id }}
-                        </option>
-                    {% endfor %}
+                <div class="card shadow-sm h-100">
 
-                </select>
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Dados da pessoa</h5>
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="mb-3">
+
+                            <label for="person_id" class="form-label">
+                                Pessoa
+                            </label>
+
+                            <select
+                                class="form-select"
+                                id="person_id"
+                                name="person_id"
+                                required>
+
+                                <option value="" selected disabled>
+                                    Selecione a pessoa
+                                </option>
+
+                                {% for person in persons %}
+                                    <option value="{{ person.id }}">
+                                        {{ person.id }} - {{ person.name }}
+                                    </option>
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
             </div>
+
+            <!-- Territory Data Card -->
+            <div class="col-lg-4">
+
+                <div class="card shadow-sm h-100">
+
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Dados do território</h5>
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="mb-3">
+
+                            <label for="territory_id" class="form-label">
+                                Território
+                            </label>
+
+                            <select
+                                class="form-select"
+                                id="territory_id"
+                                name="territory_id"
+                                required>
+
+                                <option value="" selected disabled>
+                                    Selecione o território
+                                </option>
+
+                                {% for territory in territories %}
+                                    <option value="{{ territory.id }}">
+                                        {{ territory.id }}
+                                    </option>
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
         </div>
 
-        <div class="row mb-3">
-            <div class="col-md-6">
-                <label for="conversation_date" class="form-label">Data da Conversa</label>
-                <input
-                    type="date"
-                    class="form-control"
-                    id="conversation_date"
-                    name="conversation_date"
-                    required
-                >
-            </div>
-        </div>
-
+        
     </form>
+
 </main>

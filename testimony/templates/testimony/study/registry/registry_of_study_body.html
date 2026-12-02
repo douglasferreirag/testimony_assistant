@@ -1,108 +1,147 @@
-<!-- Conteúdo principal -->
-
 {% load static %}
 
 <main class="container mt-5">
 
     <h2 class="mb-4">Cadastro de Estudo</h2>
 
-    <!-- Study messages -->
+    <!-- Mensagens -->
     {% if messages %}
         {% for message in messages %}
             {% if 'study' in message.tags %}
                 <div class="alert alert-{{ message.level_tag }} alert-dismissible fade show" role="alert">
+
                     {{ message }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Close">
+                    </button>
+
                 </div>
             {% endif %}
         {% endfor %}
     {% endif %}
 
-    <form method="post" id="study-form">
+    <form method="POST" id="study-form">
 
         {% csrf_token %}
 
-        <div class="row mb-3">
+        <div class="row">
 
-            <!-- Conversa -->
-            <div class="col-md-4">
+            <!-- Card Dados da Conversa -->
+            <div class="col-md-6 mb-4">
 
-                <label for="conversation_id" class="form-label">
-                    Conversa
-                </label>
+                <div class="card shadow-sm border-0 h-100">
 
-                <select
-                    class="form-select"
-                    id="conversation_id"
-                    name="conversation_id"
-                    required
-                >
+                    <div class="card-header bg-dark text-white py-3">
+                        <h5 class="mb-0">Dados da Conversa</h5>
+                    </div>
 
-                    <option value="" selected disabled>
-                        Selecione a conversa
-                    </option>
+                    <div class="card-body p-4">
 
-                    {% for conversation in conversations %}
+                        <div class="mb-3">
 
-                        <option value="{{ conversation.id }}">
-                            {{ conversation.id }}
-                        </option>
+                            <label for="conversation_id" class="form-label">
+                                Conversa
+                            </label>
 
-                    {% endfor %}
+                            <select
+                                class="form-select"
+                                id="conversation_id"
+                                name="conversation_id"
+                                required
+                            >
 
-                </select>
+                                <option value="" selected disabled>
+                                    Selecione a conversa
+                                </option>
 
-            </div>
+                                {% for conversation in conversations %}
 
-            <!-- Publicação -->
-            <div class="col-md-4">
+                                    <option value="{{ conversation.id }}">
+                                        {{ conversation.id }}
+                                    </option>
 
-                <label for="publication_id" class="form-label">
-                    Publicação
-                </label>
+                                {% endfor %}
 
-                <select
-                    class="form-select"
-                    id="publication_id"
-                    name="publication_id"
-                    required
-                >
+                            </select>
 
-                    <option value="" selected disabled>
-                        Selecione a publicação
-                    </option>
+                        </div>
 
-                    {% for publication in publications %}
+                    </div>
 
-                        <option value="{{ publication.id }}">
-                            {{ publication.description }}
-                        </option>
-
-                    {% endfor %}
-
-                </select>
+                </div>
 
             </div>
 
-            <!-- Ponto de continuação -->
-            <div class="col-md-4">
+            <!-- Card Dados da Publicação Estudada -->
+            <div class="col-md-6 mb-4">
 
-                <label for="continuation_point" class="form-label">
-                    Onde Continuar
-                </label>
+                <div class="card shadow-sm border-0 h-100">
 
-                <input
-                    type="text"
-                    class="form-control"
-                    id="continuation_point"
-                    name="continuation_point"
-                    placeholder="Digite onde continuar"
-                    required
-                >
+                    <div class="card-header bg-dark text-white py-3">
+                        <h5 class="mb-0">Dados da Publicação Estudada</h5>
+                    </div>
+
+                    <div class="card-body p-4">
+
+                        <!-- Publicação -->
+                        <div class="mb-3">
+
+                            <label for="publication_id" class="form-label">
+                                Publicação
+                            </label>
+
+                            <select
+                                class="form-select"
+                                id="publication_id"
+                                name="publication_id"
+                                required
+                            >
+
+                                <option value="" selected disabled>
+                                    Selecione a publicação
+                                </option>
+
+                                {% for publication in publications %}
+
+                                    <option value="{{ publication.id }}">
+                                        {{ publication.description }}
+                                    </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+                        <!-- Ponto de continuação -->
+                        <div class="mb-3">
+
+                            <label for="continuation_point" class="form-label">
+                                Onde Continuar
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="continuation_point"
+                                name="continuation_point"
+                                placeholder="Digite onde continuar"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+                </div>
 
             </div>
 
         </div>
+
 
     </form>
 

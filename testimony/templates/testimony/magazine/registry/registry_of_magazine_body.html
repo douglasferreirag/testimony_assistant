@@ -1,7 +1,6 @@
-<!-- Main content -->
-
 {% load static %}
 
+<!-- Conteúdo principal -->
 <main class="container mt-5">
 
     {% if messages %}
@@ -10,59 +9,90 @@
                 <div class="alert alert-success alert-dismissible fade show" role="alert">
                     {{ message }}
 
-                    <button type="button" 
-                            class="btn-close" 
-                            data-bs-dismiss="alert" 
-                            aria-label="Close">
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Fechar">
                     </button>
                 </div>
             {% endif %}
         {% endfor %}
     {% endif %}
 
-    <h2 class="mb-4">Cadastro de revistas</h2>
+    <h2 class="mb-4 text-center">Cadastro de revista</h2>
 
-    <form method="POST" id = "magazine-form">
+    <div class="row justify-content-center">
 
-        {% csrf_token %}
+        <div class="col-lg-10">
 
-        <div class="row mb-3">
+            <div class="card shadow-sm">
 
-            <!-- Publication -->
-            <div class="col-md-6">
-                <label for="publication_id" class="form-label">
-                    Publicação
-                </label>
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Dados da revista</h5>
+                </div>
 
-                <select class="form-select" id="publication_id" name="publication_id" required>
-                    <option value="">Selecione a publicação</option>
+                <div class="card-body p-4">
 
-                    {% for publication in publications %}
-                        <option value="{{ publication.id }}">
-                            {{ publication.id }} - {{ publication.description }} ({{ publication.year }})
-                        </option>
-                    {% endfor %}
+                    <form method="POST" id="magazine-form">
 
-                </select>
-            </div>
+                        {% csrf_token %}
 
-            <!-- Magazine Type -->
-            <div class="col-md-6">
-                <label for="type" class="form-label">
-                    Tipo da revista
-                </label>
+                        <div class="row g-3">
 
-                <select class="form-select" id="type" name="type" required>
-                    <option value="">Selecione o tipo da revista</option>
-                    <option value="AWAKE">Despertai</option>
-                    <option value="WATCHTOWER">A Sentinela</option>
-                </select>
+                            <!-- Publicação -->
+                            <div class="col-md-6">
+
+                                <label for="publication_id" class="form-label">
+                                    Publicação
+                                </label>
+
+                                <select class="form-select"
+                                        id="publication_id"
+                                        name="publication_id"
+                                        required>
+
+                                    <option value="">Selecione a publicação</option>
+
+                                    {% for publication in publications %}
+                                        <option value="{{ publication.id }}">
+                                            {{ publication.id }} - {{ publication.description }} ({{ publication.year }})
+                                        </option>
+                                    {% endfor %}
+
+                                </select>
+
+                            </div>
+
+                            <!-- Tipo da revista -->
+                            <div class="col-md-6">
+
+                                <label for="type" class="form-label">
+                                    Tipo da revista
+                                </label>
+
+                                <select class="form-select"
+                                        id="type"
+                                        name="type"
+                                        required>
+
+                                    <option value="">Selecione o tipo da revista</option>
+                                    <option value="AWAKE">Despertai</option>
+                                    <option value="WATCHTOWER">A Sentinela</option>
+
+                                </select>
+
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
             </div>
 
         </div>
 
-     
-
-    </form>
+    </div>
 
 </main>
