@@ -1,4 +1,3 @@
-
 from datetime import date
 
 from django.shortcuts import render, redirect
@@ -25,20 +24,6 @@ def registry_of_monthly_report(request):
 
         # Convert participation to boolean
         participated = participated == 'True'
-
-        # Check if monthly report already exists
-        if MonthlyReport.objects.filter(
-            month=month,
-            year=year
-        ).exists():
-
-            messages.warning(
-                request,
-                'Já existe um relatório cadastrado para este mês.',
-                extra_tags='monthly_report'
-            )
-
-            return redirect('registry_of_monthly_report')
 
         # Create monthly report
         MonthlyReport.objects.create(

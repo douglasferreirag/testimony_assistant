@@ -2,6 +2,7 @@ from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
 
 from django.shortcuts import render
+from django.db.models import Sum, Count
 
 from testimony.models.monthlyreport import MonthlyReport
 
@@ -17,6 +18,7 @@ def analyze_of_monthly_hours(request):
     # ----------------------------------
 
     selected_month = today.month
+
     selected_year = today.year
 
     analysis_type = 'monthly'
@@ -106,24 +108,34 @@ def analyze_of_monthly_hours(request):
             # RECUPERAÇÃO DOS REGISTROS MENSAIS
             # ==================================
 
-            monthly_report = MonthlyReport.objects.filter(
+            monthly_reports = MonthlyReport.objects.filter(
                 month=month,
                 year=year
-            ).first()
+            )
 
-            if monthly_report:
+            # Consolidar todos os registros do mês
+            monthly_totals = monthly_reports.aggregate(
+                total_hours=Sum('hours'),
+                total_studies=Sum('studies'),
+                total_reports=Count('id')
+            )
 
-                monthly_report_found = True
+            # Verificar se existem registros
+            monthly_report_found = (
+                monthly_totals['total_reports'] > 0
+            )
 
-                monthly_hours = (
-                    monthly_report.hours
-                    if monthly_report.hours is not None
-                    else Decimal('0.0')
-                )
+            # Somatório de todas as horas
+            monthly_hours = (
+                monthly_totals['total_hours']
+                if monthly_totals['total_hours'] is not None
+                else Decimal('0.0')
+            )
 
-                monthly_studies = (
-                    monthly_report.studies or 0
-                )
+            # Somatório de todos os estudos
+            monthly_studies = (
+                monthly_totals['total_studies'] or 0
+            )
 
             # ==================================
             # COMPARAÇÃO COM A META

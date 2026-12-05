@@ -52,12 +52,7 @@ class MonthlyReport(models.Model):
 
         ordering = ['-year', '-month']
 
-        constraints = [
-            models.UniqueConstraint(
-                fields=['month', 'year'],
-                name='unique_monthly_report'
-            )
-        ]
+        
 
     def __str__(self):
         return f'{self.get_month_display()} / {self.year}'
