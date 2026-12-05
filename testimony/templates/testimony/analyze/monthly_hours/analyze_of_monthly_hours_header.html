@@ -1,0 +1,165 @@
+
+{% load static %}
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+
+    <div class="container-fluid">
+
+        <a class="navbar-brand" href="/">
+            Testimony Assistant
+        </a>
+
+        <button class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarNav"
+                aria-controls="navbarNav"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+
+            <span class="navbar-toggler-icon"></span>
+
+        </button>
+
+        <!-- Menu de navegação -->
+        <div class="collapse navbar-collapse" id="navbarNav">
+
+            <ul class="navbar-nav ms-auto">
+
+                <!-- Análise Mensal -->
+                <li class="nav-item">
+
+                    <a class="nav-link"
+                    href="#"
+                    onclick="document.getElementById('analyze-hours-form').submit(); return false;">
+
+                        <i class="bi bi-calendar-month me-1"></i>
+                        Análise
+
+                    </a>
+
+                </li>
+
+                <li class="nav-item">
+
+                    <button
+                        type="button"
+                        class="nav-link"
+                        onclick="clearAnalysisForm()"
+                        style="border: none; background: none;">
+
+                        <i class="bi bi-eraser me-1"></i>
+                        Limpar
+
+                    </button>
+
+                </li>
+
+                <!-- Página Inicial -->
+                <li class="nav-item">
+
+                    <a class="nav-link" href="{% url 'homepage' %}">
+
+                        <i class="bi bi-house-door me-1"></i>
+                        Página Inicial
+
+                    </a>
+
+                </li>
+
+            </ul>
+
+        </div>
+
+    </div>
+
+</nav>
+
+<!-- CSS -->
+<link rel="stylesheet" href="{% static 'testimony/css/bootstrap.min.css' %}">
+<link rel="stylesheet" href="{% static 'testimony/css/style.css' %}">
+
+
+
+
+
+
+<script>
+
+    function clearAnalysisForm() {
+
+        const form = document.getElementById('analyze-hours-form');
+
+        if (!form) {
+            console.error('Formulário não encontrado!');
+            return;
+        }
+
+        // Restaura os valores iniciais do formulário
+        form.reset();
+
+        // Restaura o mês atual
+        const monthField = document.getElementById('mes');
+
+        if (monthField) {
+            monthField.value = "{{ mes_atual }}";
+        }
+
+        // Restaura o ano atual
+        const yearField = document.getElementById('ano');
+
+        if (yearField) {
+            yearField.value = "{{ ano_atual }}";
+        }
+
+        // Limpa a meta de horas
+        const goalField = document.getElementById('meta_horas');
+
+        if (goalField) {
+            goalField.value = '';
+        }
+
+        // Atualiza o textarea do diagnóstico
+        const aiResult = document.getElementById('ai-analysis-result');
+
+        if (aiResult) {
+
+            aiResult.value =
+                'Não foi possível gerar o diagnóstico com a inteligência artificial neste momento.';
+
+            aiResult.classList.remove('d-none');
+        }
+
+        // Atualiza o textarea das sugestões
+        const aiSuggestions = document.getElementById('ai-suggestions');
+
+        if (aiSuggestions) {
+
+            aiSuggestions.value =
+                'Os resultados numéricos da análise continuam disponíveis. Tente gerar a análise novamente mais tarde.';
+
+            aiSuggestions.classList.remove('d-none');
+        }
+
+        // Oculta os cards de estado inicial
+        const initialCard = document.getElementById('card-ai-initial');
+
+        if (initialCard) {
+            initialCard.classList.add('d-none');
+        }
+
+        const initialSuggestions = document.getElementById('card-ai-suggestions-initial');
+
+        if (initialSuggestions) {
+            initialSuggestions.classList.add('d-none');
+        }
+
+        // Remove mensagens de erro
+        document.querySelectorAll('.alert-danger').forEach(message => {
+            message.remove();
+        });
+
+    }
+
+</script>

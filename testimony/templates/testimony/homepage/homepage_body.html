@@ -220,6 +220,39 @@
             </div>
         </div>
 
+        <!-- Card Análise de Horas -->
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm menu-card">
+                <div class="card-body">
+
+                    <h5 class="card-title">Análises</h5>
+
+                    <button class="btn btn-primary"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#submenuHoursAnalyze"
+                            aria-expanded="false"
+                            aria-controls="submenuHoursAnalyze">
+                        Acessar
+                    </button>
+
+                    <div class="collapse mt-3" id="submenuHoursAnalyze">
+
+                        <ul class="list-group">
+
+                            <li class="list-group-item">
+                                <a href="{% url 'analyze_of_monthly_hours' %}">
+                                    Analisar Horas Mensais
+                                </a>
+                            </li>
+
+                        </ul>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
     </div>
 
 </main>

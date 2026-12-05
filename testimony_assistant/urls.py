@@ -6,6 +6,7 @@ from django.contrib import admin
 from django.urls import path
 
 # Homepage
+
 from testimony.views.homepage.homepage import homepage
 
 # Letter
@@ -56,6 +57,8 @@ from testimony.views.publication.list_of_publications import list_of_publication
 from testimony.views.monthlyreport.registry_of_monthly_report import registry_of_monthly_report
 from testimony.views.monthlyreport.list_of_monthly_reports import list_of_monthly_reports
 
+# Analyze of Monthly Hours
+from testimony.views.analyze.monthly_hours.analyze_of_monthly_hours import analyze_of_monthly_hours
 
 urlpatterns = [
 
@@ -111,6 +114,8 @@ urlpatterns = [
     # Monthly Report
     path('monthlyreport/registry/', registry_of_monthly_report, name='registry_of_monthly_report'),
     path('monthlyreport/list/', list_of_monthly_reports, name='list_of_monthly_reports'),   
-    
+
+    # Análise de Horas Mensais
+    path('analyze/monthly_hours/',analyze_of_monthly_hours,name='analyze_of_monthly_hours'),
     
 ]

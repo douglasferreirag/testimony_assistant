@@ -1,0 +1,271 @@
+
+{% load static %}
+{% load l10n %}
+
+<main class="container mt-5 mb-5">
+
+    <!-- Cabeçalho da página -->
+    <div class="mb-4">
+        <h2 class="fw-bold">
+            <i class="bi bi-calendar-month me-2"></i>
+            Análise Mensal de Horas
+        </h2>
+
+        <p class="text-muted">
+            Acompanhe seu desempenho mensal, verifique seu progresso e receba sugestões para alcançar sua meta de horas.
+        </p>
+    </div>
+
+    <!-- Mensagens de erro -->
+    {% if errors %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+
+            {% for error in errors %}
+                <p class="mb-1">{{ error }}</p>
+            {% endfor %}
+
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+
+        </div>
+    {% endif %}
+
+    <!-- Formulário de análise -->
+    <form
+        id="analyze-hours-form"
+        method="POST"
+        action="{% url 'analyze_of_monthly_hours' %}"
+    >
+
+        {% csrf_token %}
+
+        <!-- Identifica o tipo de análise para a view -->
+        <input type="hidden" name="tipo_analise" value="monthly">
+
+        <div class="row g-4">
+
+            <!-- Card: Parâmetros da Análise -->
+            <div class="col-lg-4">
+
+                <div class="card shadow-sm border-0 h-100">
+
+                    <div class="card-header bg-white py-3">
+                        <h5 class="fw-bold mb-0">
+                            <i class="bi bi-sliders me-2 text-primary"></i>
+                            Parâmetros da Análise
+                        </h5>
+                    </div>
+
+                    <div class="card-body">
+
+                        <p class="text-muted small mb-4">
+                            Informe o mês, o ano e sua meta de horas para realizar a análise do seu desempenho mensal.
+                        </p>
+
+                        <!-- Seleção do mês -->
+                        <div class="mb-3">
+
+                            <label for="mes" class="form-label fw-semibold">
+                                Mês
+                            </label>
+
+                            <select name="mes" id="mes" class="form-select" required>
+
+                                <option value="1" {% if selected_month|stringformat:"s" == "1" %}selected{% endif %}>Janeiro</option>
+                                <option value="2" {% if selected_month|stringformat:"s" == "2" %}selected{% endif %}>Fevereiro</option>
+                                <option value="3" {% if selected_month|stringformat:"s" == "3" %}selected{% endif %}>Março</option>
+                                <option value="4" {% if selected_month|stringformat:"s" == "4" %}selected{% endif %}>Abril</option>
+                                <option value="5" {% if selected_month|stringformat:"s" == "5" %}selected{% endif %}>Maio</option>
+                                <option value="6" {% if selected_month|stringformat:"s" == "6" %}selected{% endif %}>Junho</option>
+                                <option value="7" {% if selected_month|stringformat:"s" == "7" %}selected{% endif %}>Julho</option>
+                                <option value="8" {% if selected_month|stringformat:"s" == "8" %}selected{% endif %}>Agosto</option>
+                                <option value="9" {% if selected_month|stringformat:"s" == "9" %}selected{% endif %}>Setembro</option>
+                                <option value="10" {% if selected_month|stringformat:"s" == "10" %}selected{% endif %}>Outubro</option>
+                                <option value="11" {% if selected_month|stringformat:"s" == "11" %}selected{% endif %}>Novembro</option>
+                                <option value="12" {% if selected_month|stringformat:"s" == "12" %}selected{% endif %}>Dezembro</option>
+
+                            </select>
+
+                        </div>
+
+                        <!-- Seleção do ano -->
+                        <div class="mb-3">
+
+                            <label for="ano" class="form-label fw-semibold">
+                                Ano
+                            </label>
+
+                            <input
+                                type="number"
+                                name="ano"
+                                id="ano"
+                                class="form-control"
+                                value="{{ selected_year }}"
+                                min="2000"
+                                step="1"
+                                placeholder="Ex: 2026"
+                                required
+                            >
+
+                        </div>
+
+                        <!-- Meta de horas -->
+                        <div class="mb-3">
+
+                            <label for="meta_horas" class="form-label fw-semibold">
+                                Meta mensal de horas
+                            </label>
+
+                            <div class="input-group">
+
+                                <input
+                                    type="number"
+                                    name="meta_horas"
+                                    id="meta_horas"
+                                    class="form-control"
+                                    min="0.5"
+                                    step="0.5"
+                                    value="{% if hours_goal and hours_goal > 0 %}{{ hours_goal|unlocalize }}{% endif %}"
+                                    placeholder="Ex: 50"
+                                    required
+                                >
+
+                                <span class="input-group-text">
+                                    horas
+                                </span>
+
+                            </div>
+
+                            <small class="text-muted">
+                                Informe a quantidade de horas que deseja atingir neste mês.
+                            </small>
+
+                        </div>
+
+                        <div class="alert alert-info small mb-4">
+                            <i class="bi bi-info-circle me-1"></i>
+                            A análise considerará os registros do mês e do ano selecionados.
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Resultados da Análise Inteligente -->
+            <div class="col-lg-8">
+
+                <div class="row g-4">
+
+                    <!-- Card: Diagnóstico do desempenho mensal -->
+                    <div class="col-12">
+
+                        <div class="card shadow-sm border-0 h-100">
+
+                            <div class="card-header bg-white py-3">
+
+                                <h5 class="fw-bold mb-0">
+                                    <i class="bi bi-lightbulb-fill me-2 text-warning"></i>
+                                    Diagnóstico do Desempenho Mensal
+                                </h5>
+
+                            </div>
+
+                            <div class="card-body">
+
+                                <!-- Resultado do diagnóstico -->
+                                <textarea
+                                    id="ai-analysis-result"
+                                    class="form-control {% if not ai_analysis %}d-none{% endif %}"
+                                    rows="7"
+                                    readonly
+                                >{{ ai_analysis|default_if_none:"" }}</textarea>
+
+                                <!-- Estado inicial do diagnóstico -->
+                                <div
+                                    class="text-center py-4 {% if ai_analysis %}d-none{% endif %}"
+                                    id="card-ai-initial"
+                                >
+
+                                    <i class="bi bi-stars display-3 text-primary"></i>
+
+                                    <h5 class="fw-bold mt-3">
+                                        Seu diagnóstico aparecerá aqui
+                                    </h5>
+
+                                    <p class="text-muted mb-0">
+                                        Informe os parâmetros da análise para receber
+                                        um diagnóstico inteligente do seu desempenho mensal.
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Card: Sugestões e recomendações -->
+                    <div class="col-12">
+
+                        <div class="card shadow-sm border-0 h-100">
+
+                            <div class="card-header bg-white py-3">
+
+                                <h5 class="fw-bold mb-0">
+                                    <i class="bi bi-chat-left-text-fill me-2 text-success"></i>
+                                    Sugestões e Recomendações
+                                </h5>
+
+                            </div>
+
+                            <div class="card-body">
+
+                                <!-- Resultado das sugestões -->
+                                <textarea
+                                    id="ai-suggestions"
+                                    class="form-control {% if not ai_suggestions %}d-none{% endif %}"
+                                    rows="7"
+                                    readonly
+                                >{{ ai_suggestions|default_if_none:"" }}</textarea>
+
+                                <!-- Estado inicial das sugestões -->
+                                <div
+                                    class="text-center py-4 {% if ai_suggestions %}d-none{% endif %}"
+                                    id="card-ai-suggestions-initial"
+                                >
+
+                                    <i class="bi bi-stars display-3 text-success"></i>
+
+                                    <h5 class="fw-bold mt-3">
+                                        Suas recomendações aparecerão aqui
+                                    </h5>
+
+                                    <p class="text-muted mb-0">
+                                        Após a análise, você receberá sugestões
+                                        para melhorar seu desempenho e alcançar
+                                        sua meta mensal.
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</main>

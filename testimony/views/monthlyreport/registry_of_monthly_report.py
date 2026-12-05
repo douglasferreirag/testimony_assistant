@@ -1,3 +1,6 @@
+
+from datetime import date
+
 from django.shortcuts import render, redirect
 from django.contrib import messages
 
@@ -5,6 +8,12 @@ from testimony.models import MonthlyReport
 
 
 def registry_of_monthly_report(request):
+
+    # Recuperar mês e ano atuais
+    today = date.today()
+
+    current_month = today.month
+    current_year = today.year
 
     if request.method == 'POST':
 
@@ -50,5 +59,9 @@ def registry_of_monthly_report(request):
 
     return render(
         request,
-        'testimony/monthly_report/registry/registry_of_monthly_report.html'
+        'testimony/monthly_report/registry/registry_of_monthly_report.html',
+        {
+            'current_month': current_month,
+            'current_year': current_year
+        }
     )

@@ -1,3 +1,4 @@
+
 <main class="container mt-5">
 
     <h2 class="mb-4 text-center">Cadastro de Relatório Mensal</h2>
@@ -37,19 +38,20 @@
                             <label for="month" class="form-label">Mês</label>
 
                             <select class="form-select" id="month" name="month" required>
-                                <option value="">Selecione o mês</option>
-                                <option value="1">Janeiro</option>
-                                <option value="2">Fevereiro</option>
-                                <option value="3">Março</option>
-                                <option value="4">Abril</option>
-                                <option value="5">Maio</option>
-                                <option value="6">Junho</option>
-                                <option value="7">Julho</option>
-                                <option value="8">Agosto</option>
-                                <option value="9">Setembro</option>
-                                <option value="10">Outubro</option>
-                                <option value="11">Novembro</option>
-                                <option value="12">Dezembro</option>
+
+                                <option value="1" {% if current_month == 1 %}selected{% endif %}>Janeiro</option>
+                                <option value="2" {% if current_month == 2 %}selected{% endif %}>Fevereiro</option>
+                                <option value="3" {% if current_month == 3 %}selected{% endif %}>Março</option>
+                                <option value="4" {% if current_month == 4 %}selected{% endif %}>Abril</option>
+                                <option value="5" {% if current_month == 5 %}selected{% endif %}>Maio</option>
+                                <option value="6" {% if current_month == 6 %}selected{% endif %}>Junho</option>
+                                <option value="7" {% if current_month == 7 %}selected{% endif %}>Julho</option>
+                                <option value="8" {% if current_month == 8 %}selected{% endif %}>Agosto</option>
+                                <option value="9" {% if current_month == 9 %}selected{% endif %}>Setembro</option>
+                                <option value="10" {% if current_month == 10 %}selected{% endif %}>Outubro</option>
+                                <option value="11" {% if current_month == 11 %}selected{% endif %}>Novembro</option>
+                                <option value="12" {% if current_month == 12 %}selected{% endif %}>Dezembro</option>
+
                             </select>
 
                         </div>
@@ -64,7 +66,7 @@
                                 class="form-control"
                                 id="year"
                                 name="year"
-                                placeholder="Digite o ano"
+                                value="{{ current_year }}"
                                 min="2000"
                                 required
                             >
@@ -116,11 +118,13 @@
                             </label>
 
                             <input
-                                type="time"
+                                type="number"
                                 class="form-control"
                                 id="hours"
                                 name="hours"
-                                step="60"
+                                placeholder="Digite a quantidade de horas"
+                                min="0"
+                                step="1"
                             >
 
                         </div>
