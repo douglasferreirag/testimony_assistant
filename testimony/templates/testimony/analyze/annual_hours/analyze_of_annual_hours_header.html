@@ -1,0 +1,149 @@
+{% load static %}
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+
+    <div class="container-fluid">
+
+        <a class="navbar-brand" href="/">
+            Testimony Assistant
+        </a>
+
+        <button class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarNav"
+                aria-controls="navbarNav"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+
+            <span class="navbar-toggler-icon"></span>
+
+        </button>
+
+        <!-- Navigation menu -->
+        <div class="collapse navbar-collapse" id="navbarNav">
+
+            <ul class="navbar-nav ms-auto">
+
+                <!-- Annual analysis -->
+                <li class="nav-item">
+
+                    <a class="nav-link"
+                       href="#"
+                       onclick="document.getElementById('analyze-hours-form').requestSubmit(); return false;">
+
+                        <i class="bi bi-calendar-check me-1"></i>
+                        Análise
+
+                    </a>
+
+                </li>
+
+                <!-- Clear analysis -->
+                <li class="nav-item">
+
+                    <button
+                        type="button"
+                        class="nav-link"
+                        onclick="clearAnnualAnalysisForm()"
+                        style="border: none; background: none;">
+
+                        <i class="bi bi-eraser me-1"></i>
+                        Limpar
+
+                    </button>
+
+                </li>
+
+                <!-- Homepage -->
+                <li class="nav-item">
+
+                    <a class="nav-link" href="{% url 'homepage' %}">
+
+                        <i class="bi bi-house-door me-1"></i>
+                        Página Inicial
+
+                    </a>
+
+                </li>
+
+            </ul>
+
+        </div>
+
+    </div>
+
+</nav>
+
+<!-- Stylesheets -->
+<link rel="stylesheet" href="{% static 'testimony/css/bootstrap.min.css' %}">
+<link rel="stylesheet" href="{% static 'testimony/css/style.css' %}">
+
+
+<script>
+
+    function clearAnnualAnalysisForm() {
+
+        const form = document.getElementById('analyze-hours-form');
+
+        if (!form) {
+            console.error('Analysis form not found!');
+            return;
+        }
+
+        // Reset form fields
+        form.reset();
+
+        // Restore current year
+        const yearField = document.getElementById('year');
+
+        if (yearField) {
+            yearField.value = new Date().getFullYear();
+        }
+
+        // Clear annual hours goal
+        const goalField = document.getElementById('hours-goal');
+
+        if (goalField) {
+            goalField.value = '';
+        }
+
+        // Reset AI analysis result
+        const aiResult = document.getElementById('ai-analysis-result');
+
+        if (aiResult) {
+            aiResult.value = '';
+            aiResult.classList.add('d-none');
+        }
+
+        // Reset AI suggestions
+        const aiSuggestions = document.getElementById('ai-suggestions');
+
+        if (aiSuggestions) {
+            aiSuggestions.value = '';
+            aiSuggestions.classList.add('d-none');
+        }
+
+        // Restore initial analysis card
+        const initialAnalysisCard = document.getElementById('initial-analysis-card');
+
+        if (initialAnalysisCard) {
+            initialAnalysisCard.classList.remove('d-none');
+        }
+
+        // Restore initial suggestions card
+        const initialSuggestionsCard = document.getElementById('initial-suggestions-card');
+
+        if (initialSuggestionsCard) {
+            initialSuggestionsCard.classList.remove('d-none');
+        }
+
+        // Remove error messages
+        document.querySelectorAll('.alert-danger').forEach(message => {
+            message.remove();
+        });
+
+    }
+
+</script>

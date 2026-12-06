@@ -20,7 +20,9 @@ list_of_letters_deliveries
 registry_of_letter_delivery
 analyzemonthhours
 
-no monthly report só ta permitindo um cadastro de relatório, temos que ver um jeito para cadastrar mais registros
+no monthly report só incluir o dia para cadastrar as houras 
+
+terminar a parte de analyze of years hours
 
 
 
