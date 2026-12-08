@@ -98,3 +98,7 @@ def analyze_of_monthly_hours(request):
 #Analyze of Annual Hours
 def analyze_of_annual_hours(request):
     return render(request, 'testimony/analyze/annual_hours/analyze_of_annual_hours.html')
+
+# Planning of Monthly Hours 
+def planner_of_monthly_hours(request):
+    return render(request, 'testimony/planner/monthly_hours/planner_of_monthly_hours.html')

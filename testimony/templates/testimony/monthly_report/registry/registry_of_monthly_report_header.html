@@ -5,7 +5,7 @@
 
     <div class="container-fluid">
 
-        <a class="navbar-brand" href="#">
+        <a class="navbar-brand" href="/">
             Testimony Assistant
         </a>
 
@@ -27,29 +27,40 @@
 
                 <!-- Register -->
                 <li class="nav-item">
+
                     <a class="nav-link active" href="#"
                        onclick="document.getElementById('monthly-report-form').requestSubmit(); return false;">
 
+                        <i class="bi bi-save me-1"></i>
                         Cadastrar
 
                     </a>
+
                 </li>
 
                 <!-- Clear -->
                 <li class="nav-item">
-                    <a class="nav-link" href="#"
-                       onclick="document.getElementById('monthly-report-form').reset(); return false;">
 
+                    <a class="nav-link" href="#"
+                       onclick="clearMonthlyReportForm(); return false;">
+
+                        <i class="bi bi-eraser me-1"></i>
                         Limpar
 
                     </a>
+
                 </li>
 
                 <!-- Home -->
                 <li class="nav-item">
+
                     <a class="nav-link" href="/">
+
+                        <i class="bi bi-house me-1"></i>
                         Página Inicial
+
                     </a>
+
                 </li>
 
             </ul>
@@ -63,3 +74,54 @@
 <!-- Local Bootstrap CSS -->
 <link rel="stylesheet" href="{% static 'testimony/css/bootstrap.min.css' %}">
 <link rel="stylesheet" href="{% static 'testimony/css/style.css' %}">
+
+<!-- Clear Form Function -->
+<script>
+
+    function clearMonthlyReportForm() {
+
+        const form = document.getElementById('monthly-report-form');
+
+        if (!form) return;
+
+        // Reset all form fields
+        form.reset();
+
+        // Restore current date
+        const dateField = document.getElementById('date');
+
+        if (dateField) {
+            dateField.value = "{{ current_date|date:'Y-m-d' }}";
+        }
+
+        // Clear hours
+        const hoursField = document.getElementById('hours');
+
+        if (hoursField) {
+            hoursField.value = '';
+        }
+
+        // Clear minutes
+        const minutesField = document.getElementById('minutes');
+
+        if (minutesField) {
+            minutesField.value = '';
+        }
+
+        // Clear studies
+        const studiesField = document.getElementById('studies');
+
+        if (studiesField) {
+            studiesField.value = '';
+        }
+
+        // Reset participation
+        const participationField = document.getElementById('participated');
+
+        if (participationField) {
+            participationField.value = '';
+        }
+
+    }
+
+</script>

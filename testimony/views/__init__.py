@@ -1,5 +1,9 @@
-from .book.list_of_books import list_of_books
-from .book.registry_of_book import registry_of_book
+from .book.list_of_books import (
+    list_of_books
+)
+from .book.registry_of_book import (
+    registry_of_book
+)
 
 from .conversation.list_of_conversations import (
     list_of_conversations
@@ -15,7 +19,9 @@ from .letterdelivery.registry_of_letter_delivery import (
     registry_of_letter_delivery
 )
 
-from .homepage.homepage import homepage
+from .homepage.homepage import ( homepage
+
+)
 
 from .leaflet.list_of_leaflets import (
     list_of_leaflets
@@ -62,6 +68,10 @@ from .video.registry_of_video import (
 )
 from .video.list_of_videos import (
     list_of_videos
+)
+
+from .planner.monthly_hours.planner_of_monthly_hours import (
+    planner_of_monthly_hours
 )
 
 

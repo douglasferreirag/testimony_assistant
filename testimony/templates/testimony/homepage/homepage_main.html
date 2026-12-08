@@ -1,3 +1,4 @@
+
 <!-- Conteúdo principal com cards -->
 
 {% load static %}
@@ -249,6 +250,45 @@
                                 <a href="{% url 'analyze_of_annual_hours' %}">
                                     Analisar Horas Anuais
                                 </a>
+                            </li>
+
+                        </ul>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Card Planejamento Inteligente -->
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm menu-card">
+                <div class="card-body">
+
+                    <h5 class="card-title">Planejamento Inteligente</h5>
+
+                    <button class="btn btn-primary"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#submenuSmartPlanner"
+                            aria-expanded="false"
+                            aria-controls="submenuSmartPlanner">
+                        Acessar
+                    </button>
+
+                    <div class="collapse mt-3" id="submenuSmartPlanner">
+
+                        <ul class="list-group">
+
+                            <li class="list-group-item">
+                                <a href="{% url 'planner_of_monthly_hours' %}">
+                                    Planejamento Mensal
+                                </a>
+                            </li>
+
+                            <li class="list-group-item">
+                                <span class="text-muted">
+                                    Planejamento Anual (em desenvolvimento)
+                                </span>
                             </li>
 
                         </ul>

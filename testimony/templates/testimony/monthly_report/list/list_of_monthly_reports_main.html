@@ -26,10 +26,9 @@
 
                 <tr>
                     <th>ID</th>
-                    <th>Mês</th>
-                    <th>Ano</th>
+                    <th>Data</th>
                     <th>Participou do Ministério?</th>
-                    <th>Horas</th>
+                    <th>Horas trabalhadas</th>
                     <th>Estudos Bíblicos</th>
                 </tr>
 
@@ -43,23 +42,25 @@
 
                     <td>{{ report.id }}</td>
 
-                    <td>{{ report.get_month_display }}</td>
-
-                    <td>{{ report.year }}</td>
+                    <td>{{ report.date|date:"d/m/Y" }}</td>
 
                     <td>
                         {% if report.participated %}
-                            Sim
+                            <span class="badge bg-success">Sim</span>
                         {% else %}
-                            Não
+                            <span class="badge bg-secondary">Não</span>
                         {% endif %}
                     </td>
 
                     <td>
-                        {% if report.hours != None %}
-                            {{ report.hours }}
+                        {% if report.hours_worked != None %}
+
+                            {{ report.hours_worked }}
+
                         {% else %}
+
                             —
+
                         {% endif %}
                     </td>
 
@@ -76,7 +77,7 @@
                 {% empty %}
 
                 <tr>
-                    <td colspan="6" class="text-center">
+                    <td colspan="5" class="text-center">
                         Nenhum relatório mensal cadastrado.
                     </td>
                 </tr>
