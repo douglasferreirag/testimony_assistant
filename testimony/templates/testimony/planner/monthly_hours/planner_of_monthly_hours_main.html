@@ -1,12 +1,9 @@
-
 {% load static %}
 {% load l10n %}
 
 <main class="container mt-5 mb-5">
 
-    <!-- ================================== -->
     <!-- CABEÇALHO -->
-    <!-- ================================== -->
 
     <div class="mb-4">
 
@@ -23,13 +20,11 @@
     </div>
 
 
-    <!-- ================================== -->
     <!-- MENSAGENS DE ERRO -->
-    <!-- ================================== -->
 
     {% if errors %}
 
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <div class="alert alert-danger alert-dismissible fade show">
 
             <i class="bi bi-exclamation-triangle-fill me-2"></i>
 
@@ -37,16 +32,17 @@
                 <p class="mb-1">{{ error }}</p>
             {% endfor %}
 
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
 
         </div>
 
     {% endif %}
 
 
-    <!-- ================================== -->
     <!-- FORMULÁRIO -->
-    <!-- ================================== -->
 
     <form
         id="planner-monthly-hours-form"
@@ -59,9 +55,7 @@
         <input type="hidden" name="tipo_analise" value="monthly">
 
 
-        <!-- ================================== -->
-        <!-- CARD 1: PARÂMETROS DO PLANEJAMENTO -->
-        <!-- ================================== -->
+        <!-- PARÂMETROS DO PLANEJAMENTO -->
 
         <div class="card shadow-sm border-0 mb-4">
 
@@ -82,20 +76,13 @@
 
                 <div class="row g-3">
 
-                    <!-- MÊS -->
-
                     <div class="col-md-4">
 
                         <label for="mes" class="form-label fw-semibold">
                             Mês
                         </label>
 
-                        <select
-                            name="mes"
-                            id="mes"
-                            class="form-select"
-                            required
-                        >
+                        <select name="mes" id="mes" class="form-select" required>
 
                             <option value="1" {% if selected_month|stringformat:"s" == "1" %}selected{% endif %}>Janeiro</option>
                             <option value="2" {% if selected_month|stringformat:"s" == "2" %}selected{% endif %}>Fevereiro</option>
@@ -115,8 +102,6 @@
                     </div>
 
 
-                    <!-- ANO -->
-
                     <div class="col-md-4">
 
                         <label for="ano" class="form-label fw-semibold">
@@ -131,14 +116,11 @@
                             value="{{ selected_year }}"
                             min="2000"
                             step="1"
-                            placeholder="Ex: 2026"
                             required
                         >
 
                     </div>
 
-
-                    <!-- META -->
 
                     <div class="col-md-4">
 
@@ -171,14 +153,12 @@
                 </div>
 
 
-                <!-- INFORMAÇÃO -->
-
-                <div class="alert alert-info small mt-4 mb-0">
+                <div class="alert alert-info small mt-4 mb-3">
 
                     <i class="bi bi-info-circle-fill me-2"></i>
 
-                    O planejamento utilizará os registros de atividades já realizados
-                    no mês selecionado para identificar quanto falta para alcançar sua meta.
+                    O sistema utilizará seus registros mensais para calcular
+                    o progresso e identificar as horas necessárias para alcançar sua meta.
 
                 </div>
 
@@ -187,33 +167,957 @@
         </div>
 
 
-        <!-- ================================== -->
-        <!-- CARD 2: PLANEJAMENTO DE HORAS -->
-        <!-- ================================== -->
+        <!-- RESULTADOS DO PLANEJAMENTO -->
 
-        <div class="card shadow-sm border-0 mb-4">
+        {% if ai_results %}
 
-            <div class="card-header bg-white py-3">
 
-                <h5 class="fw-bold mb-0">
+            <!-- CABEÇALHO DOS RESULTADOS -->
 
-                    <i class="bi bi-calendar2-check me-2 text-primary"></i>
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
 
-                    Planejamento de Horas para o Mês
+                <div>
 
-                </h5>
+                    <h4 class="fw-bold mb-1">
+                        <i class="bi bi-stars text-primary me-2"></i>
+                        Seu planejamento inteligente
+                    </h4>
+
+                    <p class="text-muted mb-0">
+                        Análise realizada por quatro agentes especializados.
+                    </p>
+
+                </div>
+
+                <span class="badge bg-success fs-6 px-3 py-2">
+                    <i class="bi bi-check-circle me-1"></i>
+                    Processamento concluído
+                </span>
 
             </div>
 
 
-            <div class="card-body">
+            <!-- INDICADORES GERAIS -->
 
-                <div class="text-center py-5">
+            <div class="row g-3 mb-4">
 
-                    <i class="bi bi-lightbulb display-4 text-warning"></i>
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <small class="text-muted">Meta mensal</small>
+                            <h3 class="fw-bold text-primary mt-2 mb-0">
+                                {{ hours_goal_formatted }}
+                            </h3>
+                        </div>
+                    </div>
+                </div>
 
-                    <p class="text-muted mt-3 mb-0">
-                        Veja aqui uma estratégia que pode te ajudar a completar suas horas.
+
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <small class="text-muted">Horas realizadas</small>
+                            <h3 class="fw-bold text-success mt-2 mb-0">
+                                {{ monthly_hours_formatted }}
+                            </h3>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <small class="text-muted">Horas restantes</small>
+                            <h3 class="fw-bold text-warning mt-2 mb-0">
+                                {{ remaining_hours_formatted }}
+                            </h3>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <small class="text-muted">Ritmo diário necessário</small>
+                            <h3 class="fw-bold text-info mt-2 mb-0">
+                                {{ required_daily_hours_formatted }}
+                            </h3>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- ================================== -->
+            <!-- AGENTE 1: ANALISTA -->
+            <!-- ================================== -->
+
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-header bg-white py-3">
+
+                    <h5 class="fw-bold mb-0 text-primary">
+                        <i class="bi bi-clipboard-data me-2"></i>
+                        1. Analista de Planejamento
+                    </h5>
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+
+                        <h6 class="fw-bold mb-0">
+                            {{ ai_results.analyst.title }}
+                        </h6>
+
+                        {% if ai_results.analyst.status == 'ATTENTION' %}
+
+                            <span class="badge bg-warning text-dark px-3 py-2">
+                                <i class="bi bi-exclamation-triangle me-1"></i>
+                                Atenção
+                            </span>
+
+                        {% elif ai_results.analyst.status == 'SUCCESS' %}
+
+                            <span class="badge bg-success px-3 py-2">
+                                <i class="bi bi-check-circle me-1"></i>
+                                Situação positiva
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-secondary px-3 py-2">
+                                {{ ai_results.analyst.status|default:"Status não informado" }}
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <div class="bg-light rounded p-3 mb-4">
+
+                        <p class="mb-0">
+                            {{ ai_results.analyst.diagnosis|default:"Diagnóstico não informado." }}
+                        </p>
+
+                    </div>
+
+
+                    <div class="row g-4">
+
+                        <div class="col-md-6">
+
+                            <h6 class="fw-bold text-success mb-3">
+                                <i class="bi bi-check-circle-fill me-2"></i>
+                                Pontos positivos
+                            </h6>
+
+                            <ul class="list-unstyled mb-0">
+
+                                {% for point in ai_results.analyst.positive_points %}
+
+                                    <li class="mb-2">
+                                        <i class="bi bi-check2 text-success me-2"></i>
+                                        {{ point }}
+                                    </li>
+
+                                {% empty %}
+
+                                    <li class="text-muted">
+                                        Nenhum ponto positivo informado.
+                                    </li>
+
+                                {% endfor %}
+
+                            </ul>
+
+                        </div>
+
+
+                        <div class="col-md-6">
+
+                            <h6 class="fw-bold text-warning mb-3">
+                                <i class="bi bi-exclamation-circle-fill me-2"></i>
+                                Pontos de atenção
+                            </h6>
+
+                            <ul class="list-unstyled mb-0">
+
+                                {% for point in ai_results.analyst.attention_points %}
+
+                                    <li class="mb-2">
+                                        <i class="bi bi-exclamation-triangle text-warning me-2"></i>
+                                        {{ point }}
+                                    </li>
+
+                                {% empty %}
+
+                                    <li class="text-muted">
+                                        Nenhum ponto de atenção identificado.
+                                    </li>
+
+                                {% endfor %}
+
+                            </ul>
+
+                        </div>
+
+                    </div>
+
+
+                    {% if ai_results.analyst.conclusion %}
+
+                        <div class="alert alert-primary mt-4 mb-0">
+
+                            <strong>
+                                <i class="bi bi-lightbulb me-2"></i>
+                                Conclusão do analista
+                            </strong>
+
+                            <p class="mb-0 mt-2">
+                                {{ ai_results.analyst.conclusion }}
+                            </p>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <!-- ================================== -->
+            <!-- AGENTE 2: ESTRATEGISTA -->
+            <!-- ================================== -->
+
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-header bg-white py-3">
+
+                    <h5 class="fw-bold text-success mb-0">
+                        <i class="bi bi-lightbulb me-2"></i>
+                        2. Estrategista de Planejamento
+                    </h5>
+
+                </div>
+
+                <div class="card-body">
+
+                    {% if ai_results.strategy %}
+
+
+                        <!-- ESTRATÉGIA PRINCIPAL -->
+
+                        {% if ai_results.strategy.strategy_summary %}
+
+                            <div class="card border-0 bg-success bg-opacity-10 mb-4">
+
+                                <div class="card-body">
+
+                                    <h6 class="fw-bold text-success mb-3">
+                                        <i class="bi bi-bullseye me-2"></i>
+                                        Estratégia principal
+                                    </h6>
+
+                                    <p class="mb-0">
+                                        {{ ai_results.strategy.strategy_summary }}
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                        {% endif %}
+
+
+                        <!-- ANÁLISE ESTRATÉGICA -->
+
+                        {% if ai_results.strategy.strategic_analysis %}
+
+                            <div class="mb-4">
+
+                                <h6 class="fw-bold mb-3">
+                                    <i class="bi bi-search me-2 text-success"></i>
+                                    Análise estratégica
+                                </h6>
+
+                                <div class="bg-light rounded p-3">
+                                    <p class="mb-0">
+                                        {{ ai_results.strategy.strategic_analysis }}
+                                    </p>
+                                </div>
+
+                            </div>
+
+                        {% endif %}
+
+
+                        <!-- OPORTUNIDADES -->
+
+                        <div class="mb-4">
+
+                            <h6 class="fw-bold mb-3">
+                                <i class="bi bi-lightbulb-fill me-2 text-warning"></i>
+                                Oportunidades identificadas
+                            </h6>
+
+                            <div class="row g-3">
+
+                                {% for opportunity in ai_results.strategy.opportunities %}
+
+                                    <div class="col-md-6">
+
+                                        <div class="card border h-100">
+
+                                            <div class="card-body">
+                                                <i class="bi bi-check-circle text-success me-2"></i>
+                                                {{ opportunity }}
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                {% empty %}
+
+                                    <div class="col-12">
+                                        <p class="text-muted mb-0">
+                                            Nenhuma oportunidade específica identificada.
+                                        </p>
+                                    </div>
+
+                                {% endfor %}
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- RECOMENDAÇÕES MINISTERIAIS -->
+
+                        <div class="mb-4">
+
+                            <h6 class="fw-bold mb-3">
+                                <i class="bi bi-list-check me-2 text-success"></i>
+                                Recomendações ministeriais
+                            </h6>
+
+                            {% with recommendations=ai_results.strategy.ministry_recommendations %}
+
+                                {% if recommendations %}
+
+                                    <div class="row g-3">
+
+                                        {% for recommendation in recommendations %}
+
+                                            <div class="col-12">
+
+                                                <div class="card border-0 bg-light">
+
+                                                    <div class="card-body">
+
+                                                        <div class="d-flex align-items-start">
+
+                                                            <div class="me-3">
+
+                                                                <span class="badge rounded-circle bg-success p-2">
+                                                                    <i class="bi bi-check-lg"></i>
+                                                                </span>
+
+                                                            </div>
+
+                                                            <div class="flex-grow-1">
+
+                                                                <h6 class="fw-bold text-success mb-2">
+                                                                    {{ recommendation.area|default:"Recomendação estratégica" }}
+                                                                </h6>
+
+                                                                <p class="mb-2">
+                                                                    {{ recommendation.recommendation }}
+                                                                </p>
+
+                                                                {% if recommendation.reason %}
+
+                                                                    <div class="border-start border-success border-3 ps-3 mt-3">
+
+                                                                        <small class="text-muted fw-semibold">
+                                                                            Justificativa
+                                                                        </small>
+
+                                                                        <p class="text-muted small mb-0 mt-1">
+                                                                            {{ recommendation.reason }}
+                                                                        </p>
+
+                                                                    </div>
+
+                                                                {% endif %}
+
+                                                            </div>
+
+                                                        </div>
+
+                                                    </div>
+
+                                                </div>
+
+                                            </div>
+
+                                        {% endfor %}
+
+                                    </div>
+
+                                {% else %}
+
+                                    <div class="alert alert-light border mb-0">
+
+                                        <i class="bi bi-info-circle text-muted me-2"></i>
+
+                                        <span class="text-muted">
+                                            O estrategista não retornou recomendações ministeriais nesta análise.
+                                        </span>
+
+                                    </div>
+
+                                {% endif %}
+
+                            {% endwith %}
+
+                        </div>
+
+
+                        <!-- ESTRATÉGIAS PARA IMPREVISTOS -->
+
+                        <div class="mb-4">
+
+                            <h6 class="fw-bold mb-3">
+                                <i class="bi bi-shield-check me-2 text-info"></i>
+                                Estratégias para imprevistos
+                            </h6>
+
+                            <div class="bg-light rounded p-3">
+
+                                <ul class="list-unstyled mb-0">
+
+                                    {% for contingency in ai_results.strategy.contingency_strategies %}
+
+                                        <li class="mb-2">
+                                            <i class="bi bi-arrow-repeat text-info me-2"></i>
+                                            {{ contingency }}
+                                        </li>
+
+                                    {% empty %}
+
+                                        <li class="text-muted">
+                                            Nenhuma estratégia alternativa informada.
+                                        </li>
+
+                                    {% endfor %}
+
+                                </ul>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- AÇÕES PRIORITÁRIAS -->
+
+                        <div class="mb-4">
+
+                            <h6 class="fw-bold mb-3">
+                                <i class="bi bi-flag-fill me-2 text-warning"></i>
+                                Ações prioritárias
+                            </h6>
+
+                            <ul class="list-group list-group-flush">
+
+                                {% for action in ai_results.strategy.priority_actions %}
+
+                                    <li class="list-group-item px-0">
+                                        <i class="bi bi-arrow-right-circle text-success me-2"></i>
+                                        {{ action }}
+                                    </li>
+
+                                {% empty %}
+
+                                    <li class="list-group-item px-0 text-muted">
+                                        Nenhuma ação prioritária identificada.
+                                    </li>
+
+                                {% endfor %}
+
+                            </ul>
+
+                        </div>
+
+
+                        <!-- RECOMENDAÇÃO FINAL -->
+
+                        {% if ai_results.strategy.final_recommendation %}
+
+                            <div class="alert alert-success mb-0">
+
+                                <h6 class="fw-bold">
+                                    <i class="bi bi-stars me-2"></i>
+                                    Recomendação final do estrategista
+                                </h6>
+
+                                <p class="mb-0">
+                                    {{ ai_results.strategy.final_recommendation }}
+                                </p>
+
+                            </div>
+
+                        {% endif %}
+
+                    {% else %}
+
+                        <div class="alert alert-warning mb-0">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            O resultado do estrategista não foi recebido pela coordenadora.
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <!-- ================================== -->
+            <!-- AGENTE 3: DISTRIBUIDOR -->
+            <!-- ================================== -->
+
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-header bg-white py-3">
+
+                    <h5 class="fw-bold text-info mb-0">
+                        <i class="bi bi-calendar-week me-2"></i>
+                        3. Distribuidor de Atividades
+                    </h5>
+
+                </div>
+
+                <div class="card-body">
+
+                    {% if ai_results.schedule %}
+
+                        <p class="text-muted">
+                            {{ ai_results.schedule.summary }}
+                        </p>
+
+
+                        <div class="row g-3 mb-4">
+
+                            <div class="col-md-4">
+                                <div class="bg-light rounded p-3">
+                                    <small class="text-muted">Horas restantes</small>
+                                    <h4 class="fw-bold text-primary mb-0 mt-2">
+                                        {{ ai_results.schedule.total_hours_remaining }}
+                                    </h4>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="bg-light rounded p-3">
+                                    <small class="text-muted">Média diária</small>
+                                    <h4 class="fw-bold text-info mb-0 mt-2">
+                                        {{ ai_results.schedule.daily_average }}
+                                    </h4>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="bg-light rounded p-3">
+                                    <small class="text-muted">Dias programados</small>
+                                    <h4 class="fw-bold text-success mb-0 mt-2">
+                                        {{ ai_results.schedule.activities|length }}
+                                    </h4>
+                                </div>
+                            </div>
+
+                        </div>
+
+
+                        <h6 class="fw-bold mb-3">
+                            <i class="bi bi-calendar-check me-2 text-info"></i>
+                            Programação diária
+                        </h6>
+
+
+                        <div class="table-responsive">
+
+                            <table class="table table-hover align-middle">
+
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Data</th>
+                                        <th>Horas planejadas</th>
+                                        <th>Estratégia</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    {% for activity in ai_results.schedule.activities %}
+
+                                        <tr>
+
+                                            <td class="fw-semibold">
+                                                {{ activity.day }}
+                                            </td>
+
+                                            <td>
+
+                                                {% if activity.planned_hours == '00:00' %}
+
+                                                    <span class="badge bg-secondary">
+                                                        Buffer
+                                                    </span>
+
+                                                {% else %}
+
+                                                    <span class="badge bg-info text-dark">
+                                                        {{ activity.planned_hours }}
+                                                    </span>
+
+                                                {% endif %}
+
+                                            </td>
+
+                                            <td class="text-muted small">
+                                                {{ activity.strategy }}
+                                            </td>
+
+                                        </tr>
+
+                                    {% empty %}
+
+                                        <tr>
+                                            <td colspan="3" class="text-center text-muted py-4">
+                                                Nenhuma atividade programada.
+                                            </td>
+                                        </tr>
+
+                                    {% endfor %}
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+
+                        <h6 class="fw-bold mt-4 mb-3">
+                            <i class="bi bi-lightbulb me-2 text-info"></i>
+                            Recomendações do distribuidor
+                        </h6>
+
+
+                        <ul class="list-unstyled">
+
+                            {% for recommendation in ai_results.schedule.recommendations %}
+
+                                <li class="mb-2">
+                                    <i class="bi bi-check-circle text-info me-2"></i>
+                                    {{ recommendation }}
+                                </li>
+
+                            {% empty %}
+
+                                <li class="text-muted">
+                                    Nenhuma recomendação disponível.
+                                </li>
+
+                            {% endfor %}
+
+                        </ul>
+
+
+                        {% if ai_results.schedule.final_message %}
+
+                            <div class="alert alert-info mb-0">
+                                <i class="bi bi-chat-left-text me-2"></i>
+                                {{ ai_results.schedule.final_message }}
+                            </div>
+
+                        {% endif %}
+
+                    {% else %}
+
+                        <div class="alert alert-warning mb-0">
+                            O resultado do distribuidor não foi recebido.
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <!-- ================================== -->
+            <!-- AGENTE 4: AVALIADOR -->
+            <!-- ================================== -->
+
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-header bg-white py-3">
+
+                    <h5 class="fw-bold text-warning mb-0">
+                        <i class="bi bi-shield-check me-2"></i>
+                        4. Avaliador de Planejamento
+                    </h5>
+
+                </div>
+
+                <div class="card-body">
+
+                    {% if ai_results.evaluator %}
+
+                        <div class="row align-items-center mb-4">
+
+                            <div class="col-md-4 text-center">
+
+                                <div class="display-3 fw-bold text-primary">
+                                    {{ ai_results.evaluator.score }}
+                                </div>
+
+                                <span class="text-muted">
+                                    Pontuação de 100
+                                </span>
+
+                                <div class="progress mt-3" style="height: 10px;">
+
+                                    <div
+                                        class="progress-bar bg-primary evaluator-progress"
+                                        role="progressbar"
+                                        data-score="{{ ai_results.evaluator.score }}"
+                                        aria-valuenow="{{ ai_results.evaluator.score }}"
+                                        aria-valuemin="0"
+                                        aria-valuemax="100"
+                                    ></div>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="col-md-8">
+
+                                {% if ai_results.evaluator.approved %}
+
+                                    <span class="badge bg-success px-3 py-2 mb-3">
+                                        <i class="bi bi-check-circle me-1"></i>
+                                        Planejamento aprovado
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-danger px-3 py-2 mb-3">
+                                        <i class="bi bi-x-circle me-1"></i>
+                                        Planejamento não aprovado
+                                    </span>
+
+                                {% endif %}
+
+                                <p class="mb-0">
+                                    {{ ai_results.evaluator.evaluation }}
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <hr>
+
+
+                        <div class="row g-4">
+
+                            <div class="col-md-6">
+
+                                <h6 class="fw-bold text-success mb-3">
+                                    <i class="bi bi-award me-2"></i>
+                                    Pontos fortes
+                                </h6>
+
+                                <ul class="list-unstyled">
+
+                                    {% for strength in ai_results.evaluator.strengths %}
+
+                                        <li class="mb-2">
+                                            <i class="bi bi-check-circle text-success me-2"></i>
+                                            {{ strength }}
+                                        </li>
+
+                                    {% empty %}
+
+                                        <li class="text-muted">
+                                            Nenhum ponto forte informado.
+                                        </li>
+
+                                    {% endfor %}
+
+                                </ul>
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <h6 class="fw-bold text-danger mb-3">
+                                    <i class="bi bi-exclamation-triangle me-2"></i>
+                                    Riscos identificados
+                                </h6>
+
+                                <ul class="list-unstyled">
+
+                                    {% for risk in ai_results.evaluator.risks %}
+
+                                        <li class="mb-2">
+                                            <i class="bi bi-exclamation-circle text-danger me-2"></i>
+                                            {{ risk }}
+                                        </li>
+
+                                    {% empty %}
+
+                                        <li class="text-muted">
+                                            Nenhum risco informado.
+                                        </li>
+
+                                    {% endfor %}
+
+                                </ul>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="mt-4">
+
+                            <h6 class="fw-bold text-primary mb-3">
+                                <i class="bi bi-graph-up-arrow me-2"></i>
+                                Melhorias recomendadas
+                            </h6>
+
+                            <ul class="list-group list-group-flush">
+
+                                {% for improvement in ai_results.evaluator.improvements %}
+
+                                    <li class="list-group-item px-0">
+                                        <i class="bi bi-arrow-right-circle text-primary me-2"></i>
+                                        {{ improvement }}
+                                    </li>
+
+                                {% empty %}
+
+                                    <li class="list-group-item px-0 text-muted">
+                                        Nenhuma melhoria informada.
+                                    </li>
+
+                                {% endfor %}
+
+                            </ul>
+
+                        </div>
+
+
+                        {% if ai_results.evaluator.final_recommendation %}
+
+                            <div class="alert alert-primary mt-4 mb-0">
+
+                                <h6 class="fw-bold">
+                                    <i class="bi bi-stars me-2"></i>
+                                    Recomendação final
+                                </h6>
+
+                                <p class="mb-0">
+                                    {{ ai_results.evaluator.final_recommendation }}
+                                </p>
+
+                            </div>
+
+                        {% endif %}
+
+                    {% else %}
+
+                        <div class="alert alert-warning mb-0">
+                            O resultado do avaliador não foi recebido.
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <!-- RODAPÉ DOS RESULTADOS -->
+
+            <div class="alert alert-light border">
+
+                <i class="bi bi-robot text-primary me-2"></i>
+
+                <strong>
+                    Planejamento elaborado por inteligência artificial.
+                </strong>
+
+                <p class="text-muted small mb-0 mt-2">
+                    Os resultados são recomendações geradas pelos agentes
+                    de inteligência artificial com base nos registros e
+                    parâmetros fornecidos ao sistema.
+                </p>
+
+            </div>
+
+
+        {% elif ai_analysis %}
+
+
+            <!-- ERRO OU ANÁLISE ALTERNATIVA -->
+
+            <div class="alert alert-warning">
+
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+
+                {{ ai_analysis }}
+
+                {% if ai_suggestions %}
+                    <hr>
+                    {{ ai_suggestions }}
+                {% endif %}
+
+            </div>
+
+
+        {% else %}
+
+
+            <!-- ESTADO INICIAL -->
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body text-center py-5">
+
+                    <i class="bi bi-robot display-3 text-primary"></i>
+
+                    <h5 class="fw-bold mt-3">
+                        Seu planejamento inteligente começa aqui
+                    </h5>
+
+                    <p class="text-muted mb-0">
+                        Informe o mês, o ano e sua meta de horas.
+                        Quatro agentes especializados irão analisar,
+                        planejar, distribuir e avaliar suas atividades.
                     </p>
 
                 </div>
@@ -221,10 +1125,31 @@
             </div>
 
 
-            
-
-        </div>
+        {% endif %}
 
     </form>
 
 </main>
+
+
+<!-- JAVASCRIPT DA BARRA DE AVALIAÇÃO -->
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    const progressBars = document.querySelectorAll('.evaluator-progress');
+
+    progressBars.forEach(function (bar) {
+
+        const score = Number(bar.dataset.score) || 0;
+
+        const validScore = Math.min(100, Math.max(0, score));
+
+        bar.style.width = validScore + '%';
+
+    });
+
+});
+
+</script>

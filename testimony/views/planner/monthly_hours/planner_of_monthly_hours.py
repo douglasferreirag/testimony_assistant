@@ -1,6 +1,12 @@
+import logging
 
 from datetime import date, timedelta
-from decimal import Decimal, InvalidOperation
+
+from decimal import (
+    Decimal,
+    InvalidOperation,
+    ROUND_HALF_UP
+)
 
 from django.shortcuts import render
 from django.db.models import Sum, Count, Max
@@ -8,10 +14,37 @@ from django.utils import timezone
 
 from testimony.models.monthlyreport import MonthlyReport
 
-from testimony.services.gemini_service import (
-    generate_monthly_hours_analysis
+from testimony.services.coordinators.monthly_planning_coordinator import (
+    coordinate_monthly_planning
 )
 
+from testimony.services.presenters.monthly_planning_presenter import (
+    present_monthly_planning
+)
+
+
+logger = logging.getLogger(__name__)
+
+
+# ==================================
+# FUNÇÃO AUXILIAR
+# CONVERTER MINUTOS EM HH:MM
+# ==================================
+
+def format_minutes(total_minutes):
+
+    total_minutes = max(int(total_minutes), 0)
+
+    hours = total_minutes // 60
+    minutes = total_minutes % 60
+
+    return f'{hours:02d}:{minutes:02d}'
+
+
+# ==================================
+# VIEW
+# PLANEJAMENTO MENSAL DE HORAS
+# ==================================
 
 def planner_of_monthly_hours(request):
 
@@ -43,6 +76,15 @@ def planner_of_monthly_hours(request):
     last_record_date = None
 
     # ==================================
+    # RESULTADOS FORMATADOS
+    # ==================================
+
+    hours_goal_formatted = '00:00'
+    monthly_hours_formatted = '00:00'
+    remaining_hours_formatted = '00:00'
+    required_daily_hours_formatted = '00:00'
+
+    # ==================================
     # DADOS DO PLANEJAMENTO
     # ==================================
 
@@ -53,10 +95,15 @@ def planner_of_monthly_hours(request):
     required_daily_hours = Decimal('0.0')
 
     # ==================================
-    # RESULTADO DA INTELIGÊNCIA ARTIFICIAL
+    # RESULTADOS DOS AGENTES DE IA
     # ==================================
 
     ai_analysis = None
+
+    ai_results = None
+
+    raw_ai_results = None
+
     ai_suggestions = None
 
     analysis_data = None
@@ -70,7 +117,6 @@ def planner_of_monthly_hours(request):
     if request.method == 'POST':
 
         selected_month = request.POST.get('mes')
-
         selected_year = request.POST.get('ano')
 
         analysis_type = request.POST.get(
@@ -87,7 +133,6 @@ def planner_of_monthly_hours(request):
         try:
 
             year = int(selected_year)
-
             month = int(selected_month)
 
             hours_goal = Decimal(str(goal_input))
@@ -104,7 +149,6 @@ def planner_of_monthly_hours(request):
             if analysis_type != 'monthly':
                 raise ValueError
 
-            # Impede selecionar meses futuros
             if year == today.year and month > today.month:
                 raise ValueError
 
@@ -121,66 +165,83 @@ def planner_of_monthly_hours(request):
             # ==================================
 
             monthly_reports = MonthlyReport.objects.filter(
-                month=month,
-                year=year
+                date__month=month,
+                date__year=year
             )
 
             # ==================================
-            # CONSOLIDAÇÃO DOS REGISTROS
+            # CONSOLIDAÇÃO DOS ESTUDOS E REGISTROS
             # ==================================
 
             monthly_totals = monthly_reports.aggregate(
-
-                total_hours=Sum('hours'),
 
                 total_studies=Sum('studies'),
 
                 total_reports=Count('id'),
 
-                latest_record=Max('created_at')
+                latest_record=Max('date')
 
             )
-
-            # ==================================
-            # IDENTIFICAÇÃO DOS REGISTROS
-            # ==================================
 
             monthly_report_found = (
                 monthly_totals['total_reports'] > 0
             )
 
-            # Total de horas
-            monthly_hours = (
-                monthly_totals['total_hours']
-                if monthly_totals['total_hours'] is not None
-                else Decimal('0.0')
-            )
-
-            # Total de estudos
             monthly_studies = (
                 monthly_totals['total_studies'] or 0
             )
 
-            # Última data de registro
-            latest_record = monthly_totals['latest_record']
+            last_record_date = monthly_totals['latest_record']
 
-            if latest_record:
+            # ==================================
+            # SOMA DAS HORAS EM MINUTOS
+            # ==================================
 
-                last_record_date = timezone.localtime(
-                    latest_record
-                ).date()
+            total_minutes = 0
+
+            for report in monthly_reports.only('hours_worked'):
+
+                if report.hours_worked:
+
+                    report_minutes = int(
+                        report.hours_worked.total_seconds() // 60
+                    )
+
+                    total_minutes += report_minutes
+
+            # ==================================
+            # CONVERSÃO DOS RESULTADOS
+            # ==================================
+
+            monthly_hours = (
+                Decimal(total_minutes) / Decimal('60')
+            )
+
+            goal_minutes = int(
+                (
+                    hours_goal * Decimal('60')
+                ).quantize(
+                    Decimal('1'),
+                    rounding=ROUND_HALF_UP
+                )
+            )
 
             # ==================================
             # COMPARAÇÃO COM A META
             # ==================================
 
-            remaining_hours = max(
-                hours_goal - monthly_hours,
-                Decimal('0.0')
+            remaining_minutes = max(
+                goal_minutes - total_minutes,
+                0
+            )
+
+            remaining_hours = (
+                Decimal(remaining_minutes) / Decimal('60')
             )
 
             completion_percentage = (
-                monthly_hours / hours_goal * 100
+                Decimal(total_minutes) /
+                Decimal(goal_minutes) * Decimal('100')
             ).quantize(Decimal('0.01'))
 
             # ==================================
@@ -205,19 +266,12 @@ def planner_of_monthly_hours(request):
 
             if year == today.year and month == today.month:
 
-                # Utiliza a data do último registro.
-                # Caso não existam registros, utiliza a data atual.
-
                 reference_date = last_record_date or today
 
-                # Garante que a referência esteja dentro do mês
                 reference_date = max(
                     month_start,
                     min(reference_date, today)
                 )
-
-                # Considera o dia do último registro
-                # como disponível para o planejamento.
 
                 days_remaining = (
                     month_end - reference_date
@@ -225,11 +279,10 @@ def planner_of_monthly_hours(request):
 
             else:
 
-                # Meses anteriores já encerrados
                 days_remaining = 0
 
             # ==================================
-            # RESERVA DE DIAS PARA FOLGA
+            # RESERVA DE DIAS PARA FLEXIBILIDADE
             # ==================================
 
             if days_remaining >= 7:
@@ -253,14 +306,47 @@ def planner_of_monthly_hours(request):
             # HORAS NECESSÁRIAS POR DIA
             # ==================================
 
-            if remaining_hours > 0 and planning_days > 0:
+            required_daily_minutes = 0
+
+            if remaining_minutes > 0 and planning_days > 0:
+
+                required_daily_minutes = int(
+                    (
+                        Decimal(remaining_minutes) /
+                        Decimal(planning_days)
+                    ).quantize(
+                        Decimal('1'),
+                        rounding=ROUND_HALF_UP
+                    )
+                )
 
                 required_daily_hours = (
-                    remaining_hours / planning_days
-                ).quantize(Decimal('0.01'))
+                    Decimal(required_daily_minutes) /
+                    Decimal('60')
+                )
 
             # ==================================
-            # DADOS PARA O GEMINI
+            # FORMATAÇÃO DOS RESULTADOS
+            # ==================================
+
+            hours_goal_formatted = format_minutes(
+                goal_minutes
+            )
+
+            monthly_hours_formatted = format_minutes(
+                total_minutes
+            )
+
+            remaining_hours_formatted = format_minutes(
+                remaining_minutes
+            )
+
+            required_daily_hours_formatted = format_minutes(
+                required_daily_minutes
+            )
+
+            # ==================================
+            # DADOS PARA OS AGENTES DE IA
             # ==================================
 
             analysis_data = {
@@ -273,17 +359,23 @@ def planner_of_monthly_hours(request):
 
                 'today': today.strftime('%d/%m/%Y'),
 
+                'month_end': month_end.strftime('%d/%m/%Y'),
+
                 'last_record_date': (
                     last_record_date.strftime('%d/%m/%Y')
                     if last_record_date
                     else None
                 ),
 
-                'hours_goal': float(hours_goal),
+                'hours_goal_formatted': hours_goal_formatted,
 
-                'completed_hours': float(monthly_hours),
+                'completed_hours_formatted': monthly_hours_formatted,
 
-                'remaining_hours': float(remaining_hours),
+                'remaining_hours_formatted': remaining_hours_formatted,
+
+                'required_daily_hours_formatted': (
+                    required_daily_hours_formatted
+                ),
 
                 'completion_percentage': float(
                     completion_percentage
@@ -299,6 +391,12 @@ def planner_of_monthly_hours(request):
 
                 'planning_days': planning_days,
 
+                'hours_goal': float(hours_goal),
+
+                'completed_hours': float(monthly_hours),
+
+                'remaining_hours': float(remaining_hours),
+
                 'required_daily_hours': float(
                     required_daily_hours
                 ),
@@ -306,55 +404,126 @@ def planner_of_monthly_hours(request):
             }
 
             # ==================================
-            # GERAÇÃO DA ESTRATÉGIA COM GEMINI
+            # COORDENAÇÃO DOS AGENTES DE IA
             # ==================================
 
             try:
 
-                ai_result = generate_monthly_hours_analysis(
+                logger.info(
+                    'Iniciando coordenador de planejamento mensal: '
+                    'mês=%s, ano=%s',
+                    month,
+                    year
+                )
+
+                # Executa os quatro agentes
+                raw_ai_results = coordinate_monthly_planning(
                     analysis_data
                 )
 
-                if not isinstance(ai_result, dict):
+                # ==================================
+                # VALIDAÇÃO DO RETORNO ORIGINAL
+                # ==================================
+
+                if not isinstance(raw_ai_results, dict):
 
                     raise ValueError(
-                        'Formato de resposta da IA inválido.'
+                        'O coordenador retornou um formato inválido.'
                     )
 
-                ai_analysis = ai_result.get(
-                    'analysis',
-                    ''
-                )
+                required_agents = [
+                    'analyst',
+                    'strategy',
+                    'schedule',
+                    'evaluator'
+                ]
 
-                ai_suggestions = ai_result.get(
-                    'suggestions',
-                    ''
-                )
+                for agent in required_agents:
 
-                if not ai_analysis and not ai_suggestions:
+                    if agent not in raw_ai_results:
+
+                        raise ValueError(
+                            f'Resultado do agente {agent} não encontrado.'
+                        )
+
+                    if not raw_ai_results[agent]:
+
+                        raise ValueError(
+                            f'O agente {agent} retornou resultado vazio.'
+                        )
+
+                # ==================================
+                # NORMALIZAÇÃO DO ESTRATEGISTA
+                # ==================================
+
+                presenter_input = dict(raw_ai_results)
+
+                strategy_result = presenter_input.get('strategy')
+
+                if isinstance(strategy_result, list):
+
+                    if not strategy_result:
+
+                        raise ValueError(
+                            'O estrategista retornou uma lista vazia.'
+                        )
+
+                    strategy_result = strategy_result[0]
+
+                if not isinstance(strategy_result, dict):
 
                     raise ValueError(
-                        'A inteligência artificial não retornou '
-                        'uma estratégia válida.'
+                        'O formato do resultado do estrategista é inválido.'
                     )
 
-            except Exception as error:
+                presenter_input['strategy'] = strategy_result
 
-                print(
-                    f'Erro ao gerar estratégia mensal: {error}'
+                # ==================================
+                # PREPARAÇÃO PARA APRESENTAÇÃO
+                # ==================================
+
+                ai_results = present_monthly_planning(
+                    presenter_input
+                )
+
+                if not isinstance(ai_results, dict):
+
+                    raise ValueError(
+                        'Não foi possível organizar os resultados dos agentes.'
+                    )
+
+                # ==================================
+                # MENSAGEM DE SUCESSO
+                # ==================================
+
+                ai_analysis = (
+                    'Planejamento mensal elaborado por múltiplos '
+                    'agentes de inteligência artificial.'
+                )
+
+                logger.info(
+                    'Planejamento mensal concluído com sucesso.'
+                )
+
+            except Exception:
+
+                logger.exception(
+                    'Erro ao executar coordenador de planejamento mensal.'
                 )
 
                 ai_analysis = (
-                    'Não foi possível gerar a análise do planejamento '
+                    'Não foi possível gerar o planejamento estratégico '
                     'neste momento. Os dados do período foram '
-                    'calculados normalmente. Tente novamente.'
+                    'calculados normalmente.'
                 )
 
                 ai_suggestions = (
-                    'As estratégias de planejamento estarão disponíveis '
-                    'quando o serviço de inteligência artificial '
-                    'estiver funcionando novamente.'
+                    'Tente gerar o planejamento novamente.'
                 )
+
+                ai_results = None
+
+                raw_ai_results = None
 
     # ==================================
     # CONTEXTO DO TEMPLATE
@@ -394,7 +563,31 @@ def planner_of_monthly_hours(request):
 
         'last_record_date': last_record_date,
 
+        # Valores formatados
+
+        'hours_goal_formatted': hours_goal_formatted,
+
+        'monthly_hours_formatted': monthly_hours_formatted,
+
+        'remaining_hours_formatted': remaining_hours_formatted,
+
+        'required_daily_hours_formatted': (
+            required_daily_hours_formatted
+        ),
+
+        # Dados enviados aos agentes
+
         'analysis_data': analysis_data,
+
+        # Resultados organizados para apresentação
+
+        'ai_results': ai_results,
+
+        # Resultados originais para depuração
+
+        'raw_ai_results': raw_ai_results,
+
+        # Mensagens da inteligência artificial
 
         'ai_analysis': ai_analysis,
 

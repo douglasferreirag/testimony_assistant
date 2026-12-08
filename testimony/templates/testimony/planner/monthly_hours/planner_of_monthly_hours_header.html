@@ -1,72 +1,100 @@
-
 {% load static %}
 
+<!-- ================================== -->
 <!-- CSS -->
+<!-- ================================== -->
+
 <link rel="stylesheet" href="{% static 'testimony/css/bootstrap.min.css' %}">
 <link rel="stylesheet" href="{% static 'testimony/css/style.css' %}">
 
-<!-- Navbar -->
+
+<!-- ================================== -->
+<!-- NAVBAR -->
+<!-- ================================== -->
+
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
 
     <div class="container-fluid">
 
-        <a class="navbar-brand" href="/">
+        <!-- LOGO -->
+
+        <a class="navbar-brand" href="{% url 'homepage' %}">
             Testimony Assistant
         </a>
 
-        <button class="navbar-toggler"
-                type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#navbarNav"
-                aria-controls="navbarNav"
-                aria-expanded="false"
-                aria-label="Toggle navigation">
+
+        <!-- MENU RESPONSIVO -->
+
+        <button
+            class="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#navbarNav"
+            aria-controls="navbarNav"
+            aria-expanded="false"
+            aria-label="Toggle navigation"
+        >
 
             <span class="navbar-toggler-icon"></span>
 
         </button>
 
-        <!-- Menu de navegação -->
+
+        <!-- ITENS DE NAVEGAÇÃO -->
+
         <div class="collapse navbar-collapse" id="navbarNav">
 
             <ul class="navbar-nav ms-auto">
 
-                <!-- Gerar Estratégia -->
+
+                <!-- GERAR ESTRATÉGIA -->
+
                 <li class="nav-item">
 
-                    <a class="nav-link"
-                       href="#"
-                       onclick="document.getElementById('planner-monthly-hours-form').submit(); return false;">
+                    <button
+                        type="button"
+                        class="nav-link"
+                        onclick="generateMonthlyStrategy()"
+                        style="border: none; background: none;"
+                    >
 
                         <i class="bi bi-stars me-1"></i>
+
                         Gerar Estratégia
 
-                    </a>
+                    </button>
 
                 </li>
 
-                <!-- Limpar Planejamento -->
+
+                <!-- LIMPAR PLANEJAMENTO -->
+
                 <li class="nav-item">
 
                     <button
                         type="button"
                         class="nav-link"
                         onclick="clearMonthlyHoursPlanner()"
-                        style="border: none; background: none;">
+                        style="border: none; background: none;"
+                    >
 
                         <i class="bi bi-eraser me-1"></i>
+
                         Limpar
 
                     </button>
 
                 </li>
 
-                <!-- Página Inicial -->
+
+                <!-- PÁGINA INICIAL -->
+
                 <li class="nav-item">
 
                     <a class="nav-link" href="{% url 'homepage' %}">
 
                         <i class="bi bi-house-door me-1"></i>
+
                         Página Inicial
 
                     </a>
@@ -88,43 +116,56 @@
 
 <script>
 
-    function clearMonthlyHoursPlanner() {
+    // ==================================
+    // GERAR ESTRATÉGIA
+    // ==================================
 
-        const form = document.getElementById('planner-monthly-hours-form');
+    function generateMonthlyStrategy() {
+
+        const form = document.getElementById(
+            'planner-monthly-hours-form'
+        );
 
         if (!form) {
-            console.error('Formulário de planejamento mensal não encontrado!');
+
+            console.error(
+                'Formulário de planejamento mensal não encontrado!'
+            );
+
+            return;
+
+        }
+
+        // Verifica os campos obrigatórios
+        if (!form.reportValidity()) {
             return;
         }
 
-        // Restaura os campos do formulário
-        form.reset();
+        // Envia o formulário
+        form.requestSubmit();
 
-        // Restaura o mês atual
-        const monthField = document.getElementById('mes');
+    }
 
-        if (monthField) {
-            monthField.value = "{{ selected_month }}";
+
+    // ==================================
+    // LIMPAR PLANEJAMENTO
+    // ==================================
+
+    function clearMonthlyHoursPlanner() {
+
+        const confirmation = confirm(
+            'Deseja limpar o planejamento e começar novamente?'
+        );
+
+        if (!confirmation) {
+            return;
         }
 
-        // Restaura o ano atual
-        const yearField = document.getElementById('ano');
+        // Retorna à página inicial do planejamento.
+        // A View recuperará o mês e o ano atuais
+        // e não exibirá os resultados anteriores.
 
-        if (yearField) {
-            yearField.value = "{{ selected_year }}";
-        }
-
-        // Limpa a meta mensal
-        const goalField = document.getElementById('meta_horas');
-
-        if (goalField) {
-            goalField.value = '';
-        }
-
-        // Remove mensagens de erro
-        document.querySelectorAll('.alert-danger').forEach(message => {
-            message.remove();
-        });
+        window.location.href = "{% url 'planner_of_monthly_hours' %}";
 
     }
 

@@ -1,5 +1,6 @@
-
 import json
+import logging
+import random
 
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
@@ -7,6 +8,9 @@ from django.conf import settings
 
 from google import genai
 from google.genai import types
+
+
+logger = logging.getLogger(__name__)
 
 
 # ==================================================
@@ -18,6 +22,7 @@ def _get_gemini_client():
     api_key = settings.AI_SETTINGS.get('GEMINI_API_KEY')
 
     if not api_key:
+
         raise ValueError(
             'A chave da API do Gemini não foi configurada.'
         )
@@ -70,8 +75,7 @@ def _get_hours_display(data, formatted_key, decimal_key):
     """
     Prioriza os valores HH:MM enviados pelo Django.
 
-    Caso não existam, converte o valor decimal recebido
-    para manter compatibilidade com as views existentes.
+    Caso não existam, converte o valor decimal recebido.
     """
 
     formatted_value = data.get(formatted_key)
@@ -89,32 +93,71 @@ def _get_hours_display(data, formatted_key, decimal_key):
 # PROCESSAMENTO DA RESPOSTA DA IA
 # ==================================================
 
-def _process_gemini_response(response):
+def _extract_json_response(response, description):
 
-    if not response.text:
+    response_text = response.text
+
+    if not response_text:
 
         raise ValueError(
-            'O Gemini não retornou uma resposta válida.'
+            f'O Gemini não retornou uma resposta válida para {description}.'
         )
 
     try:
 
-        result = json.loads(response.text)
+        result = json.loads(response_text)
 
     except json.JSONDecodeError as error:
 
+        logger.error(
+            'Erro ao interpretar JSON do Gemini: %s',
+            response_text[:500]
+        )
+
         raise ValueError(
-            'Não foi possível interpretar a resposta JSON do Gemini.'
+            f'Não foi possível interpretar a resposta JSON de {description}.'
         ) from error
 
-    analysis = result.get('analysis', '').strip()
+    if not isinstance(result, dict):
 
-    suggestions = result.get('suggestions', '').strip()
+        raise ValueError(
+            f'O Gemini retornou um formato inválido para {description}.'
+        )
+
+    return result
+
+
+def _process_gemini_response(response):
+
+    result = _extract_json_response(
+        response,
+        'análise'
+    )
+
+    analysis = result.get('analysis', '')
+
+    suggestions = result.get('suggestions', '')
+
+    if not isinstance(analysis, str):
+
+        raise ValueError(
+            'O diagnóstico retornado pelo Gemini possui formato inválido.'
+        )
+
+    if not isinstance(suggestions, str):
+
+        raise ValueError(
+            'As sugestões retornadas pelo Gemini possuem formato inválido.'
+        )
+
+    analysis = analysis.strip()
+
+    suggestions = suggestions.strip()
 
     if not analysis or not suggestions:
 
         raise ValueError(
-            'O Gemini retornou uma resposta incompleta.'
+            'O Gemini retornou uma análise incompleta.'
         )
 
     return {
@@ -125,28 +168,25 @@ def _process_gemini_response(response):
 
 def _process_gemini_planning_response(response):
 
-    if not response.text:
+    result = _extract_json_response(
+        response,
+        'planejamento'
+    )
+
+    planning = result.get('planning', '')
+
+    if not isinstance(planning, str):
 
         raise ValueError(
-            'O Gemini não retornou um planejamento válido.'
+            'O planejamento retornado pelo Gemini possui formato inválido.'
         )
 
-    try:
-
-        result = json.loads(response.text)
-
-    except json.JSONDecodeError as error:
-
-        raise ValueError(
-            'Não foi possível interpretar o planejamento JSON do Gemini.'
-        ) from error
-
-    planning = result.get('planning', '').strip()
+    planning = planning.strip()
 
     if not planning:
 
         raise ValueError(
-            'O Gemini retornou um planejamento incompleto.'
+            'O Gemini retornou um planejamento vazio.'
         )
 
     return {
@@ -159,6 +199,10 @@ def _process_gemini_planning_response(response):
 # ==================================================
 
 def _generate_gemini_response(prompt):
+
+    logger.info(
+        'Iniciando chamada ao Gemini para análise.'
+    )
 
     client = _get_gemini_client()
 
@@ -199,10 +243,18 @@ def _generate_gemini_response(prompt):
 
     )
 
+    logger.info(
+        'Resposta de análise recebida do Gemini.'
+    )
+
     return _process_gemini_response(response)
 
 
 def _generate_gemini_planning_response(prompt):
+
+    logger.info(
+        'Iniciando chamada ao Gemini para planejamento.'
+    )
 
     client = _get_gemini_client()
 
@@ -238,6 +290,10 @@ def _generate_gemini_planning_response(prompt):
 
     )
 
+    logger.info(
+        'Resposta de planejamento recebida do Gemini.'
+    )
+
     return _process_gemini_planning_response(response)
 
 
@@ -250,9 +306,13 @@ def generate_monthly_hours_analysis(analysis_data):
     """
     Analisa o desempenho mensal.
 
-    O Django realiza os cálculos.
-    O Gemini interpreta os resultados.
+    Django realiza os cálculos.
+    Gemini interpreta os resultados.
     """
+
+    logger.info(
+        'Preparando análise mensal com Gemini.'
+    )
 
     goal = _get_hours_display(
         analysis_data,
@@ -396,8 +456,12 @@ def generate_annual_hours_analysis(analysis_data):
     """
     Analisa o desempenho anual.
 
-    Utiliza o mesmo padrão HH:MM da análise mensal.
+    Utiliza o padrão HH:MM.
     """
+
+    logger.info(
+        'Preparando análise anual com Gemini.'
+    )
 
     goal = _get_hours_display(
         analysis_data,
@@ -538,10 +602,20 @@ Retorne obrigatoriamente um JSON:
 def generate_monthly_smart_planning(analysis_data):
 
     """
-    Gera alternativas de planejamento mensal.
+    Gera estratégias inteligentes e flexíveis para
+    alcançar a meta mensal antecipadamente.
 
-    Todos os valores de horas são apresentados em HH:MM.
+    Django fornece os dados e cálculos.
+    Gemini atua como planejador estratégico.
     """
+
+    logger.info(
+        'Preparando planejamento inteligente mensal.'
+    )
+
+    # ==============================================
+    # OBTENÇÃO DOS DADOS FORMATADOS
+    # ==============================================
 
     goal = _get_hours_display(
         analysis_data,
@@ -567,30 +641,218 @@ def generate_monthly_smart_planning(analysis_data):
         'required_daily_hours'
     )
 
+    # ==============================================
+    # ESTRATÉGIAS DISPONÍVEIS
+    # ==============================================
+
+    strategies = [
+
+        {
+            'name': 'Antecipação progressiva',
+
+            'description': """
+Priorize realizar uma parte maior das atividades
+nos primeiros dias disponíveis, criando uma margem
+de segurança para o restante do mês.
+"""
+        },
+
+        {
+            'name': 'Distribuição flexível',
+
+            'description': """
+Distribua as atividades de maneira flexível,
+alternando dias de maior dedicação com dias
+de menor dedicação ou descanso.
+"""
+        },
+
+        {
+            'name': 'Conclusão por etapas',
+
+            'description': """
+Organize o cumprimento da meta em etapas
+progressivas, acompanhando o avanço até
+a conclusão antecipada.
+"""
+        },
+
+        {
+            'name': 'Margem antecipada',
+
+            'description': """
+Busque criar uma margem de segurança antes
+do encerramento do mês, evitando depender
+dos últimos dias para atingir a meta.
+"""
+        },
+
+        {
+            'name': 'Ritmo adaptável',
+
+            'description': """
+Priorize uma estratégia adaptável, considerando
+o tempo disponível e permitindo ajustar
+a intensidade das atividades ao longo do mês.
+"""
+        },
+
+        {
+            'name': 'Equilíbrio estratégico',
+
+            'description': """
+Combine regularidade e flexibilidade, evitando
+concentrar todas as atividades em poucos dias
+e preservando oportunidades de descanso.
+"""
+        }
+
+    ]
+
+    # ==============================================
+    # ESCOLHA DA ESTRATÉGIA
+    # ==============================================
+
+    selected_strategy = random.choice(strategies)
+
+    logger.info(
+        'Estratégia selecionada: %s',
+        selected_strategy['name']
+    )
+
+    # ==============================================
+    # DADOS COMPLEMENTARES
+    # ==============================================
+
+    month = analysis_data.get('month')
+
+    year = analysis_data.get('year')
+
+    today = analysis_data.get(
+        'today',
+        'Não informada'
+    )
+
+    month_end = analysis_data.get(
+        'month_end',
+        'Não informado'
+    )
+
+    last_record_date = analysis_data.get(
+        'last_record_date',
+        'Nenhum registro informado'
+    )
+
+    completion_percentage = analysis_data.get(
+        'completion_percentage',
+        0
+    )
+
+    days_remaining = analysis_data.get(
+        'days_remaining',
+        0
+    )
+
+    buffer_days = analysis_data.get(
+        'buffer_days',
+        0
+    )
+
+    planning_days = analysis_data.get(
+        'planning_days',
+        0
+    )
+
+    monthly_studies = analysis_data.get(
+        'monthly_studies',
+        0
+    )
+
+    report_found = analysis_data.get(
+        'report_found',
+        False
+    )
+
+    # ==============================================
+    # PROMPT DO PLANEJADOR INTELIGENTE
+    # ==============================================
+
     prompt = f"""
-Você é um planejador inteligente especializado em organização
-de atividades e cumprimento equilibrado de metas.
+Você é um PLANEJADOR ESTRATÉGICO INTELIGENTE,
+especialista em análise de dados, organização
+de atividades e cumprimento antecipado de metas.
 
-Elabore um PLANEJAMENTO MENSAL INTELIGENTE utilizando
-exclusivamente os dados fornecidos.
+Sua função é transformar dados reais em uma
+estratégia prática, flexível e equilibrada.
 
-REGRA MATEMÁTICA:
+Você não é um simples analisador de resultados.
 
-O Django já realizou todos os cálculos.
+Você deve pensar como um planejador que procura
+a melhor maneira de alcançar uma meta antes
+do prazo final, respeitando as limitações
+e informações disponíveis.
+
+==================================================
+ESTRATÉGIA DESTA EXECUÇÃO
+==================================================
+
+Estratégia selecionada: {selected_strategy['name']}
+
+Diretriz:
+
+{selected_strategy['description']}
+
+Utilize essa abordagem como orientação principal
+do planejamento.
+
+Não repita simplesmente a descrição.
+Transforme-a em uma estratégia prática baseada
+nos dados recebidos.
+
+==================================================
+REGRA FUNDAMENTAL: FIDELIDADE AOS DADOS
+==================================================
+
+Todos os cálculos foram realizados pelo Django.
+
+Você deve trabalhar exclusivamente com os valores
+fornecidos.
 
 As horas estão no formato HH:MM.
+
+Exemplo:
 
 03:50 significa 3 horas e 50 minutos.
 
 NUNCA interprete HH:MM como horas decimais.
 
-NUNCA refaça os cálculos.
+NUNCA refaça cálculos.
 
-DADOS DO PLANEJAMENTO:
+NUNCA altere os valores recebidos.
 
-Mês: {analysis_data['month']}
+NUNCA invente informações.
 
-Ano: {analysis_data['year']}
+NUNCA complete dados ausentes com suposições.
+
+NUNCA apresente estimativas como se fossem
+informações confirmadas.
+
+Se algum dado necessário não estiver disponível,
+informe essa limitação.
+
+==================================================
+DADOS REAIS DO PLANEJAMENTO
+==================================================
+
+Mês: {month}
+
+Ano: {year}
+
+Data atual: {today}
+
+Encerramento do mês: {month_end}
+
+Último registro de atividade: {last_record_date}
 
 Meta mensal: {goal}
 
@@ -598,232 +860,175 @@ Horas realizadas: {completed}
 
 Horas restantes: {remaining}
 
-Percentual alcançado:
-{analysis_data['completion_percentage']}%
+Percentual da meta alcançado: {completion_percentage}%
 
-Dias restantes:
-{analysis_data['days_remaining']}
+Dias restantes: {days_remaining}
 
-Dias de margem:
-{analysis_data.get('buffer_days', 'Não informado')}
+Dias reservados como margem de segurança: {buffer_days}
 
-Dias considerados:
-{analysis_data.get('planning_days', 'Não informado')}
+Dias considerados para planejamento: {planning_days}
 
-Média necessária por dia: {daily}
+Média diária calculada pelo Django: {daily}
 
-Estudos realizados:
-{analysis_data.get('monthly_studies', 0)}
+Estudos registrados: {monthly_studies}
 
-Relatório encontrado:
-{analysis_data['report_found']}
+Relatório encontrado: {report_found}
 
-Data atual:
-{analysis_data.get('today', 'Não informada')}
+==================================================
+OBJETIVO DO PLANEJAMENTO
+==================================================
 
-ESTRUTURA DO PLANEJAMENTO:
+Desenvolva uma estratégia para alcançar a meta
+mensal antecipadamente, sempre que os dados
+permitirem.
 
-1. SITUAÇÃO ATUAL
+O planejamento deve ser:
 
-Apresente a meta, as horas realizadas,
+- Estratégico.
+- Flexível.
+- Realista.
+- Progressivo.
+- Baseado em dados.
+- Adaptável ao tempo disponível.
+- Equilibrado, sem incentivar sobrecarga.
+
+Não determine uma rotina obrigatória.
+
+Não presuma que todos os dias possuem
+a mesma disponibilidade.
+
+Não invente compromissos, horários ou
+possibilidades de realização de atividades.
+
+==================================================
+ESTRUTURA DA RESPOSTA
+==================================================
+
+1. ESTRATÉGIA ESCOLHIDA
+
+Apresente o nome da estratégia selecionada
+e explique brevemente como ela pode ajudar
+a alcançar a meta antecipadamente.
+
+2. SITUAÇÃO ATUAL
+
+Interprete os dados recebidos.
+
+Considere a meta, as horas realizadas,
 as horas restantes e o tempo disponível.
 
-2. PLANEJAMENTO EQUILIBRADO
+Não repita todos os números desnecessariamente.
 
-Apresente uma alternativa moderada de distribuição
-das atividades, considerando dias livres.
+3. PLANO DE EXECUÇÃO
 
-3. PLANEJAMENTO ANTECIPADO
+Apresente uma maneira prática de organizar
+as atividades restantes.
 
-Sugira adiantar parte das horas quando houver
-maior disponibilidade.
+A proposta deve respeitar a estratégia escolhida
+e os dias disponíveis.
 
-4. PLANEJAMENTO FLEXÍVEL
+4. ANTECIPAÇÃO DA META
 
-Apresente uma alternativa adaptável à disponibilidade
-semanal do usuário.
+Explique como aproveitar o tempo disponível
+para buscar a conclusão antes do encerramento
+do mês.
 
-5. MARGEM DE SEGURANÇA
+Não invente uma data de conclusão.
 
-Oriente como evitar deixar todas as atividades
-para os últimos dias do mês.
+Não prometa que a meta será atingida
+antecipadamente.
 
-REGRAS:
+5. FLEXIBILIDADE E DESCANSO
 
-- Não invente informações.
-- Não altere os valores recebidos.
-- Não realize cálculos matemáticos.
+Explique como adaptar o planejamento caso
+alguns dias tenham menor disponibilidade.
+
+Considere a margem de segurança informada
+pelo Django.
+
+6. ACOMPANHAMENTO
+
+Apresente uma orientação simples para acompanhar
+o progresso e ajustar a estratégia conforme
+os próximos registros.
+
+==================================================
+REGRAS ESPECIAIS
+==================================================
+
+- Se a meta já foi alcançada, não proponha
+  atividades adicionais para cumprir essa meta.
+
+- Se não houver horas restantes, reconheça
+  a conclusão do objetivo.
+
+- Se não houver dias disponíveis, não recomende
+  atividades para datas passadas.
+
+- Se o período estiver encerrado, informe que
+  não existe mais tempo disponível para executar
+  um planejamento naquele mês.
+
+- Se não houver registros, não invente um ritmo
+  anterior de atividades.
+
+- Se o percentual estiver baixo, não recomende
+  sobrecarga como solução.
+
+- Se o tempo disponível for limitado, seja realista.
+
+- Não recomende quantidade de horas superior
+  ao total restante.
+
+- Não invente datas de conclusão.
+
 - Não invente dias disponíveis.
-- Não presuma disponibilidade diária.
-- Não determine uma rotina obrigatória.
-- Considere dias de descanso.
-- Não incentive sobrecarga.
-- Não sugira horas superiores ao total restante.
-- Não confunda dias restantes com dias disponíveis.
-- Se a meta tiver sido alcançada,
-  não proponha horas adicionais.
-- Se o período tiver terminado,
-  não recomende atividades para datas passadas.
-- Apresente alternativas realistas e adaptáveis.
+
+- Não invente estudos realizados.
+
+- Não transforme a média diária em obrigação.
+
+- Não apresente cálculos que não foram fornecidos
+  pelo Django.
+
+- Priorize a conclusão antecipada, mas nunca
+  sacrifique o equilíbrio do planejamento.
+
+- Seja objetivo, profissional e estratégico.
+
+- A resposta deve apresentar uma proposta diferente
+  conforme a estratégia selecionada.
+
+==================================================
+FORMATO DA RESPOSTA
+==================================================
 
 Responda em português brasileiro.
 
-Retorne obrigatoriamente um JSON:
+Retorne obrigatoriamente um JSON válido,
+sem markdown e sem texto fora do JSON.
+
+Estrutura obrigatória:
 
 {{
-    "planning": "Planejamento mensal completo."
+    "planning": "Planejamento estratégico mensal completo."
 }}
 """
 
-    return _generate_gemini_planning_response(prompt)
+    # ==============================================
+    # CHAMADA AO GEMINI
+    # ==============================================
 
-
-# ==================================================
-# PLANEJAMENTO INTELIGENTE ANUAL
-# ==================================================
-
-def generate_annual_smart_planning(analysis_data):
-
-    """
-    Gera alternativas de planejamento anual.
-
-    Utiliza o mesmo padrão HH:MM da análise mensal.
-    """
-
-    goal = _get_hours_display(
-        analysis_data,
-        'hours_goal_formatted',
-        'hours_goal'
+    logger.info(
+        'Enviando planejamento mensal ao Gemini. Mês=%s, Ano=%s',
+        month,
+        year
     )
 
-    completed = _get_hours_display(
-        analysis_data,
-        'completed_hours_formatted',
-        'completed_hours'
+    result = _generate_gemini_planning_response(prompt)
+
+    logger.info(
+        'Planejamento mensal recebido com sucesso.'
     )
 
-    remaining = _get_hours_display(
-        analysis_data,
-        'remaining_hours_formatted',
-        'remaining_hours'
-    )
-
-    daily = _get_hours_display(
-        analysis_data,
-        'required_daily_hours_formatted',
-        'required_daily_hours'
-    )
-
-    prompt = f"""
-Você é um planejador inteligente especializado em organização
-de atividades e cumprimento equilibrado de metas.
-
-Elabore um PLANEJAMENTO ANUAL INTELIGENTE utilizando
-exclusivamente os dados fornecidos.
-
-REGRA MATEMÁTICA:
-
-O Django já realizou todos os cálculos.
-
-As horas estão no formato HH:MM.
-
-03:50 significa 3 horas e 50 minutos.
-
-NUNCA interprete HH:MM como horas decimais.
-
-NUNCA refaça os cálculos.
-
-DADOS DO PLANEJAMENTO:
-
-Ano de serviço: {analysis_data['year']}
-
-Início do período: {analysis_data['start_date']}
-
-Encerramento: {analysis_data['end_date']}
-
-Meta anual: {goal}
-
-Horas realizadas: {completed}
-
-Horas restantes: {remaining}
-
-Percentual alcançado:
-{analysis_data['completion_percentage']}%
-
-Dias restantes:
-{analysis_data['days_remaining']}
-
-Média necessária por dia: {daily}
-
-Meses restantes:
-{analysis_data.get('months_remaining', 'Não informado')}
-
-Meses considerados:
-{analysis_data.get('planning_months', 'Não informado')}
-
-Estudos realizados:
-{analysis_data.get('annual_studies', 'Não informado')}
-
-Relatório encontrado:
-{analysis_data['report_found']}
-
-Data atual:
-{analysis_data.get('today', 'Não informada')}
-
-ESTRUTURA DO PLANEJAMENTO:
-
-1. SITUAÇÃO ATUAL
-
-Apresente a meta anual, as horas realizadas,
-as horas restantes e o tempo disponível.
-
-2. PLANEJAMENTO EQUILIBRADO
-
-Apresente uma alternativa de distribuição das horas
-entre os meses disponíveis.
-
-3. PLANEJAMENTO ANTECIPADO
-
-Sugira adiantar parte das atividades nos meses
-com maior disponibilidade.
-
-4. PLANEJAMENTO FLEXÍVEL
-
-Apresente uma alternativa que permita variar
-a quantidade de horas entre os meses.
-
-5. MARGEM DE SEGURANÇA
-
-Oriente como acompanhar o progresso e evitar
-concentrar atividades no encerramento do período.
-
-REGRAS:
-
-- Não invente informações.
-- Não altere os valores recebidos.
-- Não realize cálculos matemáticos.
-- Respeite as datas de início e encerramento.
-- Não presuma que o ano de serviço corresponde ao ano civil.
-- Não invente meses disponíveis.
-- Não presuma disponibilidade diária.
-- Não determine uma rotina obrigatória.
-- Considere dias de descanso.
-- Não incentive sobrecarga.
-- Não sugira horas superiores ao total restante.
-- Não apresente estimativas como cálculos exatos.
-- Se a meta tiver sido alcançada,
-  não proponha horas adicionais.
-- Se o período tiver terminado,
-  não recomende atividades para datas passadas.
-- Apresente alternativas realistas e adaptáveis.
-
-Responda em português brasileiro.
-
-Retorne obrigatoriamente um JSON:
-
-{{
-    "planning": "Planejamento anual completo."
-}}
-"""
-
-    return _generate_gemini_planning_response(prompt)
+    return result
