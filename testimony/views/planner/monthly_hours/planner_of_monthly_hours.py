@@ -13,14 +13,10 @@ from django.db.models import Sum, Count, Max
 from django.utils import timezone
 
 from testimony.models.monthlyreport import MonthlyReport
+from testimony.services.agents.planner.monthly.coordinators.monthly_planning_coordinator import coordinate_monthly_planning
+from testimony.services.agents.planner.monthly.presenters.monthly_planning_presenter import present_monthly_planning
 
-from testimony.services.coordinators.monthly_planning_coordinator import (
-    coordinate_monthly_planning
-)
 
-from testimony.services.presenters.monthly_planning_presenter import (
-    present_monthly_planning
-)
 
 
 logger = logging.getLogger(__name__)
@@ -99,13 +95,9 @@ def planner_of_monthly_hours(request):
     # ==================================
 
     ai_analysis = None
-
     ai_results = None
-
     raw_ai_results = None
-
     ai_suggestions = None
-
     analysis_data = None
 
     errors = []
@@ -266,12 +258,7 @@ def planner_of_monthly_hours(request):
 
             if year == today.year and month == today.month:
 
-                reference_date = last_record_date or today
-
-                reference_date = max(
-                    month_start,
-                    min(reference_date, today)
-                )
+                reference_date = today
 
                 days_remaining = (
                     month_end - reference_date
@@ -416,7 +403,6 @@ def planner_of_monthly_hours(request):
                     year
                 )
 
-                # Executa os quatro agentes
                 raw_ai_results = coordinate_monthly_planning(
                     analysis_data
                 )
@@ -522,7 +508,6 @@ def planner_of_monthly_hours(request):
                 )
 
                 ai_results = None
-
                 raw_ai_results = None
 
     # ==================================
@@ -532,45 +517,34 @@ def planner_of_monthly_hours(request):
     context = {
 
         'mes_atual': today.month,
-
         'ano_atual': today.year,
 
         'selected_month': selected_month,
-
         'selected_year': selected_year,
 
         'analysis_type': analysis_type,
 
         'hours_goal': hours_goal,
-
         'monthly_hours': monthly_hours,
-
         'monthly_studies': monthly_studies,
 
         'remaining_hours': remaining_hours,
-
         'completion_percentage': completion_percentage,
 
         'days_remaining': days_remaining,
-
         'buffer_days': buffer_days,
-
         'planning_days': planning_days,
 
         'required_daily_hours': required_daily_hours,
 
         'monthly_report_found': monthly_report_found,
-
         'last_record_date': last_record_date,
 
         # Valores formatados
 
         'hours_goal_formatted': hours_goal_formatted,
-
         'monthly_hours_formatted': monthly_hours_formatted,
-
         'remaining_hours_formatted': remaining_hours_formatted,
-
         'required_daily_hours_formatted': (
             required_daily_hours_formatted
         ),
@@ -590,7 +564,6 @@ def planner_of_monthly_hours(request):
         # Mensagens da inteligência artificial
 
         'ai_analysis': ai_analysis,
-
         'ai_suggestions': ai_suggestions,
 
         'errors': errors,

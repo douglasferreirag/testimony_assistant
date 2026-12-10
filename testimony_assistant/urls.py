@@ -14,6 +14,7 @@ from testimony.views.letter.registry_of_letter import registry_of_letter
 from testimony.views.letter.list_of_letters import list_of_letters
 
 # Territory
+
 from testimony.views.territory.registry_of_territory import registry_of_territory
 from testimony.views.territory.list_of_territories import list_of_territories
 
@@ -65,6 +66,9 @@ from testimony.views.analyze.annual_hours.analyze_of_annual_hours import analyze
 
 # Planning of Monthly Hours
 from testimony.views.planner.monthly_hours.planner_of_monthly_hours import planner_of_monthly_hours
+
+# Planning of Annual Hours
+from testimony.views.planner.annual_hours.planner_of_annual_hours import planner_of_annual_hours
 
 urlpatterns = [
 
@@ -128,4 +132,7 @@ urlpatterns = [
     # Planning of Monthly Hours
     path('planner/monthly_hours/', planner_of_monthly_hours, name='planner_of_monthly_hours'),
     
+    # Planning of Annual Hours
+    path('planner/annual_hours/', planner_of_annual_hours, name='planner_of_annual_hours')
+
 ]

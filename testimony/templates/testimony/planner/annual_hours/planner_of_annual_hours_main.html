@@ -1,0 +1,1238 @@
+{% load static %}
+{% load l10n %}
+
+<main class="container mt-5 mb-5">
+
+    <!-- ================================== -->
+    <!-- CABEÇALHO -->
+    <!-- ================================== -->
+
+    <div class="mb-4">
+
+        <h2 class="fw-bold">
+            <i class="bi bi-calendar-check me-2 text-primary"></i>
+            Planejamento Anual de Horas
+        </h2>
+
+        <p class="text-muted">
+            Acompanhe seu progresso durante o ano de serviço,
+            analise seu desempenho e desenvolva estratégias
+            para organizar sua participação ministerial.
+        </p>
+
+    </div>
+
+
+    <!-- ================================== -->
+    <!-- MENSAGENS DE ERRO -->
+    <!-- ================================== -->
+
+    {% if errors %}
+
+        <div class="alert alert-danger alert-dismissible fade show">
+
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+
+            {% for error in errors %}
+                <p class="mb-1">{{ error }}</p>
+            {% endfor %}
+
+            <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="alert">
+            </button>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- ================================== -->
+    <!-- FORMULÁRIO -->
+    <!-- ================================== -->
+
+    <form
+        method="POST"
+        action="{% url 'planner_of_annual_hours' %}"
+        id="planner-annual-hours-form"
+    >
+
+        {% csrf_token %}
+
+        <input
+            type="hidden"
+            name="analysis_type"
+            value="annual"
+        >
+
+        <div class="row g-4">
+
+            <!-- ================================== -->
+            <!-- PARÂMETROS -->
+            <!-- ================================== -->
+
+            <div class="col-lg-4">
+
+                <div class="card shadow-sm border-0 h-100">
+
+                    <div class="card-header bg-white py-3">
+
+                        <h5 class="fw-bold mb-0">
+                            <i class="bi bi-sliders me-2 text-primary"></i>
+                            Parâmetros da Análise
+                        </h5>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <p class="text-muted small mb-4">
+                            Informe o ano de serviço e a meta
+                            anual de horas desejada.
+                        </p>
+
+                        <div class="mb-3">
+
+                            <label for="year" class="form-label fw-semibold">
+                                Ano de serviço
+                            </label>
+
+                            <input
+                                type="number"
+                                name="ano"
+                                id="year"
+                                class="form-control"
+                                value="{{ selected_year }}"
+                                min="1900"
+                                max="{{ ano_atual }}"
+                                step="1"
+                                required
+                            >
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label
+                                for="hours-goal"
+                                class="form-label fw-semibold"
+                            >
+                                Meta anual de horas
+                            </label>
+
+                            <div class="input-group">
+
+                                <input
+                                    type="number"
+                                    name="meta_horas"
+                                    id="hours-goal"
+                                    class="form-control"
+                                    min="0.5"
+                                    step="0.5"
+                                    value="{% if hours_goal and hours_goal > 0 %}{{ hours_goal|unlocalize }}{% endif %}"
+                                    placeholder="Ex: 600"
+                                    required
+                                >
+
+                                <span class="input-group-text">
+                                    horas
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <div class="alert alert-info small mb-0">
+
+                            <i class="bi bi-info-circle me-1"></i>
+
+                            O ano de serviço das Testemunhas de Jeová
+                            começa em setembro e termina em agosto
+                            do ano seguinte.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================================== -->
+            <!-- RESULTADOS -->
+            <!-- ================================== -->
+
+            <div class="col-lg-8">
+
+                <!-- INDICADORES -->
+
+                {% if analysis_data %}
+
+                    <div class="row g-3 mb-4">
+
+                        <div class="col-md-6 col-xl-3">
+
+                            <div class="card border-0 shadow-sm h-100">
+
+                                <div class="card-body">
+
+                                    <small class="text-muted">
+                                        Meta anual
+                                    </small>
+
+                                    <h4 class="fw-bold text-primary mt-2">
+                                        {{ hours_goal_formatted }}
+                                    </h4>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-6 col-xl-3">
+
+                            <div class="card border-0 shadow-sm h-100">
+
+                                <div class="card-body">
+
+                                    <small class="text-muted">
+                                        Horas realizadas
+                                    </small>
+
+                                    <h4 class="fw-bold text-success mt-2">
+                                        {{ annual_hours_formatted }}
+                                    </h4>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-6 col-xl-3">
+
+                            <div class="card border-0 shadow-sm h-100">
+
+                                <div class="card-body">
+
+                                    <small class="text-muted">
+                                        Horas restantes
+                                    </small>
+
+                                    <h4 class="fw-bold text-warning mt-2">
+                                        {{ remaining_hours_formatted }}
+                                    </h4>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-6 col-xl-3">
+
+                            <div class="card border-0 shadow-sm h-100">
+
+                                <div class="card-body">
+
+                                    <small class="text-muted">
+                                        Meta alcançada
+                                    </small>
+
+                                    <h4 class="fw-bold text-info mt-2">
+                                        {{ completion_percentage|floatformat:1 }}%
+                                    </h4>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- ESTADO INICIAL -->
+
+                {% if not ai_results %}
+
+                    <div class="card border-0 shadow-sm">
+
+                        <div class="card-body text-center py-5">
+
+                            <i class="bi bi-stars display-3 text-primary"></i>
+
+                            <h5 class="fw-bold mt-3">
+                                Seu planejamento anual aparecerá aqui
+                            </h5>
+
+                            <p class="text-muted mb-0">
+                                Informe os parâmetros e execute a análise
+                                para receber um planejamento elaborado
+                                por quatro agentes especializados.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- ================================== -->
+                <!-- 1. ANALISTA ANUAL -->
+                <!-- ================================== -->
+
+                {% if ai_results.annual_analysis %}
+
+                    <div class="card border-0 shadow-sm mb-4">
+
+                        <div class="card-header bg-white py-3">
+
+                            <h5 class="fw-bold mb-0">
+                                <i class="bi bi-clipboard-data me-2 text-primary"></i>
+                                1. Diagnóstico Anual
+                            </h5>
+
+                            <small class="text-muted">
+                                Analista de Desempenho
+                            </small>
+
+                        </div>
+
+                        <div class="card-body">
+
+                            <h6 class="fw-bold">Resumo</h6>
+
+                            <p>
+                                {{ ai_results.annual_analysis.summary|default:"Não informado." }}
+                            </p>
+
+                            <h6 class="fw-bold">Desempenho</h6>
+
+                            <p>
+                                {{ ai_results.annual_analysis.performance|default:"Não informado." }}
+                            </p>
+
+                            <h6 class="fw-bold">Pontos fortes</h6>
+
+                            <ul>
+
+                                {% for item in ai_results.annual_analysis.strengths %}
+                                    <li>{{ item }}</li>
+                                {% empty %}
+                                    <li class="text-muted">
+                                        Nenhum ponto informado.
+                                    </li>
+                                {% endfor %}
+
+                            </ul>
+
+                            <h6 class="fw-bold">Desafios identificados</h6>
+
+                            <ul>
+
+                                {% for item in ai_results.annual_analysis.challenges %}
+                                    <li>{{ item }}</li>
+                                {% empty %}
+                                    <li class="text-muted">
+                                        Nenhum desafio informado.
+                                    </li>
+                                {% endfor %}
+
+                            </ul>
+
+                            <div class="alert alert-primary mb-0">
+
+                                <strong>Diagnóstico:</strong>
+
+                                {{ ai_results.annual_analysis.diagnosis|default:"Não informado." }}
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- ================================== -->
+                <!-- 2. ESTRATEGISTA ANUAL -->
+                <!-- ================================== -->
+
+                {% if ai_results.annual_strategy %}
+
+                    <div class="card border-0 shadow-sm mb-4">
+
+                        <div class="card-header bg-white py-3">
+
+                            <h5 class="fw-bold mb-0">
+                                <i class="bi bi-lightbulb me-2 text-warning"></i>
+                                2. Estratégia Anual
+                            </h5>
+
+                            <small class="text-muted">
+                                Estrategista de Planejamento
+                            </small>
+
+                        </div>
+
+                        <div class="card-body">
+
+                            <div class="mb-4">
+
+                                <h6 class="fw-bold mb-3">
+                                    <i class="bi bi-bullseye me-2 text-warning"></i>
+                                    Estratégia principal
+                                </h6>
+
+                                <div class="card border-0 bg-warning bg-opacity-10">
+
+                                    <div class="card-body">
+
+                                        <p class="mb-0">
+                                            {{ ai_results.annual_strategy.main_strategy|default:"Estratégia não informada." }}
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="mb-4">
+
+                                <h6 class="fw-bold mb-3">
+                                    <i class="bi bi-flag me-2 text-primary"></i>
+                                    Objetivos intermediários
+                                </h6>
+
+                                <div class="row g-3">
+
+                                    {% for item in ai_results.annual_strategy.objectives %}
+
+                                        <div class="col-12">
+
+                                            <div class="card border h-100">
+
+                                                <div class="card-body">
+
+                                                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+
+                                                        <h6 class="fw-bold mb-0">
+                                                            {{ item.objective|default:"Objetivo" }}
+                                                        </h6>
+
+                                                        {% if item.priority == "HIGH" %}
+
+                                                            <span class="badge bg-danger">
+                                                                Alta prioridade
+                                                            </span>
+
+                                                        {% elif item.priority == "MEDIUM" %}
+
+                                                            <span class="badge bg-warning text-dark">
+                                                                Média prioridade
+                                                            </span>
+
+                                                        {% elif item.priority == "LOW" %}
+
+                                                            <span class="badge bg-secondary">
+                                                                Baixa prioridade
+                                                            </span>
+
+                                                        {% endif %}
+
+                                                    </div>
+
+                                                    <p class="text-muted mb-0">
+                                                        {{ item.description|default:"" }}
+                                                    </p>
+
+                                                </div>
+
+                                            </div>
+
+                                        </div>
+
+                                    {% empty %}
+
+                                        <div class="col-12">
+                                            <p class="text-muted mb-0">
+                                                Nenhum objetivo informado.
+                                            </p>
+                                        </div>
+
+                                    {% endfor %}
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="mb-4">
+
+                                <h6 class="fw-bold mb-3">
+                                    <i class="bi bi-list-check me-2 text-success"></i>
+                                    Recomendações práticas
+                                </h6>
+
+                                <div class="row g-3">
+
+                                    {% for item in ai_results.annual_strategy.recommendations %}
+
+                                        <div class="col-12">
+
+                                            <div class="card border h-100">
+
+                                                <div class="card-body">
+
+                                                    <h6 class="fw-bold text-success mb-3">
+                                                        <i class="bi bi-calendar2-check me-2"></i>
+                                                        {{ item.area|default:"Organização ministerial" }}
+                                                    </h6>
+
+                                                    <p class="mb-3">
+                                                        {{ item.recommendation|default:"" }}
+                                                    </p>
+
+                                                    {% if item.expected_benefit %}
+
+                                                        <div class="bg-light rounded p-3">
+
+                                                            <small class="fw-bold text-muted">
+                                                                <i class="bi bi-stars me-1"></i>
+                                                                Benefício esperado
+                                                            </small>
+
+                                                            <p class="mb-0 mt-1">
+                                                                {{ item.expected_benefit }}
+                                                            </p>
+
+                                                        </div>
+
+                                                    {% endif %}
+
+                                                </div>
+
+                                            </div>
+
+                                        </div>
+
+                                    {% empty %}
+
+                                        <div class="col-12">
+                                            <p class="text-muted mb-0">
+                                                Nenhuma recomendação informada.
+                                            </p>
+                                        </div>
+
+                                    {% endfor %}
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="mb-4">
+
+                                <h6 class="fw-bold mb-3">
+                                    <i class="bi bi-exclamation-circle me-2 text-danger"></i>
+                                    Possíveis dificuldades e prevenção
+                                </h6>
+
+                                <div class="row g-3">
+
+                                    {% for item in ai_results.annual_strategy.potential_challenges %}
+
+                                        <div class="col-12">
+
+                                            <div class="card border h-100">
+
+                                                <div class="card-body">
+
+                                                    <h6 class="fw-bold text-danger mb-3">
+                                                        <i class="bi bi-exclamation-triangle me-2"></i>
+                                                        {{ item.challenge|default:"Dificuldade identificada" }}
+                                                    </h6>
+
+                                                    <div class="bg-light rounded p-3">
+
+                                                        <small class="fw-bold text-muted">
+                                                            Estratégia para lidar com a dificuldade
+                                                        </small>
+
+                                                        <p class="mb-0 mt-1">
+                                                            {{ item.mitigation|default:"Não informada." }}
+                                                        </p>
+
+                                                    </div>
+
+                                                </div>
+
+                                            </div>
+
+                                        </div>
+
+                                    {% empty %}
+
+                                        <div class="col-12">
+                                            <p class="text-muted mb-0">
+                                                Nenhuma dificuldade identificada.
+                                            </p>
+                                        </div>
+
+                                    {% endfor %}
+
+                                </div>
+
+                            </div>
+
+
+                            {% if ai_results.annual_strategy.final_recommendation %}
+
+                                <div class="alert alert-primary border-0 mb-0">
+
+                                    <h6 class="fw-bold mb-2">
+                                        <i class="bi bi-lightbulb-fill me-2"></i>
+                                        Recomendação final do estrategista
+                                    </h6>
+
+                                    <p class="mb-0">
+                                        {{ ai_results.annual_strategy.final_recommendation }}
+                                    </p>
+
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- ================================== -->
+                <!-- 3. DISTRIBUIDOR ANUAL -->
+                <!-- ================================== -->
+
+                {% if ai_results.annual_schedule %}
+
+                    <div class="card border-0 shadow-sm mb-4">
+
+                        <div class="card-header bg-white py-3">
+
+                            <h5 class="fw-bold mb-0">
+                                <i class="bi bi-calendar3 me-2 text-success"></i>
+                                3. Distribuição Anual de Horas
+                            </h5>
+
+                            <small class="text-muted">
+                                Distribuidor de Planejamento
+                            </small>
+
+                        </div>
+
+                        <div class="card-body">
+
+                            {% if ai_results.annual_schedule.planning_overview %}
+
+                                <div class="mb-4">
+
+                                    <h6 class="fw-bold">
+                                        Visão geral do planejamento
+                                    </h6>
+
+                                    <div class="card border-0 bg-light">
+
+                                        <div class="card-body">
+
+                                            <p class="mb-3">
+                                                {{ ai_results.annual_schedule.planning_overview.summary|default:"Nenhum resumo informado." }}
+                                            </p>
+
+                                            {% if ai_results.annual_schedule.planning_overview.distribution_strategy %}
+
+                                                <h6 class="fw-bold">
+                                                    Estratégia de distribuição
+                                                </h6>
+
+                                                <p>
+                                                    {{ ai_results.annual_schedule.planning_overview.distribution_strategy }}
+                                                </p>
+
+                                            {% endif %}
+
+                                            {% if ai_results.annual_schedule.planning_overview.distribution_criteria %}
+
+                                                <h6 class="fw-bold">
+                                                    Critérios utilizados
+                                                </h6>
+
+                                                <p class="mb-0">
+                                                    {{ ai_results.annual_schedule.planning_overview.distribution_criteria }}
+                                                </p>
+
+                                            {% endif %}
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            {% endif %}
+
+
+                            <div class="mb-4">
+
+                                <h6 class="fw-bold">
+                                    Distribuição geral
+                                </h6>
+
+                                <div class="row g-3">
+
+                                    <div class="col-md-6">
+
+                                        <div class="card border-0 bg-success bg-opacity-10 h-100">
+
+                                            <div class="card-body">
+
+                                                <small class="text-muted">
+                                                    Horas já realizadas
+                                                </small>
+
+                                                <h4 class="fw-bold text-success mt-2">
+                                                    {{ ai_results.annual_schedule.general_distribution.completed_hours|default:"Não informado" }}
+                                                </h4>
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                    <div class="col-md-6">
+
+                                        <div class="card border-0 bg-warning bg-opacity-10 h-100">
+
+                                            <div class="card-body">
+
+                                                <small class="text-muted">
+                                                    Saldo restante da meta
+                                                </small>
+
+                                                <h4 class="fw-bold text-warning mt-2">
+                                                    {{ ai_results.annual_schedule.general_distribution.remaining_planned_hours|default:"Não informado" }}
+                                                </h4>
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                                {% if ai_results.annual_schedule.general_distribution.distribution_observation %}
+
+                                    <div class="alert alert-light border mt-3 mb-0">
+
+                                        <i class="bi bi-info-circle me-2 text-primary"></i>
+
+                                        {{ ai_results.annual_schedule.general_distribution.distribution_observation }}
+
+                                    </div>
+
+                                {% endif %}
+
+                            </div>
+
+
+                            <h6 class="fw-bold mt-4">
+                                Metas mensais
+                            </h6>
+
+                            <div class="table-responsive">
+
+                                <table class="table table-bordered table-hover align-middle">
+
+                                    <thead class="table-light">
+
+                                        <tr>
+                                            <th>Mês</th>
+                                            <th>Status</th>
+                                            <th>Horas planejadas</th>
+                                            <th>Objetivo e justificativa</th>
+                                        </tr>
+
+                                    </thead>
+
+                                    <tbody>
+
+                                        {% for item in ai_results.annual_schedule.monthly_targets %}
+
+                                            <tr>
+
+                                                <td class="fw-semibold">
+                                                    {{ item.month|default:"-" }}
+                                                </td>
+
+                                                <td>
+
+                                                    {% if item.status == "COMPLETED" %}
+
+                                                        <span class="badge bg-success">
+                                                            Concluído
+                                                        </span>
+
+                                                    {% elif item.status == "IN_PROGRESS" %}
+
+                                                        <span class="badge bg-primary">
+                                                            Em andamento
+                                                        </span>
+
+                                                    {% elif item.status == "PENDING" %}
+
+                                                        <span class="badge bg-secondary">
+                                                            Pendente
+                                                        </span>
+
+                                                    {% else %}
+
+                                                        <span class="badge bg-light text-dark border">
+                                                            Não definido
+                                                        </span>
+
+                                                    {% endif %}
+
+                                                </td>
+
+                                                <td>
+                                                    {{ item.planned_hours|default:"-" }}
+                                                </td>
+
+                                                <td>
+
+                                                    {% if item.objective %}
+
+                                                        <p class="mb-1">
+                                                            <strong>Objetivo:</strong>
+                                                            {{ item.objective }}
+                                                        </p>
+
+                                                    {% endif %}
+
+                                                    {% if item.justification %}
+
+                                                        <small class="text-muted">
+                                                            {{ item.justification }}
+                                                        </small>
+
+                                                    {% endif %}
+
+                                                    {% if not item.objective and not item.justification %}
+                                                        <span class="text-muted">-</span>
+                                                    {% endif %}
+
+                                                </td>
+
+                                            </tr>
+
+                                        {% empty %}
+
+                                            <tr>
+                                                <td colspan="4" class="text-center text-muted">
+                                                    Nenhuma meta mensal informada.
+                                                </td>
+                                            </tr>
+
+                                        {% endfor %}
+
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+
+                            <h6 class="fw-bold mt-4">
+                                Metas trimestrais
+                            </h6>
+
+                            <div class="row g-3">
+
+                                {% for item in ai_results.annual_schedule.quarterly_targets %}
+
+                                    <div class="col-md-6">
+
+                                        <div class="card border h-100">
+
+                                            <div class="card-body">
+
+                                                <h6 class="fw-bold text-success">
+                                                    <i class="bi bi-calendar3 me-2"></i>
+                                                    {{ item.quarter|default:"Trimestre" }}
+                                                </h6>
+
+                                                {% if item.period %}
+
+                                                    <p class="small text-muted mb-2">
+                                                        <i class="bi bi-calendar-range me-1"></i>
+                                                        {{ item.period }}
+                                                    </p>
+
+                                                {% endif %}
+
+                                                {% if item.planned_hours %}
+
+                                                    <p class="mb-2">
+                                                        <strong>Horas planejadas:</strong>
+                                                        {{ item.planned_hours }}
+                                                    </p>
+
+                                                {% endif %}
+
+                                                {% if item.objective %}
+
+                                                    <div class="mb-3">
+                                                        <strong>Objetivo:</strong>
+                                                        <p class="mb-0 mt-1">
+                                                            {{ item.objective }}
+                                                        </p>
+                                                    </div>
+
+                                                {% endif %}
+
+                                                {% if item.observation %}
+
+                                                    <div class="bg-light rounded p-3">
+
+                                                        <small class="fw-bold text-muted">
+                                                            Observação
+                                                        </small>
+
+                                                        <p class="mb-0 mt-1">
+                                                            {{ item.observation }}
+                                                        </p>
+
+                                                    </div>
+
+                                                {% endif %}
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                {% empty %}
+
+                                    <div class="col-12">
+                                        <p class="text-muted">
+                                            Nenhuma meta trimestral informada.
+                                        </p>
+                                    </div>
+
+                                {% endfor %}
+
+                            </div>
+
+
+                            <h6 class="fw-bold mt-4">
+                                <i class="bi bi-list-check me-2 text-success"></i>
+                                Recomendações organizacionais
+                            </h6>
+
+                            <div class="row g-3">
+
+                                {% for item in ai_results.annual_schedule.organization_recommendations %}
+
+                                    <div class="col-12">
+
+                                        <div class="card border">
+
+                                            <div class="card-body">
+
+                                                <h6 class="fw-bold text-success">
+                                                    {{ item.area|default:"Organização" }}
+                                                </h6>
+
+                                                <p class="mb-0">
+                                                    {{ item.recommendation|default:"" }}
+                                                </p>
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                {% empty %}
+
+                                    <div class="col-12">
+                                        <p class="text-muted mb-0">
+                                            Nenhuma recomendação organizacional informada.
+                                        </p>
+                                    </div>
+
+                                {% endfor %}
+
+                            </div>
+
+
+                            <h6 class="fw-bold mt-4">
+                                <i class="bi bi-clipboard2-check me-2 text-primary"></i>
+                                Orientações de acompanhamento
+                            </h6>
+
+                            <ul>
+
+                                {% for item in ai_results.annual_schedule.monitoring_guidelines %}
+                                    <li class="mb-2">{{ item }}</li>
+                                {% empty %}
+                                    <li class="text-muted">
+                                        Nenhuma orientação de acompanhamento informada.
+                                    </li>
+                                {% endfor %}
+
+                            </ul>
+
+
+                            <h6 class="fw-bold mt-4">
+                                Observações do planejamento
+                            </h6>
+
+                            <ul>
+
+                                {% for item in ai_results.annual_schedule.observations %}
+                                    <li class="mb-2">{{ item }}</li>
+                                {% empty %}
+                                    <li class="text-muted">
+                                        Nenhuma observação informada.
+                                    </li>
+                                {% endfor %}
+
+                            </ul>
+
+
+                            {% if ai_results.annual_schedule.final_recommendation %}
+
+                                <div class="alert alert-success border-0 mt-4 mb-0">
+
+                                    <h6 class="fw-bold">
+                                        <i class="bi bi-check-circle-fill me-2"></i>
+                                        Recomendação final do distribuidor
+                                    </h6>
+
+                                    <p class="mb-0">
+                                        {{ ai_results.annual_schedule.final_recommendation }}
+                                    </p>
+
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- ================================== -->
+                <!-- 4. AVALIADOR ANUAL -->
+                <!-- ================================== -->
+
+                {% if ai_results.annual_evaluation %}
+
+                    <div class="card border-0 shadow-sm mb-4">
+
+                        <div class="card-header bg-white py-3">
+
+                            <h5 class="fw-bold mb-0">
+                                <i class="bi bi-clipboard-check me-2 text-info"></i>
+                                4. Avaliação do Planejamento
+                            </h5>
+
+                            <small class="text-muted">
+                                Avaliador de Planejamento
+                            </small>
+
+                        </div>
+
+                        <div class="card-body">
+
+                            <!-- VIABILIDADE -->
+
+                            <h6 class="fw-bold">
+                                Viabilidade
+                            </h6>
+
+                            <p>
+                                {{ ai_results.annual_evaluation.feasibility|default:"Não informada." }}
+                            </p>
+
+
+                            <!-- CONSISTÊNCIA -->
+
+                            <h6 class="fw-bold">
+                                Consistência
+                            </h6>
+
+                            <p>
+                                {{ ai_results.annual_evaluation.consistency|default:"Não informada." }}
+                            </p>
+
+
+                            <!-- PONTOS FORTES -->
+
+                            {% if ai_results.annual_evaluation.strengths %}
+
+                                <h6 class="fw-bold">
+                                    Pontos fortes
+                                </h6>
+
+                                <ul>
+
+                                    {% for item in ai_results.annual_evaluation.strengths %}
+                                        <li class="mb-2">{{ item }}</li>
+                                    {% endfor %}
+
+                                </ul>
+
+                            {% endif %}
+
+
+                            <!-- RISCOS -->
+
+                            <h6 class="fw-bold">
+                                Riscos identificados
+                            </h6>
+
+                            <ul>
+
+                                {% for item in ai_results.annual_evaluation.risks %}
+                                    <li class="mb-2">{{ item }}</li>
+                                {% empty %}
+                                    <li class="text-muted">
+                                        Nenhum risco informado.
+                                    </li>
+                                {% endfor %}
+
+                            </ul>
+
+
+                            <!-- INCONSISTÊNCIAS -->
+
+                            {% if ai_results.annual_evaluation.inconsistencies %}
+
+                                <h6 class="fw-bold">
+                                    Inconsistências identificadas
+                                </h6>
+
+                                <ul>
+
+                                    {% for item in ai_results.annual_evaluation.inconsistencies %}
+                                        <li class="mb-2">{{ item }}</li>
+                                    {% endfor %}
+
+                                </ul>
+
+                            {% endif %}
+
+
+                            <!-- MELHORIAS -->
+
+                            <h6 class="fw-bold">
+                                Melhorias sugeridas
+                            </h6>
+
+                            <ul>
+
+                                {% for item in ai_results.annual_evaluation.improvements %}
+                                    <li class="mb-2">{{ item }}</li>
+                                {% empty %}
+                                    <li class="text-muted">
+                                        Nenhuma melhoria informada.
+                                    </li>
+                                {% endfor %}
+
+                            </ul>
+
+
+                            <!-- AVALIAÇÃO FINAL -->
+
+                            <div class="alert alert-info border-0 mb-0">
+
+                                <h6 class="fw-bold">
+
+                                    <i class="bi bi-check-circle me-2"></i>
+
+                                    Avaliação final
+
+                                </h6>
+
+                                <p class="mb-0">
+
+                                    {{ ai_results.annual_evaluation.final_recommendation|default:"Avaliação final não informada." }}
+
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- ================================== -->
+                <!-- MENSAGEM DE SUCESSO -->
+                <!-- ================================== -->
+
+                {% if ai_analysis %}
+
+                    <div class="alert alert-success">
+
+                        <i class="bi bi-check-circle-fill me-2"></i>
+
+                        {{ ai_analysis }}
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- ================================== -->
+                <!-- MENSAGEM DE FALHA DA IA -->
+                <!-- ================================== -->
+
+                {% if ai_suggestions %}
+
+                    <div class="alert alert-warning">
+
+                        <i class="bi bi-info-circle me-2"></i>
+
+                        {{ ai_suggestions }}
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </form>
+
+</main>

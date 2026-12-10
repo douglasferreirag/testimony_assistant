@@ -105,10 +105,6 @@ def present_monthly_planning(ai_results):
     # AGENTE 2: ESTRATEGISTA
     # ==================================================
 
-    # Recupera as recomendações ministeriais.
-    # Também aceita a chave recommendations
-    # para compatibilidade com versões anteriores.
-
     raw_recommendations = strategy.get(
         'ministry_recommendations'
     )
@@ -216,10 +212,8 @@ def present_monthly_planning(ai_results):
             strategy.get('intermediate_objectives')
         ),
 
-        # Nome principal para apresentação
         'ministry_recommendations': recommendations,
 
-        # Compatibilidade com o template anterior
         'recommendations': recommendations,
 
         'contingency_strategies': safe_list(

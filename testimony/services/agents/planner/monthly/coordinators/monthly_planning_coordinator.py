@@ -1,18 +1,18 @@
 import logging
 
-from testimony.services.agents.monthly_planning_analyst import (
+from testimony.services.agents.planner.monthly.monthly_planning_analyst import (
     analyze_monthly_planning
 )
 
-from testimony.services.agents.planning_strategist_agent import (
+from testimony.services.agents.planner.monthly.planning_strategist_agent import (
     generate_monthly_strategy
 )
 
-from testimony.services.agents.monthly_schedule_agent import (
+from testimony.services.agents.planner.monthly.monthly_schedule_agent import (
     generate_monthly_schedule
 )
 
-from testimony.services.agents.planning_evaluator_agent import (
+from testimony.services.agents.planner.monthly.planning_evaluator_agent import (
     evaluate_monthly_plan
 )
 
