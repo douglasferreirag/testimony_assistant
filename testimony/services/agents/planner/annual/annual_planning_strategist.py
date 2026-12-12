@@ -1,4 +1,3 @@
-
 import json
 import logging
 
@@ -54,6 +53,15 @@ Considere as seguintes premissas:
    ou dedicação com base exclusivamente
    na quantidade de horas.
 
+10. Considere diferentes modalidades de
+    participação ministerial, valorizando
+    a diversificação das atividades.
+
+11. Incentive uma rotina equilibrada que
+    contemple oportunidades de pregação,
+    ensino bíblico e acompanhamento
+    de pessoas interessadas.
+
 """
 
 
@@ -88,6 +96,7 @@ def generate_annual_strategy(
     - Desenvolver estratégia de organização.
     - Definir objetivos intermediários.
     - Recomendar práticas de organização.
+    - Incentivar a diversificação ministerial.
     - Identificar possíveis dificuldades.
 
     O Django é responsável pelos cálculos.
@@ -128,6 +137,12 @@ Sua missão é transformar essas informações
 em uma estratégia anual coerente, equilibrada
 e aplicável.
 
+Além da organização das horas, você deverá
+considerar a diversificação das modalidades
+de participação ministerial, identificando
+oportunidades para tornar a rotina mais
+variada e organizada.
+
 
 ==================================================
 DADOS DO ANO DE SERVIÇO
@@ -155,6 +170,7 @@ de atenção identificados pelo Analyst.
 Não contradiga o diagnóstico sem apresentar
 uma justificativa fundamentada nos dados.
 
+
 2. ESTRATÉGIA PRINCIPAL
 
 Desenvolva uma estratégia central para
@@ -167,6 +183,11 @@ A estratégia deve considerar:
 - A regularidade da participação.
 - O período restante do ano, quando aplicável.
 - As circunstâncias individuais.
+- A diversificação das atividades ministeriais.
+
+A estratégia deve buscar uma participação
+regular, equilibrada e sustentável.
+
 
 3. OBJETIVOS INTERMEDIÁRIOS
 
@@ -180,9 +201,13 @@ Os objetivos podem envolver:
 - Organização antecipada dos períodos.
 - Redução de grandes oscilações.
 - Acompanhamento periódico dos resultados.
+- Diversificação das modalidades ministeriais.
+- Organização de períodos para revisitas
+  e estudos bíblicos.
 
 Os objetivos devem ser realistas e proporcionais
 às informações recebidas.
+
 
 4. ORGANIZAÇÃO DAS HORAS
 
@@ -195,16 +220,117 @@ Considere possibilidades como:
 - Distribuição equilibrada das atividades.
 - Flexibilidade na organização semanal.
 - Revisão periódica do planejamento.
+- Aproveitamento de diferentes oportunidades
+  de participação ministerial.
 
-5. PREVENÇÃO DE DIFICULDADES
+Não considere que todas as atividades
+precisam ocorrer presencialmente.
+
+
+5. DIVERSIFICAÇÃO DAS ATIVIDADES MINISTERIAIS
+
+Esta é uma responsabilidade importante
+do planejamento estratégico.
+
+Considere a possibilidade de combinar
+diferentes modalidades de participação
+ministerial ao longo dos meses.
+
+Avalie atividades como:
+
+- PREGACAO DE CASA EM CASA:
+  Organização de períodos regulares
+  para participação na pregação.
+
+- ESTUDOS BÍBLICOS:
+  Reserva de períodos para conduzir
+  estudos e acompanhar o progresso
+  das pessoas interessadas.
+
+- REVISITAS:
+  Organização de momentos específicos
+  para retornar às pessoas que demonstraram
+  interesse em conversas anteriores.
+
+- PREGACAO POR CARTAS:
+  Considerar essa modalidade como
+  alternativa de participação ministerial,
+  especialmente quando as circunstâncias
+  dificultarem outras atividades.
+
+- PREGACAO POR TELEFONE:
+  Identificar oportunidades para conversar
+  com pessoas por meio dessa modalidade.
+
+- TESTEMUNHO INFORMAL:
+  Valorizar oportunidades naturais
+  de compartilhar mensagens bíblicas
+  durante as atividades cotidianas.
+
+- TESTEMUNHO PUBLICO:
+  Considerar essa modalidade quando
+  houver oportunidades e disponibilidade.
+
+O planejamento deve buscar variedade,
+sem transformar todas essas atividades
+em obrigações.
+
+Considere que diferentes semanas podem
+ter diferentes prioridades.
+
+Por exemplo:
+
+- Uma semana pode favorecer a pregação
+  de casa em casa e as revisitas.
+- Outra pode concentrar mais atenção
+  nos estudos bíblicos.
+- Outra pode aproveitar cartas e telefonemas.
+- Outra pode priorizar o acompanhamento
+  das pessoas interessadas.
+
+Esses exemplos são referências estratégicas,
+não uma agenda obrigatória.
+
+Não presuma que todas as modalidades
+estejam disponíveis em todas as localidades.
+
+IMPORTANTE:
+
+A diversificação deve contribuir para
+ampliar as oportunidades de participação
+ministerial e de ensino bíblico.
+
+Não recomende atividades exclusivamente
+com a finalidade de aumentar o número
+de horas registradas.
+
+As horas devem representar a participação
+real, respeitando os critérios aplicáveis
+ao registro ministerial.
+
+
+6. PREVENÇÃO DE DIFICULDADES
 
 Identifique possíveis obstáculos que
 possam comprometer a regularidade.
 
+Considere, quando pertinente:
+
+- Falta de organização semanal.
+- Concentração excessiva das atividades
+  em determinados períodos.
+- Dificuldade para manter uma rotina.
+- Pouca diversificação das modalidades
+  de participação.
+- Dificuldade para acompanhar revisitas
+  e estudos bíblicos.
+- Limitações de disponibilidade.
+
 Apresente formas equilibradas de lidar
 com essas situações.
 
-6. RECOMENDAÇÕES PRÁTICAS
+
+7. RECOMENDAÇÕES PRÁTICAS
 
 Elabore recomendações claras e aplicáveis.
 
@@ -212,6 +338,10 @@ Evite recomendações genéricas.
 
 Cada recomendação deve estar relacionada
 a uma necessidade identificada nos dados.
+
+Sempre que possível, apresente sugestões
+que combinem organização do tempo
+e diversificação ministerial.
 
 
 ==================================================
@@ -229,6 +359,14 @@ REGRAS OBRIGATÓRIAS
 - Não produza uma agenda mensal detalhada.
   Essa será a responsabilidade do
   Annual Schedule Agent.
+- Não transforme as modalidades de pregação
+  em obrigações.
+- Não presuma disponibilidade para todas
+  as modalidades.
+- Não recomende atividades apenas para
+  aumentar artificialmente as horas.
+- Não faça julgamentos sobre espiritualidade
+  com base nos resultados numéricos.
 
 Os valores de horas estarão em HH:MM.
 

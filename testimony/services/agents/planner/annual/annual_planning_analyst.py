@@ -1,5 +1,8 @@
+
 import json
 import logging
+
+from typing import Any
 
 from django.conf import settings
 
@@ -8,6 +11,46 @@ from google.genai import types
 
 
 logger = logging.getLogger(__name__)
+
+
+# ==================================================
+# CONSTANTES
+# ==================================================
+
+AGENT_NAME = "Annual Performance Analyst"
+
+DEFAULT_MODEL = "gemini-2.5-flash"
+
+VALID_STATUSES = {
+    "FAVORABLE",
+    "ATTENTION",
+    "CRITICAL",
+}
+
+REQUIRED_FIELDS = {
+    "agent",
+    "status",
+    "title",
+    "summary",
+    "performance",
+    "strengths",
+    "challenges",
+    "diagnosis",
+    "conclusion",
+}
+
+TEXT_FIELDS = {
+    "title",
+    "summary",
+    "performance",
+    "diagnosis",
+    "conclusion",
+}
+
+LIST_FIELDS = {
+    "strengths",
+    "challenges",
+}
 
 
 # ==================================================
@@ -60,6 +103,35 @@ Considere as seguintes premissas:
     ou dedicação de uma pessoa com base
     exclusivamente na quantidade de horas.
 
+11. A referência de 50 horas mensais é um
+    parâmetro de planejamento informado pelo
+    sistema, não uma exigência organizacional.
+
+12. Uma quantidade inferior a 50 horas não
+    representa, por si só, falta de dedicação.
+
+13. Uma quantidade superior a 50 horas pode
+    representar um excedente em relação à
+    referência de planejamento, mas não deve
+    ser interpretada como obrigação de manter
+    esse mesmo ritmo.
+
+14. O planejamento deve considerar a
+    flexibilidade e as circunstâncias
+    individuais.
+
+15. Diferencie participação ministerial,
+    desempenho quantitativo e cumprimento
+    de objetivos pessoais.
+
+16. Não interprete ausência de registros
+    automaticamente como ausência de
+    participação ministerial.
+
+17. Diferencie dados inexistentes,
+    dados zerados e meses sem registros,
+    conforme as informações fornecidas.
+
 """
 
 
@@ -69,74 +141,225 @@ Considere as seguintes premissas:
 
 def _get_gemini_client():
 
-    api_key = settings.AI_SETTINGS["GEMINI_API_KEY"]
+    """
+    Inicializa o cliente oficial do Google Gemini.
 
-    return genai.Client(api_key=api_key)
+    A chave de API é obtida exclusivamente
+    das configurações protegidas do Django.
+    """
+
+    api_key = settings.AI_SETTINGS.get(
+        "GEMINI_API_KEY"
+    )
+
+    if not api_key:
+
+        raise ValueError(
+            "GEMINI_API_KEY não configurada."
+        )
+
+    return genai.Client(
+        api_key=api_key
+    )
 
 
 # ==================================================
-# ANNUAL PLANNING ANALYST
+# VALIDAÇÃO DOS DADOS DE ENTRADA
 # ==================================================
 
-def analyze_annual_planning(analysis_data):
+def _validate_analysis_data(analysis_data: Any) -> dict:
 
     """
-    Analista de Desempenho Anual.
+    Valida os dados recebidos da camada de serviço.
 
-    Responsabilidades:
-
-    - Interpretar os resultados anuais.
-    - Avaliar a regularidade das horas.
-    - Identificar tendências.
-    - Identificar pontos positivos.
-    - Identificar desafios.
-    - Produzir diagnóstico geral.
-    - Apresentar conclusão analítica.
-
-    O Django realiza os cálculos.
-    O Gemini realiza a interpretação.
+    O agente recebe dados previamente calculados
+    pelo Django e não deve modificar seus valores.
     """
+
+    if not isinstance(analysis_data, dict):
+
+        raise ValueError(
+            "Os dados de análise precisam ser um dicionário."
+        )
+
+    if not analysis_data:
+
+        raise ValueError(
+            "Os dados de análise não podem estar vazios."
+        )
 
     try:
 
-        client = _get_gemini_client()
-
-        model = settings.AI_SETTINGS.get(
-            "GEMINI_MODEL",
-            "gemini-2.5-flash"
+        json.dumps(
+            analysis_data,
+            ensure_ascii=False,
+            default=str
         )
 
-        prompt = f"""
+    except (TypeError, ValueError) as error:
+
+        raise ValueError(
+            "Os dados recebidos não podem ser serializados."
+        ) from error
+
+    return analysis_data
+
+
+# ==================================================
+# VALIDAÇÃO DA RESPOSTA DO GEMINI
+# ==================================================
+
+def _validate_agent_response(result: Any) -> dict:
+
+    """
+    Valida o contrato de resposta do agente.
+
+    Garante que o JSON retornado pelo Gemini
+    respeite a estrutura esperada pela aplicação.
+    """
+
+    if not isinstance(result, dict):
+
+        raise ValueError(
+            "A resposta do Gemini precisa ser um objeto JSON."
+        )
+
+    # ----------------------------------------------
+    # CAMPOS OBRIGATÓRIOS
+    # ----------------------------------------------
+
+    missing_fields = REQUIRED_FIELDS - set(result.keys())
+
+    if missing_fields:
+
+        raise ValueError(
+            "Campos obrigatórios ausentes: "
+            + ", ".join(sorted(missing_fields))
+        )
+
+    # ----------------------------------------------
+    # IDENTIFICAÇÃO DO AGENTE
+    # ----------------------------------------------
+
+    if result["agent"] != AGENT_NAME:
+
+        raise ValueError(
+            "Identificação do agente inválida."
+        )
+
+    # ----------------------------------------------
+    # CLASSIFICAÇÃO DO RESULTADO
+    # ----------------------------------------------
+
+    if result["status"] not in VALID_STATUSES:
+
+        raise ValueError(
+            "Classificação de desempenho inválida."
+        )
+
+    # ----------------------------------------------
+    # VALIDAÇÃO DOS CAMPOS TEXTUAIS
+    # ----------------------------------------------
+
+    for field in TEXT_FIELDS:
+
+        value = result[field]
+
+        if not isinstance(value, str):
+
+            raise ValueError(
+                f"O campo '{field}' precisa ser uma string."
+            )
+
+        if not value.strip():
+
+            raise ValueError(
+                f"O campo '{field}' não pode estar vazio."
+            )
+
+    # ----------------------------------------------
+    # VALIDAÇÃO DAS LISTAS
+    # ----------------------------------------------
+
+    for field in LIST_FIELDS:
+
+        value = result[field]
+
+        if not isinstance(value, list):
+
+            raise ValueError(
+                f"O campo '{field}' precisa ser uma lista."
+            )
+
+        if not all(
+            isinstance(item, str) and item.strip()
+            for item in value
+        ):
+
+            raise ValueError(
+                f"Todos os elementos de '{field}' "
+                "precisam ser textos não vazios."
+            )
+
+    return result
+
+
+# ==================================================
+# PROMPT DO ANALISTA ANUAL
+# ==================================================
+
+def _build_annual_analysis_prompt(analysis_data: dict) -> str:
+
+    """
+    Constrói o prompt especializado do analista anual.
+
+    O prompt estabelece os limites de atuação
+    do agente e o contrato de saída esperado.
+    """
+
+    serialized_data = json.dumps(
+        analysis_data,
+        ensure_ascii=False,
+        indent=2,
+        default=str
+    )
+
+    return f"""
 
 {MINISTRY_CONTEXT}
 
 
 ==================================================
-PAPEL DO AGENTE
+IDENTIDADE DO AGENTE
 ==================================================
 
 Você é o ANNUAL PERFORMANCE ANALYST.
 
-Sua especialidade é analisar os resultados
+Sua especialidade é interpretar o desempenho
 das horas ministeriais durante um ano de serviço.
 
-Você receberá informações calculadas previamente
-pelo Django.
+Você faz parte de uma arquitetura composta
+por quatro agentes especializados:
 
-Sua missão é produzir uma análise anual
-completa, organizada e fundamentada nos dados.
+1. Analyst: diagnóstico e interpretação.
+2. Strategist: elaboração da estratégia.
+3. Schedule: distribuição das horas.
+4. Evaluator: avaliação do planejamento.
+
+Sua responsabilidade é exclusivamente analítica.
+
+Você não deve executar as responsabilidades
+dos outros agentes.
 
 
 ==================================================
 DADOS RECEBIDOS
 ==================================================
 
-{json.dumps(
-    analysis_data,
-    ensure_ascii=False,
-    indent=2,
-    default=str
-)}
+Os dados abaixo foram calculados previamente
+pela aplicação Django.
+
+{serialized_data}
 
 
 ==================================================
@@ -151,13 +374,16 @@ Considere:
 
 - Ano de serviço analisado.
 - Total de horas registradas.
+- Meta anual estabelecida.
 - Período transcorrido.
 - Período restante.
+- Saldo de horas.
 - Situação geral dos registros.
 
 Não invente informações ausentes.
 
-2. DESEMPENHO
+
+2. DESEMPENHO GERAL
 
 Interprete o comportamento das horas.
 
@@ -169,13 +395,75 @@ Observe:
 - Concentração de horas.
 - Meses sem registros.
 - Evolução durante o período.
+- Relação entre desempenho realizado
+  e meta anual.
 
 Não realize cálculos matemáticos.
 
-3. PONTOS FORTES
 
-Identifique aspectos positivos
-comprovados pelos dados.
+3. REFERÊNCIA MENSAL
+
+O sistema poderá fornecer informações
+sobre uma referência inicial de 50:00 horas
+por mês.
+
+Quando disponíveis, analise:
+
+- Meses que atingiram a referência.
+- Meses abaixo da referência.
+- Meses acima da referência.
+- Regularidade mensal.
+- Evolução do desempenho.
+- Comportamento dos ajustes mensais.
+
+IMPORTANTE:
+
+A referência de 50:00 horas é exclusivamente
+um parâmetro de planejamento.
+
+Não a apresente como exigência oficial.
+
+Não interprete resultados inferiores
+como falta de dedicação.
+
+Não interprete resultados superiores
+como obrigação de manter o mesmo ritmo.
+
+
+4. DÉFICITS E EXCEDENTES
+
+Quando o Django fornecer ajustes mensais,
+interprete os resultados.
+
+Considere:
+
+- Déficits mensais.
+- Excedentes mensais.
+- Acúmulo de déficits.
+- Acúmulo de excedentes.
+- Alterações no saldo acumulado.
+- Tendência de recuperação.
+- Aumento do déficit.
+
+Utilize exclusivamente os valores recebidos.
+
+Não calcule diferenças.
+Não some ajustes.
+Não estime saldos.
+
+Diferencie:
+
+- Saldo negativo em relação à referência mensal.
+- Saldo positivo em relação à referência mensal.
+- Saldo da meta anual.
+
+Esses indicadores possuem significados diferentes.
+
+
+5. PONTOS FORTES
+
+Identifique aspectos positivos comprovados
+pelos dados.
 
 Considere:
 
@@ -183,14 +471,19 @@ Considere:
 - Regularidade.
 - Continuidade.
 - Evolução positiva.
+- Meses que atingiram ou ultrapassaram
+  a referência mensal.
+- Redução de déficits anteriores.
+- Recuperação da regularidade.
 - Manutenção das atividades.
 
 Não invente pontos positivos.
 
-Se não houver evidências suficientes,
-informe que não foram identificados.
+Quando não houver evidências suficientes,
+informe essa limitação.
 
-4. DESAFIOS IDENTIFICADOS
+
+6. DESAFIOS IDENTIFICADOS
 
 Identifique situações que merecem atenção.
 
@@ -200,63 +493,56 @@ Considere:
 - Oscilações significativas.
 - Baixa regularidade.
 - Concentração das horas.
+- Déficits acumulados.
+- Aumento das metas futuras.
 - Dificuldade de continuidade.
+- Distância entre desempenho atual
+  e objetivo anual.
 
 Não transforme observações estatísticas
 em julgamentos pessoais.
 
-5. DIAGNÓSTICO
 
-Produza uma interpretação mais aprofundada.
+7. DIAGNÓSTICO
 
-Explique o cenário identificado,
-relacionando os resultados com o período
-do ano de serviço.
+Produza uma interpretação aprofundada.
 
-Considere o contexto ministerial
-das Testemunhas de Jeová.
+Relacione:
 
-6. CONCLUSÃO
+- Desempenho anual.
+- Histórico mensal.
+- Referência de 50:00 horas.
+- Déficits e excedentes.
+- Saldo acumulado de ajustes.
+- Tempo restante.
+- Situação da meta anual.
+
+Quando existirem dados adaptativos,
+explique como o histórico influencia
+a necessidade de reorganização futura.
+
+Não estabeleça novas metas.
+
+Não apresente distribuição mensal.
+
+Não desenvolva estratégias.
+
+
+8. CONCLUSÃO
 
 Apresente uma síntese final.
 
-Destaque o principal aspecto identificado
-e o que merece acompanhamento.
+Destaque:
 
-Não desenvolva estratégias de planejamento,
-pois essa responsabilidade pertence
-a outros agentes.
+- Principal aspecto do desempenho.
+- Situação da regularidade mensal.
+- Existência de déficits ou excedentes.
+- Necessidade de acompanhamento.
+- Aspectos que merecem atenção
+  no restante do ano de serviço.
 
-
-==================================================
-REGRAS OBRIGATÓRIAS
-==================================================
-
-- Não realize cálculos matemáticos.
-- Não some novamente as horas.
-- Não altere os resultados do Django.
-- Não invente informações.
-- Não crie metas.
-- Não desenvolva estratégias.
-- Não apresente recomendações detalhadas.
-- Não faça julgamentos pessoais.
-- Não confunda ano civil com ano de serviço.
-
-Os valores recebidos estarão formatados
-em HH:MM.
-
-Preserve exatamente esses valores
-quando precisar mencioná-los.
-
-Todos os campos devem ser preenchidos
-com informações fundamentadas nos dados.
-
-Quando não houver informações suficientes,
-explique essa limitação no campo correspondente.
-
-Não utilize respostas genéricas como
-"Não informado" quando existirem dados
-que permitam produzir uma interpretação.
+A conclusão deve ser equilibrada,
+realista e encorajadora.
 
 
 ==================================================
@@ -266,24 +552,65 @@ CLASSIFICAÇÃO DO RESULTADO
 FAVORABLE:
 
 Quando os dados apresentam aspectos
-predominantemente positivos.
+predominantemente positivos, com boa
+regularidade ou evolução favorável.
 
 ATTENTION:
 
-Quando existem oscilações ou pontos
-que merecem acompanhamento.
+Quando existem oscilações, déficits
+ou pontos que merecem acompanhamento.
 
 CRITICAL:
 
 Quando existem dificuldades significativas
-na distribuição ou regularidade das horas.
+na distribuição ou regularidade das horas,
+ou quando o cenário exige revisão cuidadosa.
 
 A classificação deve considerar o contexto
-dos dados e não apenas o total acumulado.
+completo dos dados.
+
+Não classifique automaticamente um resultado
+como CRITICAL apenas porque existem meses
+abaixo de 50:00 horas.
+
+Não utilize somente o total acumulado
+para determinar a classificação.
 
 
 ==================================================
-FORMATO DE RESPOSTA
+REGRAS DE ENGENHARIA E INTEGRIDADE
+==================================================
+
+- O Django é a fonte oficial dos cálculos.
+- Não realize operações matemáticas.
+- Não altere valores recebidos.
+- Não invente informações.
+- Não crie metas.
+- Não desenvolva estratégias.
+- Não apresente recomendações detalhadas.
+- Não faça julgamentos pessoais.
+- Não confunda ano civil com ano de serviço.
+- Não confunda déficit mensal com déficit anual.
+- Não confunda excedente mensal com cumprimento
+  da meta anual.
+- Preserve os valores em HH:MM.
+- Não interprete ausência de registros
+  como ausência de participação.
+- Não transforme informações desconhecidas
+  em afirmações factuais.
+
+Todos os campos devem apresentar informações
+fundamentadas nos dados recebidos.
+
+Quando não houver informações suficientes,
+explique a limitação no campo correspondente.
+
+Evite respostas genéricas quando os dados
+permitirem uma interpretação mais específica.
+
+
+==================================================
+CONTRATO DE RESPOSTA
 ==================================================
 
 Retorne exclusivamente um JSON válido.
@@ -299,7 +626,7 @@ Utilize exatamente esta estrutura:
 
     "summary": "Resumo interpretativo do cenário anual.",
 
-    "performance": "Análise do desempenho das horas.",
+    "performance": "Análise do desempenho anual e da regularidade mensal.",
 
     "strengths": [
         "Aspecto positivo identificado."
@@ -314,13 +641,85 @@ Utilize exatamente esta estrutura:
     "conclusion": "Conclusão geral da análise."
 }}
 
-Não adicione propriedades extras.
+REGRAS DO JSON:
 
-Não utilize markdown.
-
-Não escreva explicações fora do JSON.
+- Não adicione propriedades extras.
+- Não utilize markdown.
+- Não escreva explicações fora do JSON.
+- Utilize strings válidas.
+- Utilize listas para strengths e challenges.
+- Respeite os nomes dos campos.
+- Não deixe campos textuais vazios.
 
 """
+
+
+# ==================================================
+# ANNUAL PLANNING ANALYST
+# ==================================================
+
+def analyze_annual_planning(analysis_data: dict) -> dict:
+
+    """
+    Analista de Desempenho Anual.
+
+    Responsabilidades:
+
+    - Interpretar resultados anuais.
+    - Avaliar regularidade das horas.
+    - Analisar a referência mensal.
+    - Interpretar déficits e excedentes.
+    - Identificar tendências.
+    - Identificar pontos fortes.
+    - Identificar desafios.
+    - Produzir diagnóstico.
+    - Apresentar conclusão analítica.
+
+    Arquitetura:
+
+    Django:
+        Responsável pelos cálculos e indicadores.
+
+    Gemini:
+        Responsável pela interpretação dos dados.
+
+    Retorno:
+        Dicionário validado conforme o contrato
+        de resposta do agente.
+    """
+
+    try:
+
+        # ------------------------------------------
+        # VALIDAÇÃO DOS DADOS
+        # ------------------------------------------
+
+        analysis_data = _validate_analysis_data(
+            analysis_data
+        )
+
+        # ------------------------------------------
+        # CONFIGURAÇÃO DO GEMINI
+        # ------------------------------------------
+
+        client = _get_gemini_client()
+
+        model = settings.AI_SETTINGS.get(
+            "GEMINI_MODEL",
+            DEFAULT_MODEL
+        )
+
+        # ------------------------------------------
+        # CONSTRUÇÃO DO PROMPT
+        # ------------------------------------------
+
+        prompt = _build_annual_analysis_prompt(
+            analysis_data
+        )
+
+        # ------------------------------------------
+        # EXECUÇÃO DO MODELO
+        # ------------------------------------------
 
         response = client.models.generate_content(
 
@@ -338,97 +737,101 @@ Não escreva explicações fora do JSON.
 
         )
 
-        result = json.loads(response.text)
+        # ------------------------------------------
+        # VALIDAÇÃO DA RESPOSTA
+        # ------------------------------------------
 
-        if not isinstance(result, dict):
+        response_text = response.text
+
+        if not response_text or not response_text.strip():
+
             raise ValueError(
-                "A resposta do Gemini não possui o formato esperado."
+                "O Gemini retornou uma resposta vazia."
             )
 
-        # ==========================================
-        # VALIDAÇÃO DO CONTRATO JSON
-        # ==========================================
+        result = json.loads(
+            response_text
+        )
 
-        required_fields = [
-            "agent",
-            "status",
-            "title",
-            "summary",
-            "performance",
-            "strengths",
-            "challenges",
-            "diagnosis",
-            "conclusion"
-        ]
+        result = _validate_agent_response(
+            result
+        )
 
-        for field in required_fields:
-
-            if field not in result:
-
-                raise ValueError(
-                    f"Campo obrigatório ausente: {field}"
-                )
-
-        if not isinstance(result["strengths"], list):
-            raise ValueError(
-                "O campo strengths precisa ser uma lista."
-            )
-
-        if not isinstance(result["challenges"], list):
-            raise ValueError(
-                "O campo challenges precisa ser uma lista."
-            )
-
-        if result["status"] not in [
-            "FAVORABLE",
-            "ATTENTION",
-            "CRITICAL"
-        ]:
-            raise ValueError(
-                "Classificação de desempenho inválida."
-            )
+        # ------------------------------------------
+        # LOG DE SUCESSO
+        # ------------------------------------------
 
         logger.info(
-            "Annual Performance Analyst executado com sucesso."
+            "Agente %s executado com sucesso.",
+            AGENT_NAME
         )
 
         return result
 
+    except json.JSONDecodeError as error:
+
+        logger.exception(
+            "Resposta JSON inválida do agente %s.",
+            AGENT_NAME
+        )
+
+        return _build_error_response(
+            "O Gemini retornou um JSON inválido."
+        )
+
     except Exception as error:
 
         logger.exception(
-            "Erro ao executar Annual Performance Analyst: %s",
+            "Erro na execução do agente %s: %s",
+            AGENT_NAME,
             error
         )
 
-        return {
+        return _build_error_response(
+            "Não foi possível concluir a análise anual."
+        )
 
-            "agent": "Annual Performance Analyst",
 
-            "status": "ERROR",
+# ==================================================
+# RESPOSTA PADRONIZADA DE ERRO
+# ==================================================
 
-            "title": "Falha na análise anual",
+def _build_error_response(message: str) -> dict:
 
-            "summary": (
-                "Não foi possível produzir o resumo anual."
-            ),
+    """
+    Retorna uma estrutura padronizada em caso de falha.
 
-            "performance": (
-                "A análise de desempenho não foi concluída."
-            ),
+    Mantém compatibilidade com o contrato esperado
+    pelos componentes posteriores da aplicação.
+    """
 
-            "strengths": [],
+    return {
 
-            "challenges": [
-                "A análise precisa ser executada novamente."
-            ],
+        "agent": AGENT_NAME,
 
-            "diagnosis": (
-                "Ocorreu um erro durante o processamento."
-            ),
+        "status": "ERROR",
 
-            "conclusion": (
-                "Não foi possível concluir a análise anual."
-            )
+        "title": "Falha na análise anual",
 
-        }
+        "summary": message,
+
+        "performance": (
+            "A análise de desempenho não foi concluída."
+        ),
+
+        "strengths": [],
+
+        "challenges": [
+            "A análise precisa ser executada novamente."
+        ],
+
+        "diagnosis": (
+            "Ocorreu uma falha durante o processamento "
+            "dos dados anuais."
+        ),
+
+        "conclusion": (
+            "Não foi possível concluir a análise anual."
+        )
+
+    }

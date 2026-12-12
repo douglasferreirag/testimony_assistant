@@ -5,7 +5,8 @@ from datetime import date, timedelta
 from decimal import (
     Decimal,
     InvalidOperation,
-    ROUND_HALF_UP
+    ROUND_HALF_UP,
+    ROUND_CEILING
 )
 
 from django.shortcuts import render
@@ -13,10 +14,14 @@ from django.db.models import Sum, Count, Max
 from django.utils import timezone
 
 from testimony.models.monthlyreport import MonthlyReport
-from testimony.services.agents.planner.monthly.coordinators.monthly_planning_coordinator import coordinate_monthly_planning
-from testimony.services.agents.planner.monthly.presenters.monthly_planning_presenter import present_monthly_planning
 
+from testimony.services.agents.planner.monthly.coordinators.monthly_planning_coordinator import (
+    coordinate_monthly_planning
+)
 
+from testimony.services.agents.planner.monthly.presenters.monthly_planning_presenter import (
+    present_monthly_planning
+)
 
 
 logger = logging.getLogger(__name__)
@@ -29,7 +34,10 @@ logger = logging.getLogger(__name__)
 
 def format_minutes(total_minutes):
 
-    total_minutes = max(int(total_minutes), 0)
+    total_minutes = max(
+        int(total_minutes),
+        0
+    )
 
     hours = total_minutes // 60
     minutes = total_minutes % 60
@@ -62,9 +70,11 @@ def planner_of_monthly_hours(request):
     # ==================================
 
     monthly_hours = Decimal('0.0')
+
     monthly_studies = 0
 
     remaining_hours = Decimal('0.0')
+
     completion_percentage = Decimal('0.0')
 
     monthly_report_found = False
@@ -76,8 +86,11 @@ def planner_of_monthly_hours(request):
     # ==================================
 
     hours_goal_formatted = '00:00'
+
     monthly_hours_formatted = '00:00'
+
     remaining_hours_formatted = '00:00'
+
     required_daily_hours_formatted = '00:00'
 
     # ==================================
@@ -85,19 +98,27 @@ def planner_of_monthly_hours(request):
     # ==================================
 
     days_remaining = 0
+
     buffer_days = 0
+
     planning_days = 0
 
     required_daily_hours = Decimal('0.0')
+
+    required_daily_minutes = 0
 
     # ==================================
     # RESULTADOS DOS AGENTES DE IA
     # ==================================
 
     ai_analysis = None
+
     ai_results = None
+
     raw_ai_results = None
+
     ai_suggestions = None
+
     analysis_data = None
 
     errors = []
@@ -109,6 +130,7 @@ def planner_of_monthly_hours(request):
     if request.method == 'POST':
 
         selected_month = request.POST.get('mes')
+
         selected_year = request.POST.get('ano')
 
         analysis_type = request.POST.get(
@@ -125,26 +147,86 @@ def planner_of_monthly_hours(request):
         try:
 
             year = int(selected_year)
+
             month = int(selected_month)
 
             hours_goal = Decimal(str(goal_input))
 
+            # ----------------------------------
+            # VALIDAÇÃO DO ANO
+            # ----------------------------------
+
             if year < 1900 or year > today.year:
-                raise ValueError
+
+                raise ValueError(
+                    'Ano informado inválido.'
+                )
+
+            # ----------------------------------
+            # VALIDAÇÃO DO MÊS
+            # ----------------------------------
 
             if month < 1 or month > 12:
-                raise ValueError
 
-            if not hours_goal.is_finite() or hours_goal <= 0:
-                raise ValueError
+                raise ValueError(
+                    'Mês informado inválido.'
+                )
 
-            if analysis_type != 'monthly':
-                raise ValueError
+            # ----------------------------------
+            # VALIDAÇÃO DE PERÍODO FUTURO
+            # ----------------------------------
 
             if year == today.year and month > today.month:
-                raise ValueError
 
-        except (ValueError, TypeError, InvalidOperation):
+                raise ValueError(
+                    'Não é possível planejar um mês futuro.'
+                )
+
+            # ----------------------------------
+            # VALIDAÇÃO DA META
+            # ----------------------------------
+
+            if not hours_goal.is_finite() or hours_goal <= 0:
+
+                raise ValueError(
+                    'A meta de horas deve ser maior que zero.'
+                )
+
+            # ----------------------------------
+            # VALIDAÇÃO DO TIPO DE ANÁLISE
+            # ----------------------------------
+
+            if analysis_type != 'monthly':
+
+                raise ValueError(
+                    'Tipo de análise inválido.'
+                )
+
+            # ----------------------------------
+            # CONVERSÃO DA META PARA MINUTOS
+            # ----------------------------------
+
+            goal_minutes = int(
+                (
+                    hours_goal * Decimal('60')
+                ).quantize(
+                    Decimal('1'),
+                    rounding=ROUND_HALF_UP
+                )
+            )
+
+            if goal_minutes <= 0:
+
+                raise ValueError(
+                    'A meta informada precisa representar '
+                    'pelo menos um minuto.'
+                )
+
+        except (
+            ValueError,
+            TypeError,
+            InvalidOperation
+        ):
 
             errors.append(
                 'Informe corretamente o mês, o ano e a meta de horas.'
@@ -206,16 +288,8 @@ def planner_of_monthly_hours(request):
             # ==================================
 
             monthly_hours = (
-                Decimal(total_minutes) / Decimal('60')
-            )
-
-            goal_minutes = int(
-                (
-                    hours_goal * Decimal('60')
-                ).quantize(
-                    Decimal('1'),
-                    rounding=ROUND_HALF_UP
-                )
+                Decimal(total_minutes) /
+                Decimal('60')
             )
 
             # ==================================
@@ -228,29 +302,45 @@ def planner_of_monthly_hours(request):
             )
 
             remaining_hours = (
-                Decimal(remaining_minutes) / Decimal('60')
+                Decimal(remaining_minutes) /
+                Decimal('60')
             )
 
             completion_percentage = (
                 Decimal(total_minutes) /
-                Decimal(goal_minutes) * Decimal('100')
-            ).quantize(Decimal('0.01'))
+                Decimal(goal_minutes) *
+                Decimal('100')
+            ).quantize(
+                Decimal('0.01')
+            )
 
             # ==================================
-            # IDENTIFICAÇÃO DO FIM DO MÊS
+            # IDENTIFICAÇÃO DO INÍCIO E FIM DO MÊS
             # ==================================
+
+            month_start = date(
+                year,
+                month,
+                1
+            )
 
             if month == 12:
 
-                next_month = date(year + 1, 1, 1)
+                next_month = date(
+                    year + 1,
+                    1,
+                    1
+                )
 
             else:
 
-                next_month = date(year, month + 1, 1)
+                next_month = date(
+                    year,
+                    month + 1,
+                    1
+                )
 
             month_end = next_month - timedelta(days=1)
-
-            month_start = date(year, month, 1)
 
             # ==================================
             # CÁLCULO DOS DIAS DISPONÍVEIS
@@ -303,7 +393,7 @@ def planner_of_monthly_hours(request):
                         Decimal(planning_days)
                     ).quantize(
                         Decimal('1'),
-                        rounding=ROUND_HALF_UP
+                        rounding=ROUND_CEILING
                     )
                 )
 
@@ -346,6 +436,8 @@ def planner_of_monthly_hours(request):
 
                 'today': today.strftime('%d/%m/%Y'),
 
+                'month_start': month_start.strftime('%d/%m/%Y'),
+
                 'month_end': month_end.strftime('%d/%m/%Y'),
 
                 'last_record_date': (
@@ -354,15 +446,29 @@ def planner_of_monthly_hours(request):
                     else None
                 ),
 
-                'hours_goal_formatted': hours_goal_formatted,
+                # ----------------------------------
+                # VALORES FORMATADOS
+                # ----------------------------------
 
-                'completed_hours_formatted': monthly_hours_formatted,
+                'hours_goal_formatted': (
+                    hours_goal_formatted
+                ),
 
-                'remaining_hours_formatted': remaining_hours_formatted,
+                'completed_hours_formatted': (
+                    monthly_hours_formatted
+                ),
+
+                'remaining_hours_formatted': (
+                    remaining_hours_formatted
+                ),
 
                 'required_daily_hours_formatted': (
                     required_daily_hours_formatted
                 ),
+
+                # ----------------------------------
+                # INDICADORES
+                # ----------------------------------
 
                 'completion_percentage': float(
                     completion_percentage
@@ -372,11 +478,19 @@ def planner_of_monthly_hours(request):
 
                 'report_found': monthly_report_found,
 
+                # ----------------------------------
+                # DISPONIBILIDADE DE TEMPO
+                # ----------------------------------
+
                 'days_remaining': days_remaining,
 
                 'buffer_days': buffer_days,
 
                 'planning_days': planning_days,
+
+                # ----------------------------------
+                # VALORES NUMÉRICOS
+                # ----------------------------------
 
                 'hours_goal': float(hours_goal),
 
@@ -386,6 +500,16 @@ def planner_of_monthly_hours(request):
 
                 'required_daily_hours': float(
                     required_daily_hours
+                ),
+
+                'goal_minutes': goal_minutes,
+
+                'completed_minutes': total_minutes,
+
+                'remaining_minutes': remaining_minutes,
+
+                'required_daily_minutes': (
+                    required_daily_minutes
                 ),
 
             }
@@ -508,6 +632,7 @@ def planner_of_monthly_hours(request):
                 )
 
                 ai_results = None
+
                 raw_ai_results = None
 
     # ==================================
@@ -516,55 +641,97 @@ def planner_of_monthly_hours(request):
 
     context = {
 
+        # ----------------------------------
+        # PARÂMETROS DO PERÍODO
+        # ----------------------------------
+
         'mes_atual': today.month,
+
         'ano_atual': today.year,
 
         'selected_month': selected_month,
+
         'selected_year': selected_year,
 
         'analysis_type': analysis_type,
 
+        # ----------------------------------
+        # RESULTADOS DO BANCO DE DADOS
+        # ----------------------------------
+
         'hours_goal': hours_goal,
+
         'monthly_hours': monthly_hours,
+
         'monthly_studies': monthly_studies,
 
         'remaining_hours': remaining_hours,
+
         'completion_percentage': completion_percentage,
 
+        # ----------------------------------
+        # PLANEJAMENTO
+        # ----------------------------------
+
         'days_remaining': days_remaining,
+
         'buffer_days': buffer_days,
+
         'planning_days': planning_days,
 
         'required_daily_hours': required_daily_hours,
 
+        # ----------------------------------
+        # REGISTROS
+        # ----------------------------------
+
         'monthly_report_found': monthly_report_found,
+
         'last_record_date': last_record_date,
 
-        # Valores formatados
+        # ----------------------------------
+        # VALORES FORMATADOS
+        # ----------------------------------
 
         'hours_goal_formatted': hours_goal_formatted,
+
         'monthly_hours_formatted': monthly_hours_formatted,
+
         'remaining_hours_formatted': remaining_hours_formatted,
+
         'required_daily_hours_formatted': (
             required_daily_hours_formatted
         ),
 
-        # Dados enviados aos agentes
+        # ----------------------------------
+        # DADOS ENVIADOS AOS AGENTES
+        # ----------------------------------
 
         'analysis_data': analysis_data,
 
-        # Resultados organizados para apresentação
+        # ----------------------------------
+        # RESULTADOS ORGANIZADOS
+        # ----------------------------------
 
         'ai_results': ai_results,
 
-        # Resultados originais para depuração
+        # ----------------------------------
+        # RESULTADOS ORIGINAIS PARA DEPURAÇÃO
+        # ----------------------------------
 
         'raw_ai_results': raw_ai_results,
 
-        # Mensagens da inteligência artificial
+        # ----------------------------------
+        # MENSAGENS DA INTELIGÊNCIA ARTIFICIAL
+        # ----------------------------------
 
         'ai_analysis': ai_analysis,
+
         'ai_suggestions': ai_suggestions,
+
+        # ----------------------------------
+        # ERROS
+        # ----------------------------------
 
         'errors': errors,
 

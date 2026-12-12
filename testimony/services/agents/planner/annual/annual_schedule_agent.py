@@ -1,3 +1,4 @@
+
 import json
 import logging
 
@@ -54,6 +55,23 @@ Considere as seguintes premissas:
     ferramenta de organização e acompanhamento,
     nunca como uma obrigação inflexível.
 
+11. A distribuição mensal das horas é calculada
+    exclusivamente pelo Django.
+
+12. A redistribuição considera as horas restantes
+    da meta anual e os meses disponíveis.
+
+13. O planejamento deve preservar a coerência
+    entre as metas mensais e a meta anual.
+
+14. A referência inicial de planejamento mensal
+    é de 50 horas.
+
+15. A referência de 50 horas não deve ser tratada
+    como uma exigência inflexível quando a
+    redistribuição matemática exigir valores
+    diferentes.
+
 """
 
 
@@ -84,7 +102,7 @@ def _schedule_error():
 
             "summary": (
                 "Não foi possível desenvolver "
-                "a distribuição anual."
+                "a organização anual das horas."
             ),
 
             "distribution_strategy": "",
@@ -131,26 +149,30 @@ def generate_annual_schedule(
 ):
 
     """
-    Desenvolve uma proposta de distribuição
-    das horas ministeriais durante o ano
-    de serviço.
+    Organiza estrategicamente a distribuição
+    anual de horas calculada pelo Django.
 
-    Responsabilidades:
+    RESPONSABILIDADES:
 
     - Interpretar os dados do ano de serviço.
     - Considerar o diagnóstico do Analyst.
     - Considerar a estratégia do Strategist.
-    - Organizar a distribuição mensal.
+    - Interpretar as metas mensais calculadas pelo Django.
+    - Organizar os objetivos mensais.
     - Organizar os objetivos trimestrais.
-    - Apresentar critérios de distribuição.
-    - Sugerir acompanhamento periódico.
+    - Avaliar a viabilidade da distribuição.
+    - Considerar a referência inicial de 50 horas.
+    - Identificar necessidades de acompanhamento.
+    - Apresentar recomendações organizacionais.
     - Preservar a distinção entre horas realizadas
       e horas planejadas.
 
-    O Django é responsável pelos cálculos.
+    IMPORTANTE:
 
-    O Gemini é responsável pela interpretação,
-    organização estratégica e recomendações.
+    O Django é responsável por todos os cálculos.
+
+    O Gemini é responsável exclusivamente pela
+    interpretação estratégica e pelas recomendações.
     """
 
     try:
@@ -172,6 +194,28 @@ def generate_annual_schedule(
         if not isinstance(strategist_results, dict):
 
             strategist_results = {}
+
+        # ==========================================
+        # EXTRAÇÃO DA DISTRIBUIÇÃO DO DJANGO
+        # ==========================================
+
+        monthly_targets = analysis_data.get(
+            "monthly_targets",
+            []
+        )
+
+        if not isinstance(monthly_targets, list):
+
+            raise ValueError(
+                "monthly_targets deve ser uma lista."
+            )
+
+        if not monthly_targets:
+
+            logger.warning(
+                "O Django não forneceu metas mensais "
+                "para o Annual Schedule Agent."
+            )
 
         # ==========================================
         # CLIENT GEMINI
@@ -200,9 +244,8 @@ PAPEL DO AGENTE
 Você é o ANNUAL SCHEDULE AGENT.
 
 Sua especialidade é transformar estratégias
-ministeriais em uma proposta organizada
-de distribuição das horas ao longo do ano
-de serviço.
+ministeriais em uma organização mensal e
+trimestral das horas durante o ano de serviço.
 
 Você trabalha em conjunto com:
 
@@ -213,11 +256,24 @@ O Analyst identifica a situação atual.
 
 O Strategist estabelece a direção estratégica.
 
-Você transforma essa estratégia em uma
-organização mensal e trimestral.
+O Django calcula matematicamente a distribuição
+das horas restantes.
 
-Seu planejamento deve ser realista,
-equilibrado e adaptável.
+Você transforma essas informações em uma
+organização estratégica e apresenta orientações
+para alcançar os objetivos estabelecidos.
+
+ATENÇÃO:
+
+Você NÃO é responsável por calcular ou redistribuir
+as horas.
+
+Você deve utilizar exclusivamente os valores
+fornecidos pelo Django.
+
+Sua responsabilidade é interpretar a distribuição,
+explicar sua organização e sugerir maneiras
+equilibradas de executá-la.
 
 
 ==================================================
@@ -239,6 +295,18 @@ ESTRATÉGIA DO PLANEJADOR
 ==================================================
 
 {json.dumps(strategist_results, ensure_ascii=False, indent=2, default=str)}
+
+
+==================================================
+DISTRIBUIÇÃO MATEMÁTICA DO DJANGO
+==================================================
+
+Os valores abaixo representam a distribuição
+oficialmente calculada pelo sistema.
+
+Metas mensais:
+
+{json.dumps(monthly_targets, ensure_ascii=False, indent=2, default=str)}
 
 
 ==================================================
@@ -290,6 +358,8 @@ Identifique:
 - Mês atual.
 - Meses futuros.
 - Horas efetivamente realizadas.
+- Horas planejadas.
+- Diferenças entre planejamento e realização.
 - Comportamento histórico da participação.
 - Períodos com maior regularidade.
 - Períodos com menor participação.
@@ -310,14 +380,122 @@ Não classifique meses futuros como concluídos.
 Não considere o mês atual como concluído
 simplesmente porque existem registros.
 
-Não invente resultados para meses sem registros.
+MESES SEM REGISTROS:
 
-Quando não houver dados suficientes,
-reconheça essa limitação.
+Quando um mês não possuir horas registradas,
+considere que a participação registrada
+naquele mês foi de 00:00 horas.
+
+Entretanto, diferencie:
+
+- Ausência de horas realizadas.
+- Ausência de planejamento.
+
+Um mês sem horas realizadas ainda pode
+possuir horas planejadas.
+
+Não invente resultados históricos.
 
 
 ==================================================
-3. DISTRIBUIÇÃO GERAL
+3. DISTRIBUIÇÃO DINÂMICA DAS HORAS
+==================================================
+
+A distribuição dinâmica das horas é calculada
+exclusivamente pelo Django.
+
+O sistema considera:
+
+- Meta anual estabelecida.
+- Horas efetivamente realizadas.
+- Horas restantes.
+- Quantidade de meses disponíveis.
+- Histórico de participação.
+- Necessidade de redistribuição.
+
+O Django distribui as horas restantes entre
+os meses disponíveis.
+
+A distribuição pode apresentar pequenas
+diferenças entre os meses para garantir
+que a soma corresponda exatamente ao saldo
+restante da meta anual.
+
+SUA RESPONSABILIDADE:
+
+Interpretar essa distribuição.
+
+Explicar como as metas foram organizadas.
+
+Identificar se a quantidade de horas mensais
+exige uma organização mais cuidadosa.
+
+Avaliar se existe uma diferença significativa
+entre a referência inicial de 50 horas
+e as novas metas calculadas.
+
+Sugerir formas práticas de organizar a rotina.
+
+IMPORTANTE:
+
+Nunca calcule novamente a distribuição.
+
+Nunca modifique os valores recebidos.
+
+Nunca divida as horas restantes entre os meses.
+
+Nunca invente metas mensais.
+
+Nunca redistribua minutos.
+
+Nunca apresente valores diferentes daqueles
+fornecidos pelo Django.
+
+
+==================================================
+4. REFERÊNCIA INICIAL DE 50 HORAS
+==================================================
+
+A referência inicial do planejamento mensal
+é de 50 horas.
+
+Entretanto, a redistribuição dinâmica pode
+produzir metas mensais superiores ou inferiores
+a essa referência.
+
+Considere as seguintes situações:
+
+SITUAÇÃO 1:
+
+Quando as metas mensais forem próximas de
+50 horas, destaque a continuidade da
+organização inicialmente estabelecida.
+
+SITUAÇÃO 2:
+
+Quando as metas mensais forem superiores
+a 50 horas, explique que a redistribuição
+considera a necessidade de alcançar a meta
+anual dentro do período restante.
+
+SITUAÇÃO 3:
+
+Quando as metas mensais forem inferiores
+a 50 horas, explique que a distribuição
+considera o saldo efetivamente necessário
+para alcançar a meta anual.
+
+Não trate 50 horas como uma obrigação.
+
+Não aumente artificialmente as metas.
+
+Não ultrapasse a meta anual.
+
+Não crie metas adicionais.
+
+
+==================================================
+5. DISTRIBUIÇÃO GERAL
 ==================================================
 
 Apresente uma visão geral da distribuição anual.
@@ -328,32 +506,36 @@ Considere:
 - Horas efetivamente realizadas.
 - Horas restantes.
 - Quantidade de meses disponíveis.
+- Distribuição calculada pelo Django.
 - Estratégia estabelecida pelo Strategist.
+- Necessidade de reorganização.
 
 Os valores numéricos devem ser exclusivamente
 aqueles fornecidos pelo Django.
 
-Não crie novos valores.
-
 O campo completed_hours deve preservar
-o valor de completed_hours_formatted.
+exatamente o valor de completed_hours_formatted.
 
 O campo remaining_planned_hours deve preservar
-o valor de remaining_hours_formatted.
+exatamente o valor de remaining_hours_formatted.
 
 Não confunda horas restantes da meta
 com horas já planejadas para os meses futuros.
 
-Se não houver uma distribuição numérica
-previamente calculada pelo Django,
-utilize null nos campos correspondentes.
+O campo distribution_observation deve explicar:
 
-O campo distribution_observation deve explicar
-a lógica geral da distribuição proposta.
+- Como está organizada a distribuição.
+- Por que as metas podem ser diferentes
+  da referência inicial de 50 horas.
+- Se existe necessidade de maior organização.
+- Se existe margem de flexibilidade.
+- Se a distribuição exige atenção especial.
+
+Não invente valores numéricos.
 
 
 ==================================================
-4. DISTRIBUIÇÃO MENSAL
+6. DISTRIBUIÇÃO MENSAL
 ==================================================
 
 Organize os meses do ano de serviço
@@ -390,6 +572,9 @@ Considere que o mês ainda está em andamento.
 Não confunda horas já realizadas
 com horas planejadas.
 
+Utilize exclusivamente a meta fornecida
+pelo Django, quando disponível.
+
 Não invente uma quantidade adicional
 de horas para o mês atual.
 
@@ -397,30 +582,28 @@ MESES FUTUROS:
 
 Apresente o status PENDING.
 
-Organize objetivos que favoreçam
-a continuidade da participação ministerial.
+Utilize as horas planejadas calculadas
+e fornecidas pelo Django.
 
-Não invente valores numéricos.
-
-Utilize null em planned_hours quando
-não houver uma distribuição numérica
-calculada e fornecida pelo Django.
-
-IMPORTANTE:
-
-O campo planned_hours deve representar
-uma quantidade efetivamente calculada
-ou fornecida pelo Django.
-
-Nunca apresente uma sugestão qualitativa
-como se fosse uma meta numérica oficial.
+Considere a necessidade de organização
+e a referência inicial de 50 horas.
 
 A justificativa deve explicar por que
 aquele objetivo foi proposto.
 
+IMPORTANTE:
+
+O campo planned_hours deve preservar
+exatamente o valor fornecido pelo Django.
+
+Se não existir uma meta calculada para
+determinado mês, utilize null.
+
+Não crie metas numéricas.
+
 
 ==================================================
-5. OBJETIVOS TRIMESTRAIS
+7. OBJETIVOS TRIMESTRAIS
 ==================================================
 
 Organize os quatro trimestres do ano
@@ -452,14 +635,23 @@ Trimestres futuros:
 Apresente objetivos de continuidade,
 organização e regularidade.
 
-Não invente valores numéricos trimestrais.
+IMPORTANTE:
 
-Utilize null quando não houver
-informações calculadas pelo Django.
+Não some as metas mensais.
+
+Não calcule valores trimestrais.
+
+Utilize exclusivamente valores trimestrais
+fornecidos pelo Django, quando disponíveis.
+
+Caso não existam, utilize null em planned_hours.
+
+Os objetivos trimestrais devem ser
+qualitativos e estratégicos.
 
 
 ==================================================
-6. RECOMENDAÇÕES ORGANIZACIONAIS
+8. RECOMENDAÇÕES ORGANIZACIONAIS
 ==================================================
 
 Apresente recomendações práticas
@@ -470,9 +662,28 @@ Considere:
 - Regularidade.
 - Organização pessoal.
 - Planejamento semanal.
+- Aproveitamento de oportunidades.
 - Continuidade da participação.
 - Equilíbrio entre os períodos.
 - Adaptação às circunstâncias individuais.
+- Acompanhamento das horas planejadas.
+- Reorganização diante de imprevistos.
+- Preservação de uma margem de flexibilidade.
+
+Considere diferentes possibilidades
+de participação ministerial:
+
+- Estudos bíblicos.
+- Revisitas.
+- Trabalho de casa em casa.
+- Cartas.
+- Ligações telefônicas.
+- Testemunho com carrinhos.
+- Mensagens de texto.
+- Testemunho informal.
+- Convites para outros irmãos participarem.
+- Organização antecipada de oportunidades
+  para participar na pregação.
 
 Cada recomendação deve possuir:
 
@@ -484,9 +695,11 @@ Orientação prática e objetiva.
 
 Evite recomendações genéricas ou repetitivas.
 
+Não transforme sugestões em obrigações.
+
 
 ==================================================
-7. ACOMPANHAMENTO DO PLANEJAMENTO
+9. ACOMPANHAMENTO DO PLANEJAMENTO
 ==================================================
 
 Apresente orientações para acompanhar
@@ -497,15 +710,26 @@ Considere:
 - Revisão mensal dos resultados.
 - Comparação entre planejamento e realização.
 - Identificação de dificuldades.
-- Reorganização dos objetivos.
-- Flexibilidade diante de imprevistos.
+- Identificação de resultados superiores
+  ao planejamento.
+- Atualização das horas restantes.
+- Redistribuição matemática pelo Django.
+- Revisão das metas futuras.
+- Adaptação diante de imprevistos.
 
-As orientações devem ser apresentadas
-como textos simples em uma lista.
+IMPORTANTE:
+
+Quando houver alteração nas horas realizadas,
+o sistema deverá recalcular a distribuição.
+
+Você deve apenas explicar a importância
+desse acompanhamento.
+
+Não realize novos cálculos.
 
 
 ==================================================
-8. OBSERVAÇÕES DO PLANEJAMENTO
+10. OBSERVAÇÕES DO PLANEJAMENTO
 ==================================================
 
 Apresente observações importantes
@@ -515,21 +739,28 @@ Considere:
 
 - Limitações dos dados disponíveis.
 - Particularidades do histórico.
+- Meses sem horas registradas.
+- Necessidade de redistribuição.
+- Diferenças em relação à referência de 50 horas.
 - Necessidade de revisão.
 - Cuidados para evitar metas excessivas.
+- Viabilidade da meta anual.
 - Pontos que merecem acompanhamento.
 
 Utilize uma lista de textos objetivos.
 
 
 ==================================================
-9. RECOMENDAÇÃO FINAL
+11. RECOMENDAÇÃO FINAL
 ==================================================
 
 Apresente uma conclusão que sintetize:
 
 - A lógica da distribuição.
 - A importância da regularidade.
+- A redistribuição das horas necessárias.
+- A organização dos meses restantes.
+- A margem de flexibilidade.
 - A necessidade de acompanhamento.
 - A possibilidade de adaptação.
 
@@ -552,6 +783,8 @@ Você NÃO deve:
 - Calcular percentuais.
 - Determinar horas restantes.
 - Dividir metas entre meses.
+- Calcular déficits.
+- Calcular excedentes.
 - Criar metas numéricas.
 - Modificar valores recebidos.
 - Inventar resultados históricos.
@@ -594,6 +827,29 @@ REGRAS DE CONSISTÊNCIA
 
 10. Mantenha coerência entre a distribuição
     mensal e os objetivos trimestrais.
+
+11. Considere os meses sem registros
+    como meses com 00:00 horas realizadas.
+
+12. Não confunda ausência de registros
+    com ausência de planejamento.
+
+13. Preserve integralmente as metas
+    calculadas pelo Django.
+
+14. Não crie distribuições numéricas próprias.
+
+15. Preserve a margem de flexibilidade
+    quando a organização permitir.
+
+16. Identifique quando a meta anual
+    exigir uma reorganização significativa.
+
+17. Não apresente metas mensais para
+    períodos já encerrados.
+
+18. Não transforme a referência de 50 horas
+    em uma exigência inflexível.
 
 
 ==================================================
@@ -711,7 +967,7 @@ Utilize exatamente esta estrutura:
 
             config=types.GenerateContentConfig(
 
-                temperature=0.3,
+                temperature=0.2,
 
                 response_mime_type="application/json"
 
@@ -806,6 +1062,79 @@ Utilize exatamente esta estrutura:
                 raise ValueError(
                     f"O campo {field} deve ser uma lista."
                 )
+
+        # ==========================================
+        # NORMALIZAÇÃO DOS VALORES MATEMÁTICOS
+        # ==========================================
+
+        # O Gemini não é a fonte oficial dos números.
+        # Os valores são recuperados diretamente
+        # dos dados fornecidos pelo Django.
+
+        analysis_completed = analysis_data.get(
+            "completed_hours_formatted"
+        )
+
+        analysis_remaining = analysis_data.get(
+            "remaining_hours_formatted"
+        )
+
+        result["general_distribution"]["completed_hours"] = (
+            analysis_completed
+        )
+
+        result["general_distribution"]["remaining_planned_hours"] = (
+            analysis_remaining
+        )
+
+        # ==========================================
+        # PRESERVAÇÃO DAS METAS MENSAIS
+        # ==========================================
+
+        # Recupera os valores numéricos originais
+        # fornecidos pelo Django.
+
+        targets_by_month = {}
+
+        for target in monthly_targets:
+
+            if not isinstance(target, dict):
+                continue
+
+            month = target.get("month")
+
+            if month:
+                targets_by_month[month] = target
+
+        # Garante que o Gemini não altere
+        # as metas mensais calculadas.
+
+        for monthly_item in result["monthly_distribution"]:
+
+            if not isinstance(monthly_item, dict):
+                continue
+
+            month = monthly_item.get("month")
+
+            target = targets_by_month.get(month)
+
+            if target:
+
+                monthly_item["planned_hours"] = (
+                    target.get("target_hours")
+                )
+
+        # ==========================================
+        # STATUS
+        # ==========================================
+
+        result["agent"] = "Annual Schedule Agent"
+
+        result["status"] = "SUCCESS"
+
+        # ==========================================
+        # LOG
+        # ==========================================
 
         logger.info(
             "Annual Schedule Agent executado com sucesso."

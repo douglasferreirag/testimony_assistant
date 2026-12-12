@@ -147,9 +147,8 @@
 
                             <i class="bi bi-info-circle me-1"></i>
 
-                            O ano de serviço das Testemunhas de Jeová
-                            começa em setembro e termina em agosto
-                            do ano seguinte.
+                            Nosso ano de serviço começa em setembro
+                            e termina em agosto do ano seguinte.
 
                         </div>
 
@@ -166,7 +165,10 @@
 
             <div class="col-lg-8">
 
+
+                <!-- ================================== -->
                 <!-- INDICADORES -->
+                <!-- ================================== -->
 
                 {% if analysis_data %}
 
@@ -192,6 +194,7 @@
 
                         </div>
 
+
                         <div class="col-md-6 col-xl-3">
 
                             <div class="card border-0 shadow-sm h-100">
@@ -212,6 +215,7 @@
 
                         </div>
 
+
                         <div class="col-md-6 col-xl-3">
 
                             <div class="card border-0 shadow-sm h-100">
@@ -231,6 +235,7 @@
                             </div>
 
                         </div>
+
 
                         <div class="col-md-6 col-xl-3">
 
@@ -254,10 +259,133 @@
 
                     </div>
 
+
+                    <!-- ================================== -->
+                    <!-- DISTRIBUIÇÃO MATEMÁTICA OFICIAL -->
+                    <!-- ================================== -->
+
+                    {% if monthly_targets %}
+
+                        <div class="card border-0 shadow-sm mb-4">
+
+                            <div class="card-header bg-white py-3">
+
+                                <h5 class="fw-bold mb-0">
+
+                                    <i class="bi bi-calculator me-2 text-primary"></i>
+
+                                    Distribuição das Horas Restantes
+
+                                </h5>
+
+                            </div>
+
+                            <div class="card-body">
+
+                                <div class="alert alert-primary border-0">
+
+                                    <h6 class="fw-bold">
+
+                                        <i class="bi bi-info-circle-fill me-2"></i>
+
+                                        Como as metas mensais são calculadas?
+
+                                    </h6>
+
+                                    <p class="mb-0">
+
+                                        O sistema distribui as horas restantes
+                                        da meta anual entre os meses disponíveis
+                                        até o encerramento do ano de serviço.
+
+                                        A distribuição é realizada em minutos,
+                                        garantindo que a soma das metas mensais
+                                        corresponda exatamente ao saldo restante.
+
+                                    </p>
+
+                                </div>
+
+
+                                <div class="row g-3">
+
+                                    <div class="col-md-4">
+
+                                        <div class="bg-light rounded p-3 h-100">
+
+                                            <small class="text-muted">
+                                                Saldo a distribuir
+                                            </small>
+
+                                            <h4 class="fw-bold text-warning mt-2 mb-0">
+                                                {{ remaining_hours_formatted }}
+                                            </h4>
+
+                                        </div>
+
+                                    </div>
+
+
+                                    <div class="col-md-4">
+
+                                        <div class="bg-light rounded p-3 h-100">
+
+                                            <small class="text-muted">
+                                                Meses disponíveis
+                                            </small>
+
+                                            <h4 class="fw-bold text-primary mt-2 mb-0">
+                                                {{ remaining_months }}
+                                            </h4>
+
+                                        </div>
+
+                                    </div>
+
+
+                                    <div class="col-md-4">
+
+                                        <div class="bg-light rounded p-3 h-100">
+
+                                            <small class="text-muted">
+                                                Meta mensal de referência
+                                            </small>
+
+                                            <h4 class="fw-bold text-success mt-2 mb-0">
+                                                {{ required_monthly_hours_formatted }}
+                                            </h4>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                                <div class="mt-3 small text-muted">
+
+                                    <i class="bi bi-lightbulb me-1"></i>
+
+                                    A referência inicial de 50:00 horas
+                                    serve como parâmetro de planejamento.
+                                    Ela não é uma meta mínima obrigatória.
+                                    A distribuição considera o saldo anual
+                                    efetivamente restante.
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    {% endif %}
+
                 {% endif %}
 
 
+                <!-- ================================== -->
                 <!-- ESTADO INICIAL -->
+                <!-- ================================== -->
 
                 {% if not ai_results %}
 
@@ -307,45 +435,65 @@
 
                         <div class="card-body">
 
-                            <h6 class="fw-bold">Resumo</h6>
+                            <h6 class="fw-bold">
+                                Resumo
+                            </h6>
 
                             <p>
                                 {{ ai_results.annual_analysis.summary|default:"Não informado." }}
                             </p>
 
-                            <h6 class="fw-bold">Desempenho</h6>
+
+                            <h6 class="fw-bold">
+                                Desempenho
+                            </h6>
 
                             <p>
                                 {{ ai_results.annual_analysis.performance|default:"Não informado." }}
                             </p>
 
-                            <h6 class="fw-bold">Pontos fortes</h6>
+
+                            <h6 class="fw-bold">
+                                Pontos fortes
+                            </h6>
 
                             <ul>
 
                                 {% for item in ai_results.annual_analysis.strengths %}
+
                                     <li>{{ item }}</li>
+
                                 {% empty %}
+
                                     <li class="text-muted">
                                         Nenhum ponto informado.
                                     </li>
+
                                 {% endfor %}
 
                             </ul>
 
-                            <h6 class="fw-bold">Desafios identificados</h6>
+
+                            <h6 class="fw-bold">
+                                Desafios identificados
+                            </h6>
 
                             <ul>
 
                                 {% for item in ai_results.annual_analysis.challenges %}
+
                                     <li>{{ item }}</li>
+
                                 {% empty %}
+
                                     <li class="text-muted">
                                         Nenhum desafio informado.
                                     </li>
+
                                 {% endfor %}
 
                             </ul>
+
 
                             <div class="alert alert-primary mb-0">
 
@@ -385,6 +533,9 @@
 
                         <div class="card-body">
 
+
+                            <!-- ESTRATÉGIA PRINCIPAL -->
+
                             <div class="mb-4">
 
                                 <h6 class="fw-bold mb-3">
@@ -406,6 +557,8 @@
 
                             </div>
 
+
+                            <!-- OBJETIVOS INTERMEDIÁRIOS -->
 
                             <div class="mb-4">
 
@@ -465,9 +618,11 @@
                                     {% empty %}
 
                                         <div class="col-12">
+
                                             <p class="text-muted mb-0">
                                                 Nenhum objetivo informado.
                                             </p>
+
                                         </div>
 
                                     {% endfor %}
@@ -476,6 +631,8 @@
 
                             </div>
 
+
+                            <!-- RECOMENDAÇÕES PRÁTICAS -->
 
                             <div class="mb-4">
 
@@ -495,8 +652,11 @@
                                                 <div class="card-body">
 
                                                     <h6 class="fw-bold text-success mb-3">
+
                                                         <i class="bi bi-calendar2-check me-2"></i>
+
                                                         {{ item.area|default:"Organização ministerial" }}
+
                                                     </h6>
 
                                                     <p class="mb-3">
@@ -508,8 +668,11 @@
                                                         <div class="bg-light rounded p-3">
 
                                                             <small class="fw-bold text-muted">
+
                                                                 <i class="bi bi-stars me-1"></i>
+
                                                                 Benefício esperado
+
                                                             </small>
 
                                                             <p class="mb-0 mt-1">
@@ -529,9 +692,11 @@
                                     {% empty %}
 
                                         <div class="col-12">
+
                                             <p class="text-muted mb-0">
                                                 Nenhuma recomendação informada.
                                             </p>
+
                                         </div>
 
                                     {% endfor %}
@@ -540,6 +705,8 @@
 
                             </div>
 
+
+                            <!-- POSSÍVEIS DIFICULDADES -->
 
                             <div class="mb-4">
 
@@ -559,8 +726,11 @@
                                                 <div class="card-body">
 
                                                     <h6 class="fw-bold text-danger mb-3">
+
                                                         <i class="bi bi-exclamation-triangle me-2"></i>
+
                                                         {{ item.challenge|default:"Dificuldade identificada" }}
+
                                                     </h6>
 
                                                     <div class="bg-light rounded p-3">
@@ -584,9 +754,11 @@
                                     {% empty %}
 
                                         <div class="col-12">
+
                                             <p class="text-muted mb-0">
                                                 Nenhuma dificuldade identificada.
                                             </p>
+
                                         </div>
 
                                     {% endfor %}
@@ -595,6 +767,8 @@
 
                             </div>
 
+
+                            <!-- RECOMENDAÇÃO FINAL -->
 
                             {% if ai_results.annual_strategy.final_recommendation %}
 
@@ -642,6 +816,9 @@
                         </div>
 
                         <div class="card-body">
+
+
+                            <!-- VISÃO GERAL -->
 
                             {% if ai_results.annual_schedule.planning_overview %}
 
@@ -692,6 +869,8 @@
                             {% endif %}
 
 
+                            <!-- DISTRIBUIÇÃO GERAL -->
+
                             <div class="mb-4">
 
                                 <h6 class="fw-bold">
@@ -711,7 +890,7 @@
                                                 </small>
 
                                                 <h4 class="fw-bold text-success mt-2">
-                                                    {{ ai_results.annual_schedule.general_distribution.completed_hours|default:"Não informado" }}
+                                                    {{ annual_hours_formatted }}
                                                 </h4>
 
                                             </div>
@@ -719,6 +898,7 @@
                                         </div>
 
                                     </div>
+
 
                                     <div class="col-md-6">
 
@@ -731,7 +911,7 @@
                                                 </small>
 
                                                 <h4 class="fw-bold text-warning mt-2">
-                                                    {{ ai_results.annual_schedule.general_distribution.remaining_planned_hours|default:"Não informado" }}
+                                                    {{ remaining_hours_formatted }}
                                                 </h4>
 
                                             </div>
@@ -742,23 +922,31 @@
 
                                 </div>
 
-                                {% if ai_results.annual_schedule.general_distribution.distribution_observation %}
 
-                                    <div class="alert alert-light border mt-3 mb-0">
+                                <div class="alert alert-light border mt-3 mb-0">
 
-                                        <i class="bi bi-info-circle me-2 text-primary"></i>
+                                    <i class="bi bi-info-circle me-2 text-primary"></i>
 
-                                        {{ ai_results.annual_schedule.general_distribution.distribution_observation }}
+                                    As metas mensais exibidas abaixo são calculadas
+                                    pelo sistema. O agente de IA é responsável
+                                    por apresentar estratégias e justificativas,
+                                    sem alterar os valores matemáticos.
 
-                                    </div>
-
-                                {% endif %}
+                                </div>
 
                             </div>
 
 
-                            <h6 class="fw-bold mt-4">
+                            <!-- ================================== -->
+                            <!-- METAS MENSAIS OFICIAIS -->
+                            <!-- ================================== -->
+
+                            <h6 class="fw-bold mt-4 mb-3">
+
+                                <i class="bi bi-calendar-month me-2 text-primary"></i>
+
                                 Metas mensais
+
                             </h6>
 
                             <div class="table-responsive">
@@ -768,23 +956,42 @@
                                     <thead class="table-light">
 
                                         <tr>
+
                                             <th>Mês</th>
+
                                             <th>Status</th>
-                                            <th>Horas planejadas</th>
-                                            <th>Objetivo e justificativa</th>
+
+                                            <th>
+                                                Horas adicionais planejadas
+                                            </th>
+
                                         </tr>
 
                                     </thead>
 
+
                                     <tbody>
 
-                                        {% for item in ai_results.annual_schedule.monthly_targets %}
+                                        {% for item in monthly_targets %}
 
                                             <tr>
 
-                                                <td class="fw-semibold">
-                                                    {{ item.month|default:"-" }}
+                                                <!-- MÊS -->
+
+                                                <td class="fw-semibold text-nowrap">
+
+                                                    {{ item.month_name }}
+
+                                                    <br>
+
+                                                    <small class="text-muted">
+                                                        {{ item.reference }}
+                                                    </small>
+
                                                 </td>
+
+
+                                                <!-- STATUS -->
 
                                                 <td>
 
@@ -816,32 +1023,24 @@
 
                                                 </td>
 
-                                                <td>
-                                                    {{ item.planned_hours|default:"-" }}
-                                                </td>
 
-                                                <td>
+                                                <!-- HORAS PLANEJADAS -->
 
-                                                    {% if item.objective %}
+                                                <td class="text-nowrap">
 
-                                                        <p class="mb-1">
-                                                            <strong>Objetivo:</strong>
-                                                            {{ item.objective }}
-                                                        </p>
+                                                    <span class="fw-bold text-primary fs-5">
 
-                                                    {% endif %}
+                                                        {{ item.planned_hours }}
 
-                                                    {% if item.justification %}
+                                                    </span>
 
-                                                        <small class="text-muted">
-                                                            {{ item.justification }}
-                                                        </small>
+                                                    <br>
 
-                                                    {% endif %}
+                                                    <small class="text-muted">
 
-                                                    {% if not item.objective and not item.justification %}
-                                                        <span class="text-muted">-</span>
-                                                    {% endif %}
+                                                        Horas adicionais a realizar
+
+                                                    </small>
 
                                                 </td>
 
@@ -850,9 +1049,16 @@
                                         {% empty %}
 
                                             <tr>
-                                                <td colspan="4" class="text-center text-muted">
-                                                    Nenhuma meta mensal informada.
+
+                                                <td colspan="3" class="text-center text-muted py-4">
+
+                                                    <i class="bi bi-calendar-x me-2"></i>
+
+                                                    Não existem meses disponíveis
+                                                    para distribuir as horas restantes.
+
                                                 </td>
+
                                             </tr>
 
                                         {% endfor %}
@@ -864,8 +1070,27 @@
                             </div>
 
 
+                            <div class="alert alert-info border-0 mt-3">
+
+                                <i class="bi bi-lightbulb me-2"></i>
+
+                                <strong>Como interpretar as metas:</strong>
+
+                                Os valores representam horas adicionais
+                                a realizar em cada mês. As horas que já
+                                foram registradas anteriormente já estão
+                                contabilizadas no total anual realizado
+                                e não devem ser somadas novamente às metas.
+
+                            </div>
+
+
+                            <!-- ================================== -->
+                            <!-- METAS TRIMESTRAIS -->
+                            <!-- ================================== -->
+
                             <h6 class="fw-bold mt-4">
-                                Metas trimestrais
+                                Metas trimestrais sugeridas
                             </h6>
 
                             <div class="row g-3">
@@ -879,38 +1104,58 @@
                                             <div class="card-body">
 
                                                 <h6 class="fw-bold text-success">
+
                                                     <i class="bi bi-calendar3 me-2"></i>
+
                                                     {{ item.quarter|default:"Trimestre" }}
+
                                                 </h6>
+
 
                                                 {% if item.period %}
 
                                                     <p class="small text-muted mb-2">
+
                                                         <i class="bi bi-calendar-range me-1"></i>
+
                                                         {{ item.period }}
+
                                                     </p>
 
                                                 {% endif %}
 
-                                                {% if item.planned_hours %}
+
+                                                {% if item.planned_hours != None and item.planned_hours != "" %}
 
                                                     <p class="mb-2">
-                                                        <strong>Horas planejadas:</strong>
+
+                                                        <strong>
+                                                            Horas planejadas:
+                                                        </strong>
+
                                                         {{ item.planned_hours }}
+
                                                     </p>
 
                                                 {% endif %}
+
 
                                                 {% if item.objective %}
 
                                                     <div class="mb-3">
-                                                        <strong>Objetivo:</strong>
+
+                                                        <strong>
+                                                            Objetivo:
+                                                        </strong>
+
                                                         <p class="mb-0 mt-1">
                                                             {{ item.objective }}
                                                         </p>
+
                                                     </div>
 
                                                 {% endif %}
+
 
                                                 {% if item.observation %}
 
@@ -937,9 +1182,11 @@
                                 {% empty %}
 
                                     <div class="col-12">
+
                                         <p class="text-muted">
-                                            Nenhuma meta trimestral informada.
+                                            Nenhuma meta trimestral sugerida.
                                         </p>
+
                                     </div>
 
                                 {% endfor %}
@@ -947,9 +1194,16 @@
                             </div>
 
 
+                            <!-- ================================== -->
+                            <!-- RECOMENDAÇÕES ORGANIZACIONAIS -->
+                            <!-- ================================== -->
+
                             <h6 class="fw-bold mt-4">
+
                                 <i class="bi bi-list-check me-2 text-success"></i>
+
                                 Recomendações organizacionais
+
                             </h6>
 
                             <div class="row g-3">
@@ -979,9 +1233,11 @@
                                 {% empty %}
 
                                     <div class="col-12">
+
                                         <p class="text-muted mb-0">
                                             Nenhuma recomendação organizacional informada.
                                         </p>
+
                                     </div>
 
                                 {% endfor %}
@@ -989,23 +1245,40 @@
                             </div>
 
 
+                            <!-- ================================== -->
+                            <!-- ACOMPANHAMENTO -->
+                            <!-- ================================== -->
+
                             <h6 class="fw-bold mt-4">
+
                                 <i class="bi bi-clipboard2-check me-2 text-primary"></i>
+
                                 Orientações de acompanhamento
+
                             </h6>
 
                             <ul>
 
                                 {% for item in ai_results.annual_schedule.monitoring_guidelines %}
-                                    <li class="mb-2">{{ item }}</li>
+
+                                    <li class="mb-2">
+                                        {{ item }}
+                                    </li>
+
                                 {% empty %}
+
                                     <li class="text-muted">
                                         Nenhuma orientação de acompanhamento informada.
                                     </li>
+
                                 {% endfor %}
 
                             </ul>
 
+
+                            <!-- ================================== -->
+                            <!-- OBSERVAÇÕES -->
+                            <!-- ================================== -->
 
                             <h6 class="fw-bold mt-4">
                                 Observações do planejamento
@@ -1014,23 +1287,36 @@
                             <ul>
 
                                 {% for item in ai_results.annual_schedule.observations %}
-                                    <li class="mb-2">{{ item }}</li>
+
+                                    <li class="mb-2">
+                                        {{ item }}
+                                    </li>
+
                                 {% empty %}
+
                                     <li class="text-muted">
                                         Nenhuma observação informada.
                                     </li>
+
                                 {% endfor %}
 
                             </ul>
 
+
+                            <!-- ================================== -->
+                            <!-- RECOMENDAÇÃO FINAL -->
+                            <!-- ================================== -->
 
                             {% if ai_results.annual_schedule.final_recommendation %}
 
                                 <div class="alert alert-success border-0 mt-4 mb-0">
 
                                     <h6 class="fw-bold">
+
                                         <i class="bi bi-check-circle-fill me-2"></i>
+
                                         Recomendação final do distribuidor
+
                                     </h6>
 
                                     <p class="mb-0">
@@ -1059,8 +1345,11 @@
                         <div class="card-header bg-white py-3">
 
                             <h5 class="fw-bold mb-0">
+
                                 <i class="bi bi-clipboard-check me-2 text-info"></i>
+
                                 4. Avaliação do Planejamento
+
                             </h5>
 
                             <small class="text-muted">
@@ -1070,6 +1359,7 @@
                         </div>
 
                         <div class="card-body">
+
 
                             <!-- VIABILIDADE -->
 
@@ -1104,7 +1394,11 @@
                                 <ul>
 
                                     {% for item in ai_results.annual_evaluation.strengths %}
-                                        <li class="mb-2">{{ item }}</li>
+
+                                        <li class="mb-2">
+                                            {{ item }}
+                                        </li>
+
                                     {% endfor %}
 
                                 </ul>
@@ -1121,11 +1415,17 @@
                             <ul>
 
                                 {% for item in ai_results.annual_evaluation.risks %}
-                                    <li class="mb-2">{{ item }}</li>
+
+                                    <li class="mb-2">
+                                        {{ item }}
+                                    </li>
+
                                 {% empty %}
+
                                     <li class="text-muted">
                                         Nenhum risco informado.
                                     </li>
+
                                 {% endfor %}
 
                             </ul>
@@ -1142,7 +1442,11 @@
                                 <ul>
 
                                     {% for item in ai_results.annual_evaluation.inconsistencies %}
-                                        <li class="mb-2">{{ item }}</li>
+
+                                        <li class="mb-2">
+                                            {{ item }}
+                                        </li>
+
                                     {% endfor %}
 
                                 </ul>
@@ -1159,11 +1463,17 @@
                             <ul>
 
                                 {% for item in ai_results.annual_evaluation.improvements %}
-                                    <li class="mb-2">{{ item }}</li>
+
+                                    <li class="mb-2">
+                                        {{ item }}
+                                    </li>
+
                                 {% empty %}
+
                                     <li class="text-muted">
                                         Nenhuma melhoria informada.
                                     </li>
+
                                 {% endfor %}
 
                             </ul>
