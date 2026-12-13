@@ -22,6 +22,11 @@ from testimony.services.agents.planner.annual.presenters.annual_planning_present
     present_annual_planning
 )
 
+from testimony.services.annual_history_service import (
+    get_previous_annual_strategies,
+    save_annual_strategy
+)
+
 
 logger = logging.getLogger(__name__)
 
@@ -817,6 +822,12 @@ def planner_of_annual_hours(request):
 
     analysis_data = None
 
+    # Histórico das estratégias anuais anteriores.
+    previous_strategies = []
+
+    # Indica se a estratégia gerada foi registrada no histórico.
+    history_saved = False
+
     errors = []
 
     # ==================================
@@ -1454,9 +1465,44 @@ def planner_of_annual_hours(request):
 
                 )
 
+                # ==================================
+                # RECUPERAÇÃO DO HISTÓRICO ESTRATÉGICO
+                # ==================================
+
+                try:
+
+                    previous_strategies = get_previous_annual_strategies(
+                        service_year=service_year,
+                        limit=5
+                    )
+
+                    if not isinstance(previous_strategies, list):
+
+                        logger.warning(
+                            'O histórico anual retornou um formato inválido. '
+                            'A geração continuará sem histórico.'
+                        )
+
+                        previous_strategies = []
+
+                except Exception:
+
+                    logger.exception(
+                        'Não foi possível recuperar o histórico anual. '
+                        'A geração continuará sem histórico.'
+                    )
+
+                    previous_strategies = []
+
+                # ==================================
+                # EXECUÇÃO DOS AGENTES
+                # ==================================
+
                 raw_ai_results = coordinate_annual_planning(
 
-                    analysis_data
+                    analysis_data,
+
+                    previous_strategies=previous_strategies
 
                 )
 
@@ -1562,6 +1608,38 @@ def planner_of_annual_hours(request):
                     analysis_data['distribution_summary']
 
                 )
+
+                # ==================================
+                # SALVAMENTO DA NOVA ESTRATÉGIA
+                # ==================================
+
+                # O histórico é complementar. Uma falha ao salvar
+                # não deve invalidar o planejamento já gerado.
+                try:
+
+                    save_annual_strategy(
+
+                        service_year=service_year,
+
+                        strategy_result=strategy_result,
+
+                        generation_id=raw_ai_results.get('generation_id')
+
+                    )
+
+                    history_saved = True
+
+                    logger.info(
+                        'Estratégia anual salva no histórico. Ano de serviço=%s',
+                        service_year
+                    )
+
+                except Exception:
+
+                    logger.exception(
+                        'Não foi possível salvar a estratégia anual no histórico. '
+                        'O planejamento será mantido.'
+                    )
 
                 # ==================================
                 # MENSAGEM DE SUCESSO
@@ -1720,6 +1798,14 @@ def planner_of_annual_hours(request):
         # ------------------------------
 
         'analysis_data': analysis_data,
+
+        # ------------------------------
+        # HISTÓRICO DE ESTRATÉGIAS
+        # ------------------------------
+
+        'previous_strategies': previous_strategies,
+
+        'history_saved': history_saved,
 
         # ------------------------------
         # RESULTADOS ORGANIZADOS

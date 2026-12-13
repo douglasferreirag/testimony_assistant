@@ -1,5 +1,7 @@
+
 import json
 import logging
+import uuid
 
 from django.conf import settings
 
@@ -62,6 +64,88 @@ Considere as seguintes premissas:
     ensino bíblico e acompanhamento
     de pessoas interessadas.
 
+12. Cada planejamento deve apresentar
+    uma abordagem estratégica própria,
+    evitando respostas repetitivas.
+
+13. A diversidade estratégica deve contribuir
+    para encontrar maneiras diferentes
+    de organizar a participação ministerial,
+    sem comprometer a viabilidade do plano.
+
+"""
+
+
+# ==================================================
+# ABORDAGENS ESTRATÉGICAS
+# ==================================================
+
+STRATEGIC_APPROACHES = """
+
+ABORDAGENS ESTRATÉGICAS DISPONÍVEIS:
+
+Você pode utilizar diferentes abordagens
+para desenvolver o planejamento anual.
+
+Não considere essas abordagens como modelos
+rígidos. Elas são referências para estimular
+diferentes formas de raciocínio.
+
+1. CONSTÂNCIA:
+
+Priorizar uma rotina regular de participação
+ministerial, distribuindo as atividades
+de maneira equilibrada durante os meses.
+
+2. PROGRESSÃO GRADUAL:
+
+Desenvolver uma retomada ou ampliação
+progressiva da participação ministerial,
+respeitando as circunstâncias individuais.
+
+3. ANTECIPAÇÃO ESTRATÉGICA:
+
+Aproveitar períodos de maior disponibilidade
+para organizar antecipadamente a participação
+ministerial, preservando flexibilidade
+para os meses seguintes.
+
+4. FLEXIBILIDADE:
+
+Organizar o planejamento considerando
+semanas com diferentes disponibilidades,
+mantendo alternativas para imprevistos
+e mudanças de rotina.
+
+5. DIVERSIFICAÇÃO MINISTERIAL:
+
+Explorar diferentes modalidades de participação
+ministerial, distribuindo oportunidades
+de pregação, revisitas e estudos bíblicos.
+
+6. REORGANIZAÇÃO E RECUPERAÇÃO:
+
+Quando houver necessidade, reorganizar
+a distribuição das horas restantes,
+evitando concentrações excessivas
+e estabelecendo uma rotina sustentável.
+
+IMPORTANTE:
+
+Você pode combinar duas ou mais abordagens.
+
+Também pode desenvolver estratégias próprias
+que não estejam descritas nessa relação.
+
+A escolha deve considerar os dados reais
+do planejamento e o diagnóstico do Analyst.
+
+Não escolha uma abordagem aleatoriamente
+quando os dados indicarem uma necessidade
+específica.
+
+A estratégia precisa ser coerente com
+a situação apresentada.
 """
 
 
@@ -82,7 +166,9 @@ def _get_gemini_client():
 
 def generate_annual_strategy(
     analysis_data,
-    analyst_results
+    analyst_results,
+    previous_strategies=None,
+    generation_id=None
 ):
 
     """
@@ -93,11 +179,12 @@ def generate_annual_strategy(
 
     - Interpretar o diagnóstico anual.
     - Identificar oportunidades de melhoria.
-    - Desenvolver estratégia de organização.
+    - Desenvolver estratégias variadas.
     - Definir objetivos intermediários.
     - Recomendar práticas de organização.
     - Incentivar a diversificação ministerial.
     - Identificar possíveis dificuldades.
+    - Evitar repetição de estratégias anteriores.
 
     O Django é responsável pelos cálculos.
     O Gemini é responsável pela estratégia.
@@ -112,9 +199,34 @@ def generate_annual_strategy(
             "gemini-2.5-flash"
         )
 
+        # ==========================================
+        # IDENTIFICADOR DA GERAÇÃO
+        # ==========================================
+
+        generation_id = generation_id or uuid.uuid4().hex
+
+        # ==========================================
+        # HISTÓRICO DE ESTRATÉGIAS
+        # ==========================================
+
+        previous_strategies = previous_strategies or []
+
+        previous_strategies_data = json.dumps(
+            previous_strategies,
+            ensure_ascii=False,
+            indent=2,
+            default=str
+        )
+
+        # ==========================================
+        # PROMPT PRINCIPAL
+        # ==========================================
+
         prompt = f"""
 
 {MINISTRY_CONTEXT}
+
+{STRATEGIC_APPROACHES}
 
 
 ==================================================
@@ -132,30 +244,120 @@ Você receberá:
 1. Os dados anuais calculados pelo Django.
 2. O diagnóstico produzido pelo
    Annual Planning Analyst.
+3. O histórico de estratégias anteriores,
+   quando disponível.
 
 Sua missão é transformar essas informações
-em uma estratégia anual coerente, equilibrada
-e aplicável.
+em uma estratégia anual coerente, equilibrada,
+aplicável e diferente das estratégias
+anteriormente apresentadas.
 
-Além da organização das horas, você deverá
-considerar a diversificação das modalidades
-de participação ministerial, identificando
-oportunidades para tornar a rotina mais
-variada e organizada.
+Além da organização das horas, considere
+a diversificação das modalidades de
+participação ministerial.
+
+
+==================================================
+IDENTIFICAÇÃO DA GERAÇÃO
+==================================================
+
+Identificador:
+
+{generation_id}
+
+Cada identificador representa uma nova
+solicitação de planejamento estratégico.
+
+Não utilize esse identificador como
+justificativa para alterar os dados recebidos.
+
+Utilize-o apenas como referência
+da geração atual.
 
 
 ==================================================
 DADOS DO ANO DE SERVIÇO
 ==================================================
 
-{json.dumps(analysis_data, ensure_ascii=False, indent=2, default=str)}
+{json.dumps(
+    analysis_data,
+    ensure_ascii=False,
+    indent=2,
+    default=str
+)}
 
 
 ==================================================
 DIAGNÓSTICO DO ANALISTA
 ==================================================
 
-{json.dumps(analyst_results, ensure_ascii=False, indent=2, default=str)}
+{json.dumps(
+    analyst_results,
+    ensure_ascii=False,
+    indent=2,
+    default=str
+)}
+
+
+==================================================
+ESTRATÉGIAS ANTERIORES
+==================================================
+
+{previous_strategies_data}
+
+
+==================================================
+DIVERSIDADE ESTRATÉGICA
+==================================================
+
+Esta é uma das principais responsabilidades
+desta geração do planejamento.
+
+A cada nova solicitação, procure apresentar
+uma abordagem estratégica diferente.
+
+Para isso:
+
+1. Analise as estratégias anteriores,
+   quando disponíveis.
+
+2. Identifique quais abordagens já foram
+   utilizadas.
+
+3. Evite reproduzir a mesma estratégia
+   principal com pequenas alterações
+   de palavras.
+
+4. Explore outras abordagens estratégicas
+   que sejam compatíveis com o diagnóstico.
+
+5. Varie a maneira de organizar as horas,
+   distribuir as atividades e aproveitar
+   as oportunidades ministeriais.
+
+6. Considere combinações diferentes
+   de modalidades de participação.
+
+7. Desenvolva recomendações que apresentem
+   novas possibilidades de organização.
+
+8. Preserve a coerência com os dados
+   fornecidos pelo Django.
+
+IMPORTANTE:
+
+Não invente diferenças artificiais.
+
+Se determinada abordagem continuar sendo
+a mais adequada devido às circunstâncias,
+ela poderá ser utilizada novamente.
+
+Entretanto, procure encontrar uma nova
+perspectiva para desenvolver essa abordagem.
+
+A diversidade deve acontecer principalmente
+no raciocínio estratégico, na organização
+e nas recomendações práticas.
 
 
 ==================================================
@@ -184,9 +386,13 @@ A estratégia deve considerar:
 - O período restante do ano, quando aplicável.
 - As circunstâncias individuais.
 - A diversificação das atividades ministeriais.
+- A abordagem estratégica escolhida.
 
 A estratégia deve buscar uma participação
 regular, equilibrada e sustentável.
+
+Evite utilizar sempre a mesma estrutura
+de organização.
 
 
 3. OBJETIVOS INTERMEDIÁRIOS
@@ -229,45 +435,49 @@ precisam ocorrer presencialmente.
 
 5. DIVERSIFICAÇÃO DAS ATIVIDADES MINISTERIAIS
 
-Esta é uma responsabilidade importante
-do planejamento estratégico.
-
 Considere a possibilidade de combinar
 diferentes modalidades de participação
 ministerial ao longo dos meses.
 
 Avalie atividades como:
 
-- PREGACAO DE CASA EM CASA:
+- PREGAÇÃO DE CASA EM CASA:
+
   Organização de períodos regulares
   para participação na pregação.
 
 - ESTUDOS BÍBLICOS:
+
   Reserva de períodos para conduzir
   estudos e acompanhar o progresso
   das pessoas interessadas.
 
 - REVISITAS:
+
   Organização de momentos específicos
   para retornar às pessoas que demonstraram
   interesse em conversas anteriores.
 
-- PREGACAO POR CARTAS:
+- PREGAÇÃO POR CARTAS:
+
   Considerar essa modalidade como
   alternativa de participação ministerial,
   especialmente quando as circunstâncias
   dificultarem outras atividades.
 
-- PREGACAO POR TELEFONE:
+- PREGAÇÃO POR TELEFONE:
+
   Identificar oportunidades para conversar
   com pessoas por meio dessa modalidade.
 
 - TESTEMUNHO INFORMAL:
+
   Valorizar oportunidades naturais
   de compartilhar mensagens bíblicas
   durante as atividades cotidianas.
 
-- TESTEMUNHO PUBLICO:
+- TESTEMUNHO PÚBLICO:
+
   Considerar essa modalidade quando
   houver oportunidades e disponibilidade.
 
@@ -277,19 +487,6 @@ em obrigações.
 
 Considere que diferentes semanas podem
 ter diferentes prioridades.
-
-Por exemplo:
-
-- Uma semana pode favorecer a pregação
-  de casa em casa e as revisitas.
-- Outra pode concentrar mais atenção
-  nos estudos bíblicos.
-- Outra pode aproveitar cartas e telefonemas.
-- Outra pode priorizar o acompanhamento
-  das pessoas interessadas.
-
-Esses exemplos são referências estratégicas,
-não uma agenda obrigatória.
 
 Não presuma que todas as modalidades
 estejam disponíveis em todas as localidades.
@@ -387,6 +584,8 @@ Utilize exatamente esta estrutura:
 
     "status": "SUCCESS",
 
+    "strategic_approach": "Nome da abordagem estratégica utilizada.",
+
     "main_strategy": "Estratégia principal para o ano de serviço.",
 
     "strategic_objectives": [
@@ -431,7 +630,7 @@ Utilize exatamente esta estrutura:
 
             config=types.GenerateContentConfig(
 
-                temperature=0.4,
+                temperature=0.8,
 
                 response_mime_type="application/json"
 
@@ -446,8 +645,16 @@ Utilize exatamente esta estrutura:
                 "A resposta do Gemini não possui o formato esperado."
             )
 
+        if result.get("status") != "SUCCESS":
+            raise ValueError(
+                "O agente não retornou uma estratégia válida."
+            )
+
         logger.info(
-            "Annual Planning Strategist executado com sucesso."
+            "Annual Planning Strategist executado com sucesso. "
+            "Generation ID: %s | Abordagem: %s",
+            generation_id,
+            result.get("strategic_approach", "Não informada")
         )
 
         return result
@@ -464,6 +671,8 @@ Utilize exatamente esta estrutura:
             "agent": "Annual Planning Strategist",
 
             "status": "ERROR",
+
+            "strategic_approach": "Indisponível",
 
             "main_strategy": (
                 "Não foi possível desenvolver "
