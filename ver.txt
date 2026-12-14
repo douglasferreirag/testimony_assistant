@@ -21,7 +21,8 @@ registry_of_letter_delivery
 analyzemonthhours
 
 
-gerar as estratégias
+gerar as estratégias diferentes no planejamento mensal. Algo 
+similar ao que fizemos ao anual
 
 
 
@@ -42,6 +43,9 @@ python manage.py check
 python manage.py makemigrations
 
 pip install pymysql
+
+
+
 
 
 

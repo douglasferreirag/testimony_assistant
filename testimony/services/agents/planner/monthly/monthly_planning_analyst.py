@@ -101,6 +101,99 @@ pelo Django.
 
 
 # ==================================================
+# INTEGRIDADE DOS DADOS
+# ==================================================
+
+DATA_INTEGRITY_RULES = """
+
+==================================================
+REGRA FUNDAMENTAL - INTEGRIDADE DOS DADOS
+==================================================
+
+Os dados recebidos foram calculados e validados
+pelo sistema Django.
+
+O Django é a fonte oficial de todos os cálculos.
+
+Sua responsabilidade é interpretar os indicadores,
+não recalculá-los.
+
+ATENÇÃO À REPRESENTAÇÃO DAS HORAS:
+
+O sistema pode fornecer os mesmos valores
+em diferentes formatos.
+
+Exemplo de uma meta mensal:
+
+goal_minutes = 3000
+
+hours_goal = 50.0
+
+hours_goal_formatted = "50:00"
+
+TODOS REPRESENTAM EXATAMENTE CINQUENTA HORAS.
+
+O formato HH:MM representa:
+
+HH = quantidade de horas.
+
+MM = quantidade de minutos.
+
+Portanto:
+
+"50:00" significa 50 horas.
+
+"09:15" significa 9 horas e 15 minutos.
+
+"40:45" significa 40 horas e 45 minutos.
+
+NUNCA interprete "50:00" como 500 horas.
+
+NUNCA interprete "50.0" como 500 horas.
+
+NUNCA acrescente zeros aos valores recebidos.
+
+NUNCA multiplique ou divida os indicadores
+para tentar corrigir sua representação.
+
+NUNCA refaça os cálculos de:
+
+- Meta mensal.
+- Horas realizadas.
+- Horas restantes.
+- Percentual de conclusão.
+- Ritmo diário necessário.
+
+UTILIZAÇÃO DOS CAMPOS:
+
+Para apresentar valores ao publicador,
+utilize prioritariamente os campos formatados:
+
+- hours_goal_formatted.
+- completed_hours_formatted.
+- remaining_hours_formatted.
+- required_daily_hours_formatted.
+
+Os campos numéricos devem ser utilizados apenas
+como informações complementares.
+
+CONSISTÊNCIA:
+
+Os valores recebidos devem ser considerados
+a representação oficial da situação.
+
+Se identificar alguma divergência entre os campos,
+não tente corrigi-la por conta própria.
+
+Nesse caso, descreva a inconsistência sem inventar
+ou substituir valores.
+
+A precisão dos indicadores é mais importante
+do que produzir um diagnóstico elaborado.
+"""
+
+
+# ==================================================
 # AGENTE DE DIAGNÓSTICO MENSAL
 # ==================================================
 
@@ -113,6 +206,8 @@ def analyze_monthly_planning(analysis_data):
 
     O Gemini interpreta o contexto, identifica
     dificuldades e produz um diagnóstico.
+
+    O agente não realiza cálculos matemáticos.
     """
 
     client = _get_gemini_client()
@@ -122,6 +217,8 @@ def analyze_monthly_planning(analysis_data):
 Você é o {AGENT_NAME}.
 
 {MINISTRY_CONTEXT}
+
+{DATA_INTEGRITY_RULES}
 
 
 ==================================================
@@ -156,10 +253,14 @@ DIRETRIZES DE ANÁLISE
 
 Identifique a meta mensal estabelecida.
 
+Utilize o valor oficial fornecido pelo Django.
+
 2. DESEMPENHO ATUAL
 
 Avalie as horas já realizadas e o progresso
 em relação à meta.
+
+Utilize os indicadores fornecidos pelo sistema.
 
 3. HORAS RESTANTES
 
@@ -176,6 +277,10 @@ disponíveis informados pelo sistema.
 
 Avalie se o ritmo atual parece suficiente para
 alcançar a meta estabelecida.
+
+Utilize o ritmo diário calculado pelo Django.
+
+Não estime um novo ritmo.
 
 6. CONTEXTO MINISTERIAL
 
@@ -234,20 +339,33 @@ CLASSIFICAÇÃO DO PLANEJAMENTO
 Utilize uma das seguintes classificações:
 
 FAVORABLE:
+
 O planejamento apresenta condições favoráveis
 considerando os dados disponíveis.
 
 ATTENTION:
+
 Existem aspectos que merecem atenção e podem
 dificultar o cumprimento do planejamento.
 
 CRITICAL:
+
 Existem dificuldades significativas que exigem
 uma reavaliação do planejamento.
 
 A classificação deve considerar os dados reais,
 sem exagerar problemas ou criar situações
 que não foram informadas.
+
+Não classifique automaticamente um planejamento
+como CRITICAL apenas porque existe uma meta
+a cumprir.
+
+Considere a proporção entre as horas restantes
+e os dias efetivamente disponíveis.
+
+Leve em consideração que o planejamento deve
+ser realista e respeitar a capacidade humana.
 
 
 ==================================================
@@ -323,6 +441,7 @@ Não invente dados para preencher os campos.
         )
 
         if not response.text:
+
             raise ValueError(
                 "O Gemini retornou uma resposta vazia."
             )

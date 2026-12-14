@@ -1,4 +1,5 @@
 import logging
+import random
 
 from datetime import date, timedelta
 
@@ -120,6 +121,12 @@ def planner_of_monthly_hours(request):
     ai_suggestions = None
 
     analysis_data = None
+
+    # ==================================
+    # OPORTUNIDADES MINISTERIAIS
+    # ==================================
+
+    selected_opportunities = []
 
     errors = []
 
@@ -603,6 +610,60 @@ def planner_of_monthly_hours(request):
                     )
 
                 # ==================================
+                # SORTEIO DAS OPORTUNIDADES
+                # ==================================
+
+                opportunities = ai_results.get(
+                    'strategy',
+                    {}
+                ).get(
+                    'opportunities',
+                    []
+                )
+
+                if not isinstance(opportunities, list):
+
+                    opportunities = []
+
+                # Seleciona aleatoriamente até duas oportunidades.
+                # Não haverá repetição dentro da mesma geração.
+
+                selected = random.sample(
+                    opportunities,
+                    k=min(2, len(opportunities))
+                )
+
+                # Adaptação dos dados para o template.
+
+                selected_opportunities = [
+
+                    {
+                        'name': opportunity.get(
+                            'area',
+                            'Oportunidade ministerial'
+                        ),
+
+                        'description': opportunity.get(
+                            'description',
+                            ''
+                        ),
+
+                        'icon': 'bi bi-lightbulb-fill'
+
+                    }
+
+                    for opportunity in selected
+
+                    if isinstance(opportunity, dict)
+
+                ]
+
+                logger.info(
+                    'Sorteio de oportunidades concluído: %s selecionadas.',
+                    len(selected_opportunities)
+                )
+
+                # ==================================
                 # MENSAGEM DE SUCESSO
                 # ==================================
 
@@ -634,6 +695,8 @@ def planner_of_monthly_hours(request):
                 ai_results = None
 
                 raw_ai_results = None
+
+                selected_opportunities = []
 
     # ==================================
     # CONTEXTO DO TEMPLATE
@@ -714,6 +777,12 @@ def planner_of_monthly_hours(request):
         # ----------------------------------
 
         'ai_results': ai_results,
+
+        # ----------------------------------
+        # OPORTUNIDADES SORTEADAS
+        # ----------------------------------
+
+        'selected_opportunities': selected_opportunities,
 
         # ----------------------------------
         # RESULTADOS ORIGINAIS PARA DEPURAÇÃO

@@ -414,7 +414,7 @@
 
                         <!-- ESTRATÉGIA PRINCIPAL -->
 
-                        {% if ai_results.strategy.strategy_summary %}
+                        {% if ai_results.strategy.main_strategy %}
 
                             <div class="card border-0 bg-success bg-opacity-10 mb-4">
 
@@ -426,7 +426,7 @@
                                     </h6>
 
                                     <p class="mb-0">
-                                        {{ ai_results.strategy.strategy_summary }}
+                                        {{ ai_results.strategy.main_strategy }}
                                     </p>
 
                                 </div>
@@ -458,26 +458,92 @@
                         {% endif %}
 
 
-                        <!-- OPORTUNIDADES -->
+                        <!-- OPORTUNIDADES IDENTIFICADAS -->
 
                         <div class="mb-4">
 
-                            <h6 class="fw-bold mb-3">
-                                <i class="bi bi-lightbulb-fill me-2 text-warning"></i>
-                                Oportunidades identificadas
-                            </h6>
+                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+
+                                <h6 class="fw-bold mb-0">
+                                    <i class="bi bi-lightbulb-fill me-2 text-warning"></i>
+                                    Oportunidades identificadas
+                                </h6>
+
+                                <span class="badge bg-warning bg-opacity-10 text-dark">
+                                    Até 2 oportunidades selecionadas
+                                </span>
+
+                            </div>
+
+                            <p class="text-muted small mb-3">
+                                Duas possibilidades ministeriais selecionadas aleatoriamente
+                                pelo sistema para esta geração de planejamento.
+                            </p>
 
                             <div class="row g-3">
 
-                                {% for opportunity in ai_results.strategy.opportunities %}
+                                {% for opportunity in selected_opportunities %}
 
                                     <div class="col-md-6">
 
-                                        <div class="card border h-100">
+                                        <div class="card border shadow-sm h-100">
 
                                             <div class="card-body">
-                                                <i class="bi bi-check-circle text-success me-2"></i>
-                                                {{ opportunity }}
+
+                                                <div class="d-flex align-items-center mb-3">
+
+                                                    <div class="rounded-circle bg-success bg-opacity-10 p-2 me-3">
+
+                                                        {% if opportunity.name == 'Cartas' %}
+
+                                                            <i class="bi bi-envelope text-success fs-5"></i>
+
+                                                        {% elif opportunity.name == 'Telefone' %}
+
+                                                            <i class="bi bi-telephone text-success fs-5"></i>
+
+                                                        {% elif opportunity.name == 'Casa em casa' %}
+
+                                                            <i class="bi bi-house-door text-success fs-5"></i>
+
+                                                        {% elif opportunity.name == 'Mensagens de texto' %}
+
+                                                            <i class="bi bi-chat-left-text text-success fs-5"></i>
+
+                                                        {% elif opportunity.name == 'WhatsApp' %}
+
+                                                            <i class="bi bi-whatsapp text-success fs-5"></i>
+
+                                                        {% elif opportunity.name == 'Estudos bíblicos' %}
+
+                                                            <i class="bi bi-book text-success fs-5"></i>
+
+                                                        {% elif opportunity.name == 'Revistas' %}
+
+                                                            <i class="bi bi-journal-richtext text-success fs-5"></i>
+
+                                                        {% elif opportunity.name == 'Testemunho de rua' %}
+
+                                                            <i class="bi bi-people text-success fs-5"></i>
+
+                                                        {% else %}
+
+                                                            <i class="bi bi-lightbulb text-success fs-5"></i>
+
+                                                        {% endif %}
+
+                                                    </div>
+
+                                                    <h6 class="fw-bold mb-0">
+                                                        {{ opportunity.name }}
+                                                    </h6>
+
+                                                </div>
+
+                                                <p class="text-muted small mb-0">
+                                                    {{ opportunity.description }}
+                                                </p>
+
                                             </div>
 
                                         </div>
@@ -487,9 +553,17 @@
                                 {% empty %}
 
                                     <div class="col-12">
-                                        <p class="text-muted mb-0">
-                                            Nenhuma oportunidade específica identificada.
-                                        </p>
+
+                                        <div class="alert alert-light border mb-0">
+
+                                            <i class="bi bi-info-circle text-muted me-2"></i>
+
+                                            <span class="text-muted">
+                                                Nenhuma oportunidade específica foi selecionada nesta geração.
+                                            </span>
+
+                                        </div>
+
                                     </div>
 
                                 {% endfor %}

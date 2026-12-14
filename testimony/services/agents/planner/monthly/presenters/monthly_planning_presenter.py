@@ -1,3 +1,4 @@
+
 import logging
 
 logger = logging.getLogger(__name__)
@@ -15,6 +16,7 @@ def present_monthly_planning(ai_results):
     - Padronizar os nomes dos campos.
     - Adaptar a estrutura do estrategista.
     - Preservar as recomendações ministeriais.
+    - Organizar oportunidades identificadas.
     - Organizar recomendações em estruturas legíveis.
     - Preparar os dados para o template.
     - Evitar incompatibilidade entre os JSONs
@@ -104,6 +106,61 @@ def present_monthly_planning(ai_results):
     # ==================================================
     # AGENTE 2: ESTRATEGISTA
     # ==================================================
+
+    # --------------------------------------------------
+    # OPORTUNIDADES IDENTIFICADAS
+    # --------------------------------------------------
+
+    raw_opportunities = safe_list(
+        strategy.get('opportunities')
+    )
+
+    opportunities = []
+
+    for item in raw_opportunities:
+
+        if isinstance(item, dict):
+
+            area = safe_text(
+                item.get('area')
+            )
+
+            description = safe_text(
+                item.get('description')
+            )
+
+            if not area or not description:
+                continue
+
+            opportunities.append({
+
+                'area': area,
+
+                'description': description
+
+            })
+
+        elif isinstance(item, str):
+
+            if not item.strip():
+                continue
+
+            opportunities.append({
+
+                'area': 'Oportunidade ministerial',
+
+                'description': item.strip()
+
+            })
+
+    logger.info(
+        'Presenter: %s oportunidades ministeriais organizadas.',
+        len(opportunities)
+    )
+
+    # --------------------------------------------------
+    # RECOMENDAÇÕES MINISTERIAIS
+    # --------------------------------------------------
 
     raw_recommendations = strategy.get(
         'ministry_recommendations'
@@ -204,9 +261,7 @@ def present_monthly_planning(ai_results):
             ''
         ),
 
-        'opportunities': safe_list(
-            strategy.get('opportunities')
-        ),
+        'opportunities': opportunities,
 
         'intermediate_objectives': safe_list(
             strategy.get('intermediate_objectives')
@@ -331,7 +386,9 @@ def present_monthly_planning(ai_results):
     }
 
     logger.info(
-        'Presenter finalizado. Total de recomendações ministeriais: %s',
+        'Presenter finalizado. '
+        'Oportunidades: %s | Recomendações: %s',
+        len(final_result['strategy']['opportunities']),
         len(final_result['strategy']['ministry_recommendations'])
     )
 

@@ -24,7 +24,7 @@ para organização do ministério de pregação.
 Analisa o contexto ministerial, identifica oportunidades,
 desenvolve estratégias e propõe recomendações práticas,
 considerando diferentes modalidades de pregação,
-estudos bíblicos, revisitas, disponibilidade
+estudos bíblicos, disponibilidade
 e circunstâncias individuais.
 """
 
@@ -56,16 +56,37 @@ CONTEXTO DO MINISTÉRIO:
 Você compreende o funcionamento do ministério
 de pregação das Testemunhas de Jeová.
 
-O ministério envolve diferentes modalidades:
+O ministério envolve diferentes modalidades
+e oportunidades de participação.
 
-1. Pregação de casa em casa.
-2. Revisitas.
-3. Estudos bíblicos.
-4. Testemunho público com carrinhos.
-5. Pregação por cartas.
-6. Pregação por telefone.
-7. Mensagens de texto.
-8. Pregação informal.
+CATEGORIAS OFICIAIS DE OPORTUNIDADES:
+
+1. Cartas:
+   Pregação por correspondência.
+
+2. Telefone:
+   Conversas sobre assuntos bíblicos por telefone.
+
+3. Casa em casa:
+   Participação na pregação de casa em casa.
+
+4. Mensagens de texto:
+   Compartilhamento de mensagens bíblicas por texto.
+
+5. WhatsApp:
+   Conversas sobre assuntos bíblicos pelo aplicativo,
+   respeitando a privacidade e a receptividade das pessoas.
+
+6. Estudos bíblicos:
+   Continuidade dos estudos existentes
+   e possibilidade de iniciar novos estudos.
+
+7. Revistas:
+   Utilização das revistas e publicações bíblicas
+   na atividade de pregação.
+
+8. Testemunho de rua:
+   Participação no testemunho em locais públicos.
 
 A organização ministerial deve considerar:
 
@@ -79,10 +100,19 @@ A organização ministerial deve considerar:
 - Possíveis imprevistos.
 - Oportunidades de participação com outros irmãos.
 
-Não é necessário utilizar todas as modalidades.
+As oito categorias devem ser consideradas
+durante a identificação de oportunidades.
 
-As horas não devem ser consideradas o único
-indicador de uma organização ministerial eficiente.
+Entretanto, não é necessário recomendar
+a utilização de todas as modalidades.
+
+Uma oportunidade representa uma possibilidade
+que pode ser avaliada pelo publicador.
+
+Não significa uma atividade obrigatória.
+
+Não invente atividades já existentes,
+estudantes, contatos ou disponibilidade.
 
 O objetivo é auxiliar na organização das atividades,
 respeitando as circunstâncias individuais.
@@ -94,14 +124,6 @@ respeitando as circunstâncias individuais.
 # ==================================================
 
 def _validate_recommendations(recommendations):
-
-    """
-    Valida e normaliza as recomendações retornadas
-    pelo Gemini.
-
-    Evita descartar recomendações válidas por causa
-    de pequenas diferenças no formato.
-    """
 
     if not isinstance(recommendations, list):
         return []
@@ -168,6 +190,68 @@ def _validate_recommendations(recommendations):
 
 
 # ==================================================
+# NORMALIZAÇÃO DAS OPORTUNIDADES
+# ==================================================
+
+def _validate_opportunities(opportunities):
+
+    """
+    Normaliza as oportunidades identificadas.
+
+    Cada oportunidade deve possuir uma categoria
+    e uma descrição objetiva.
+    """
+
+    if not isinstance(opportunities, list):
+        return []
+
+    validated = []
+
+    for item in opportunities:
+
+        if isinstance(item, str):
+
+            item = item.strip()
+
+            if item:
+                validated.append(item)
+
+            continue
+
+        if not isinstance(item, dict):
+            continue
+
+        area = item.get('area', '')
+
+        description = item.get(
+            'description',
+            ''
+        )
+
+        if not isinstance(area, str):
+            continue
+
+        if not isinstance(description, str):
+            continue
+
+        area = area.strip()
+        description = description.strip()
+
+        if not area or not description:
+            continue
+
+        validated.append({
+
+            'area': area,
+
+            'description': description
+
+        })
+
+    return validated
+
+
+# ==================================================
 # GERAÇÃO COMPLEMENTAR DE RECOMENDAÇÕES
 # ==================================================
 
@@ -176,16 +260,6 @@ def _generate_missing_recommendations(
     model,
     analysis_data
 ):
-
-    """
-    Segunda tentativa do estrategista.
-
-    Executada quando a análise principal não retorna
-    recomendações ministeriais válidas.
-
-    O Gemini deverá analisar novamente o contexto
-    e identificar oportunidades práticas.
-    """
 
     logger.warning(
         'Solicitando geração complementar de recomendações ministeriais.'
@@ -196,8 +270,8 @@ def _generate_missing_recommendations(
     Você é um consultor estratégico especializado
     na organização do ministério de pregação.
 
-    Sua tarefa agora é identificar oportunidades
-    práticas de participação ministerial.
+    Sua tarefa é identificar oportunidades práticas
+    de participação ministerial.
 
     Analise os seguintes dados:
 
@@ -208,25 +282,31 @@ def _generate_missing_recommendations(
         default=str
     )}
 
-    IDENTIFIQUE OPORTUNIDADES NAS SEGUINTES ÁREAS:
+    CATEGORIAS QUE DEVEM SER CONSIDERADAS:
 
-    1. Estudos bíblicos existentes.
-    2. Acompanhamento de revisitas.
-    3. Pregação de casa em casa.
-    4. Testemunho público com carrinhos.
-    5. Testemunho informal.
-    6. Possibilidade de começar as atividades mais cedo.
-    7. Pregação por telefone.
-    8. Pregação por cartas.
-    9. Participação com outros irmãos.
-    10. Melhor aproveitamento dos períodos disponíveis.
+    1. Cartas.
+    2. Telefone.
+    3. Casa em casa.
+    4. Mensagens de texto.
+    5. Conversas pelo WhatsApp.
+    6. Estudos bíblicos.
+    7. Revistas.
+    8. Testemunho de rua.
 
-    REGRAS:
+    IDENTIFIQUE POSSIBILIDADES RELEVANTES.
 
     Não invente estudos bíblicos.
+
     Não invente revisitas.
+
+    Não invente contatos existentes.
+
     Não presuma disponibilidade de outras pessoas.
+
     Não considere todas as modalidades obrigatórias.
+
+    Não apresente uma modalidade como atividade
+    já realizada quando ela não foi informada.
 
     Quando não houver confirmação de disponibilidade,
     apresente a atividade como possibilidade a avaliar.
@@ -238,9 +318,6 @@ def _generate_missing_recommendations(
 
     Retorne entre 3 e 6 recomendações pertinentes.
 
-    Não retorne uma lista vazia quando existirem
-    possibilidades razoáveis de melhoria.
-
     FORMATO:
 
     Retorne exclusivamente JSON válido:
@@ -248,7 +325,7 @@ def _generate_missing_recommendations(
     {{
         "ministry_recommendations": [
             {{
-                "area": "Testemunho informal",
+                "area": "Cartas",
                 "recommendation": "Recomendação prática.",
                 "reason": "Justificativa estratégica.",
                 "priority": "medium"
@@ -310,9 +387,9 @@ def generate_monthly_strategy(analysis_data):
     - Recomendar melhorias.
     - Propor alternativas para imprevistos.
     - Identificar ações prioritárias.
-    - Explorar diferentes modalidades de pregação.
-    - Identificar oportunidades para ampliar
-      as possibilidades de participação no ministério.
+    - Explorar as oito modalidades de pregação.
+    - Identificar possibilidades de participação
+      no ministério.
 
     Django fornece os dados quantitativos.
 
@@ -362,11 +439,9 @@ def generate_monthly_strategy(analysis_data):
     Sua função é definir a melhor abordagem estratégica
     para o cenário apresentado.
 
-    A geração de recomendações ministeriais
-    é uma responsabilidade obrigatória deste agente.
-
-    Não deixe o campo ministry_recommendations vazio
-    quando existirem possibilidades razoáveis de melhoria.
+    A identificação de oportunidades e a geração
+    de recomendações ministeriais são responsabilidades
+    obrigatórias deste agente.
 
     Não estabeleça objetivos intermediários.
 
@@ -435,53 +510,78 @@ def generate_monthly_strategy(analysis_data):
 
 
     ==================================================
-    4. MODALIDADES DE PREGAÇÃO
+    4. OPORTUNIDADES MINISTERIAIS
     ==================================================
 
-    Avalie as possibilidades de utilização
-    das modalidades de pregação.
+    ESTA SEÇÃO DEVE CONSIDERAR
+    AS OITO CATEGORIAS OFICIAIS.
 
-    Considere:
+    Identifique possibilidades relacionadas a:
 
-    CASA EM CASA:
+    1. CARTAS
 
-    Identifique oportunidades de ampliar
-    a participação nessa modalidade.
+       Avalie oportunidades de participar
+       na pregação por correspondência.
 
-    TESTEMUNHO PÚBLICO:
+    2. TELEFONE
 
-    Considere a possibilidade de participar
-    da pregação com carrinhos, quando disponível.
+       Considere conversas sobre assuntos bíblicos
+       por telefone, quando apropriado.
 
-    TESTEMUNHO INFORMAL:
+    3. CASA EM CASA
 
-    Avalie oportunidades de iniciar conversas
-    sobre assuntos bíblicos em situações cotidianas.
+       Identifique possibilidades de participação
+       nessa modalidade tradicional de pregação.
 
-    Considere a possibilidade de aproveitar
-    períodos mais cedo, quando a rotina permitir.
+    4. MENSAGENS DE TEXTO
 
-    PREGAÇÃO POR TELEFONE:
+       Avalie o compartilhamento de mensagens
+       bíblicas por texto.
 
-    Considere essa modalidade como alternativa
-    quando houver disponibilidade e condições apropriadas.
+    5. WHATSAPP
 
-    PREGAÇÃO POR CARTAS:
+       Considere oportunidades de conversas
+       sobre assuntos bíblicos pelo aplicativo.
 
-    Avalie a possibilidade de utilizar essa modalidade
-    como alternativa complementar.
+    6. ESTUDOS BÍBLICOS
 
-    PARTICIPAÇÃO COM OUTROS IRMÃOS:
+       Considere a continuidade dos estudos existentes
+       e a possibilidade de iniciar novos estudos,
+       quando houver interesse.
 
-    Avalie a possibilidade de convidar outros irmãos
-    para participar de períodos de pregação.
+    7. REVISTAS
 
-    A cooperação pode facilitar a organização
-    e proporcionar incentivo mútuo.
+       Avalie possibilidades de utilizar revistas
+       e publicações bíblicas na pregação.
+
+    8. TESTEMUNHO DE RUA
+
+       Considere a participação no testemunho
+       em locais públicos.
+
+    REGRAS IMPORTANTES:
+
+    Considere todas as oito categorias
+    durante a análise.
+
+    Identifique somente as oportunidades
+    que sejam pertinentes ao cenário.
+
+    Não é obrigatório recomendar todas as modalidades.
+
+    Não invente atividades já realizadas.
+
+    Não invente estudos bíblicos ou contatos.
 
     Não presuma disponibilidade de outras pessoas.
 
-    Não recomende todas as modalidades obrigatoriamente.
+    Quando não houver confirmação,
+    apresente a oportunidade como possibilidade.
+
+    Evite descrições genéricas.
+
+    Cada oportunidade deve explicar concretamente
+    como aquela modalidade poderia ser aproveitada.
 
 
     ==================================================
@@ -551,14 +651,8 @@ def generate_monthly_strategy(analysis_data):
     8. RECOMENDAÇÕES MINISTERIAIS
     ==================================================
 
-    ESTA É UMA DAS PRINCIPAIS RESPONSABILIDADES
-    DO SEU TRABALHO.
-
-    Você deverá identificar recomendações práticas
-    relacionadas ao cenário recebido.
-
-    Procure apresentar entre 3 e 6 recomendações
-    relevantes, quando existirem possibilidades.
+    Apresente entre 3 e 6 recomendações pertinentes,
+    quando existirem possibilidades.
 
     Cada recomendação deverá conter:
 
@@ -573,30 +667,15 @@ def generate_monthly_strategy(analysis_data):
     MEDIUM: melhoria importante.
     LOW: oportunidade complementar.
 
-    Considere especialmente:
+    As recomendações devem considerar
+    as oito categorias oficiais.
 
-    - Estudos bíblicos.
-    - Revisitas.
-    - Casa em casa.
-    - Carrinhos.
-    - Testemunho informal.
-    - Começar mais cedo.
-    - Ligações telefônicas.
-    - Cartas.
-    - Participação com outros irmãos.
-
-    Não invente atividades existentes.
-
-    Quando não houver confirmação de disponibilidade,
-    formule a recomendação como possibilidade a avaliar.
+    Não é necessário utilizar todas.
 
     Não repita recomendações com palavras diferentes.
 
-    Não deixe a lista vazia simplesmente porque
-    determinada modalidade não foi informada.
-
-    Você pode apresentar oportunidades complementares
-    que mereçam ser avaliadas pelo publicador.
+    Quando não houver confirmação de disponibilidade,
+    formule a recomendação como possibilidade a avaliar.
 
 
     ==================================================
@@ -684,10 +763,11 @@ def generate_monthly_strategy(analysis_data):
     4. Considere estudos bíblicos e revisitas,
        quando informados.
 
-    5. Avalie as modalidades disponíveis.
+    5. Avalie as oito categorias oficiais
+       de oportunidades ministeriais.
 
-    6. Considere oportunidades de ampliar
-       as possibilidades de participação ministerial.
+    6. Identifique possibilidades concretas
+       relacionadas às modalidades pertinentes.
 
     7. Avalie horários alternativos, inclusive mais cedo.
 
@@ -704,6 +784,40 @@ def generate_monthly_strategy(analysis_data):
 
 
     ==================================================
+    REGRA OBRIGATÓRIA PARA OPORTUNIDADES
+    ==================================================
+
+    O campo opportunities deverá apresentar
+    oportunidades ministeriais identificadas.
+
+    Considere as categorias:
+
+    - Cartas.
+    - Telefone.
+    - Casa em casa.
+    - Mensagens de texto.
+    - WhatsApp.
+    - Estudos bíblicos.
+    - Revistas.
+    - Testemunho de rua.
+
+    Utilize o seguinte formato para cada oportunidade:
+
+    {{
+        "area": "Nome da modalidade",
+        "description": "Descrição da oportunidade identificada."
+    }}
+
+    Não é necessário retornar as oito categorias
+    se algumas não forem pertinentes.
+
+    Não apresente oportunidades como atividades
+    já existentes sem confirmação.
+
+    Diferencie possibilidades de atividades confirmadas.
+
+
+    ==================================================
     REGRA OBRIGATÓRIA PARA RECOMENDAÇÕES
     ==================================================
 
@@ -715,9 +829,6 @@ def generate_monthly_strategy(analysis_data):
 
     Não retorne uma lista vazia quando existirem
     oportunidades razoáveis de participação ministerial.
-
-    Considere modalidades confirmadas e possibilidades
-    complementares que possam ser avaliadas.
 
 
     ==================================================
@@ -734,17 +845,17 @@ def generate_monthly_strategy(analysis_data):
         "strategic_analysis": "Análise geral das oportunidades e circunstâncias.",
 
         "opportunities": [
-            "Oportunidade identificada."
+            {{
+                "area": "Cartas",
+                "description": "Possibilidade identificada."
+            }}
         ],
 
         "ministry_recommendations": [
             {{
-                "area": "Testemunho informal",
-
+                "area": "Casa em casa",
                 "recommendation": "Recomendação estratégica.",
-
                 "reason": "Justificativa da recomendação.",
-
                 "priority": "medium"
             }}
         ],
@@ -863,6 +974,15 @@ def generate_monthly_strategy(analysis_data):
 
 
         # ==================================================
+        # VALIDAÇÃO DAS OPORTUNIDADES
+        # ==================================================
+
+        result['opportunities'] = _validate_opportunities(
+            result['opportunities']
+        )
+
+
+        # ==================================================
         # VALIDAÇÃO DAS RECOMENDAÇÕES
         # ==================================================
 
@@ -910,9 +1030,10 @@ def generate_monthly_strategy(analysis_data):
         # ==================================================
 
         logger.info(
-            '%s executado com sucesso. Recomendações: %s',
+            '%s executado com sucesso. Recomendações: %s. Oportunidades: %s.',
             AGENT_NAME,
-            len(validated_recommendations)
+            len(validated_recommendations),
+            len(result['opportunities'])
         )
 
         return result
