@@ -16,6 +16,8 @@ def present_monthly_planning(ai_results):
     - Adaptar a estrutura do estrategista.
     - Preservar as recomendações ministeriais.
     - Organizar oportunidades identificadas.
+    - Organizar estratégias dinâmicas para imprevistos.
+    - Organizar ações prioritárias.
     - Organizar a distribuição mensal de horas.
     - Organizar os dias de descanso.
     - Preparar os dados para o template.
@@ -24,8 +26,9 @@ def present_monthly_planning(ai_results):
 
     IMPORTANTE:
 
-    A seleção aleatória das recomendações e oportunidades
-    é responsabilidade da VIEW, não deste presenter.
+    A seleção aleatória das recomendações,
+    estratégias e oportunidades é responsabilidade
+    da VIEW, não deste presenter.
     """
 
     if not isinstance(ai_results, dict):
@@ -81,6 +84,91 @@ def present_monthly_planning(ai_results):
     evaluator = safe_dict(evaluator)
 
     # ==================================================
+    # FUNÇÃO DE NORMALIZAÇÃO DE CARDS DINÂMICOS
+    # ==================================================
+
+    def normalize_dynamic_cards(items, category):
+
+        """
+        Normaliza listas de cards dinâmicos.
+
+        Estrutura esperada:
+
+        {
+            "title": "Título",
+            "description": "Descrição"
+        }
+
+        Compatibilidade:
+
+        Também aceita strings retornadas por versões
+        anteriores do agente estrategista.
+
+        Elimina itens duplicados.
+        """
+
+        items = safe_list(items)
+
+        validated = []
+
+        seen = set()
+
+        for item in items:
+
+            if isinstance(item, dict):
+
+                title = safe_text(
+                    item.get('title')
+                )
+
+                description = safe_text(
+                    item.get('description')
+                )
+
+                if not title or not description:
+                    continue
+
+            elif isinstance(item, str):
+
+                description = item.strip()
+
+                if not description:
+                    continue
+
+                # Compatibilidade com respostas antigas.
+                title = category
+
+            else:
+
+                continue
+
+            unique_key = (
+                title.casefold(),
+                description.casefold()
+            )
+
+            if unique_key in seen:
+                continue
+
+            seen.add(unique_key)
+
+            validated.append({
+
+                'title': title,
+
+                'description': description,
+
+            })
+
+        logger.info(
+            'Presenter: %s cards de %s organizados.',
+            len(validated),
+            category
+        )
+
+        return validated
+
+    # ==================================================
     # AGENTE 1: ANALISTA
     # ==================================================
 
@@ -129,6 +217,8 @@ def present_monthly_planning(ai_results):
 
     opportunities = []
 
+    seen_opportunities = set()
+
     for item in raw_opportunities:
 
         if isinstance(item, dict):
@@ -144,14 +234,6 @@ def present_monthly_planning(ai_results):
             if not area or not description:
                 continue
 
-            opportunities.append({
-
-                'area': area,
-
-                'description': description,
-
-            })
-
         elif isinstance(item, str):
 
             description = item.strip()
@@ -159,13 +241,29 @@ def present_monthly_planning(ai_results):
             if not description:
                 continue
 
-            opportunities.append({
+            area = 'Oportunidade ministerial'
 
-                'area': 'Oportunidade ministerial',
+        else:
 
-                'description': description,
+            continue
 
-            })
+        unique_key = (
+            area.casefold(),
+            description.casefold()
+        )
+
+        if unique_key in seen_opportunities:
+            continue
+
+        seen_opportunities.add(unique_key)
+
+        opportunities.append({
+
+            'area': area,
+
+            'description': description,
+
+        })
 
     logger.info(
         'Presenter: %s oportunidades ministeriais organizadas.',
@@ -192,6 +290,8 @@ def present_monthly_planning(ai_results):
     )
 
     recommendations = []
+
+    seen_recommendations = set()
 
     for item in raw_recommendations:
 
@@ -220,6 +320,16 @@ def present_monthly_planning(ai_results):
 
                 priority = 'medium'
 
+            unique_key = (
+                area.casefold(),
+                recommendation.casefold()
+            )
+
+            if unique_key in seen_recommendations:
+                continue
+
+            seen_recommendations.add(unique_key)
+
             recommendations.append({
 
                 'area': area or 'Recomendação ministerial',
@@ -238,6 +348,16 @@ def present_monthly_planning(ai_results):
 
             if not recommendation:
                 continue
+
+            unique_key = (
+                'recomendação ministerial',
+                recommendation.casefold()
+            )
+
+            if unique_key in seen_recommendations:
+                continue
+
+            seen_recommendations.add(unique_key)
 
             recommendations.append({
 
@@ -262,6 +382,30 @@ def present_monthly_planning(ai_results):
             'Presenter recebeu zero recomendações ministeriais. '
             'Verifique o retorno do agente estrategista.'
         )
+
+    # --------------------------------------------------
+    # ESTRATÉGIAS PARA IMPREVISTOS
+    # --------------------------------------------------
+
+    contingency_strategies = normalize_dynamic_cards(
+
+        strategy.get('contingency_strategies'),
+
+        'Estratégia para imprevistos'
+
+    )
+
+    # --------------------------------------------------
+    # AÇÕES PRIORITÁRIAS
+    # --------------------------------------------------
+
+    priority_actions = normalize_dynamic_cards(
+
+        strategy.get('priority_actions'),
+
+        'Ação prioritária'
+
+    )
 
     # --------------------------------------------------
     # ORIENTAÇÃO PARA DISTRIBUIÇÃO DE HORAS
@@ -306,6 +450,14 @@ def present_monthly_planning(ai_results):
 
     }
 
+    if distribution_guidance_data['flexibility_level'] not in (
+        'high',
+        'medium',
+        'low'
+    ):
+
+        distribution_guidance_data['flexibility_level'] = 'medium'
+
     # --------------------------------------------------
     # DADOS DO ESTRATEGISTA
     # --------------------------------------------------
@@ -338,13 +490,10 @@ def present_monthly_planning(ai_results):
         # Compatibilidade com estruturas anteriores.
         'recommendations': recommendations,
 
-        'contingency_strategies': safe_list(
-            strategy.get('contingency_strategies')
-        ),
+        # Novas estruturas dinâmicas.
+        'contingency_strategies': contingency_strategies,
 
-        'priority_actions': safe_list(
-            strategy.get('priority_actions')
-        ),
+        'priority_actions': priority_actions,
 
         'final_recommendation': safe_text(
             strategy.get('final_recommendation')
@@ -475,6 +624,14 @@ def present_monthly_planning(ai_results):
 
     }
 
+    if rest_assessment['flexibility_level'] not in (
+        'high',
+        'medium',
+        'low'
+    ):
+
+        rest_assessment['flexibility_level'] = 'medium'
+
     # --------------------------------------------------
     # FLEXIBILIDADE DO PLANEJAMENTO
     # --------------------------------------------------
@@ -501,6 +658,14 @@ def present_monthly_planning(ai_results):
         ),
 
     }
+
+    if flexibility['level'] not in (
+        'high',
+        'medium',
+        'low'
+    ):
+
+        flexibility['level'] = 'medium'
 
     # --------------------------------------------------
     # RECOMENDAÇÕES DO DISTRIBUIDOR
@@ -661,10 +826,14 @@ def present_monthly_planning(ai_results):
         'Presenter finalizado. '
         'Oportunidades: %s | '
         'Recomendações ministeriais: %s | '
+        'Estratégias para imprevistos: %s | '
+        'Ações prioritárias: %s | '
         'Dias planejados: %s | '
         'Dias de descanso: %s',
         len(final_result['strategy']['opportunities']),
         len(final_result['strategy']['ministry_recommendations']),
+        len(final_result['strategy']['contingency_strategies']),
+        len(final_result['strategy']['priority_actions']),
         len(final_result['schedule']['schedule']),
         len(final_result['schedule']['rest_days'])
     )

@@ -1,3 +1,4 @@
+
 {% load static %}
 {% load l10n %}
 
@@ -605,8 +606,6 @@
 
                                                 <div class="card-body">
 
-                                                    <!-- CABEÇALHO DO CARD -->
-
                                                     <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
 
                                                         <div class="d-flex align-items-center">
@@ -654,14 +653,10 @@
                                                     </div>
 
 
-                                                    <!-- RECOMENDAÇÃO -->
-
                                                     <p class="mb-3">
                                                         {{ recommendation.recommendation }}
                                                     </p>
 
-
-                                                    <!-- JUSTIFICATIVA -->
 
                                                     {% if recommendation.reason %}
 
@@ -696,29 +691,67 @@
 
                         <!-- ESTRATÉGIAS PARA IMPREVISTOS -->
 
-                        {% if ai_results.strategy.contingency_strategies %}
+                        {% if selected_contingency_strategies %}
 
                             <div class="mb-4">
 
-                                <h6 class="fw-bold mb-3">
-                                    <i class="bi bi-shield-check me-2 text-info"></i>
-                                    Estratégias para imprevistos
-                                </h6>
+                                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
 
-                                <div class="bg-light rounded p-3">
+                                    <h6 class="fw-bold mb-0">
+                                        <i class="bi bi-shield-check me-2 text-info"></i>
+                                        Estratégias para imprevistos
+                                    </h6>
 
-                                    <ul class="list-unstyled mb-0">
+                                    <span class="badge bg-info bg-opacity-10 text-info">
+                                        {{ selected_contingency_strategies|length }} estratégias selecionadas
+                                    </span>
 
-                                        {% for contingency in ai_results.strategy.contingency_strategies %}
+                                </div>
 
-                                            <li class="mb-2">
-                                                <i class="bi bi-arrow-repeat text-info me-2"></i>
-                                                {{ contingency }}
-                                            </li>
+                                <p class="text-muted small mb-3">
+                                    Alternativas flexíveis para adaptar a participação no ministério
+                                    quando surgirem mudanças ou imprevistos na rotina.
+                                </p>
 
-                                        {% endfor %}
+                                <div class="row g-3">
 
-                                    </ul>
+                                    {% for contingency in selected_contingency_strategies %}
+
+                                        <div class="col-md-4">
+
+                                            <div class="card border-0 shadow-sm h-100">
+
+                                                <div class="card-body">
+
+                                                    <div class="d-flex align-items-center mb-3">
+
+                                                        <div class="rounded-circle bg-info bg-opacity-10 p-2 me-3">
+
+                                                            <i class="{{ contingency.icon|default:'bi bi-calendar2-check-fill' }} text-info fs-5"></i>
+
+                                                        </div>
+
+                                                        <span class="badge bg-info bg-opacity-10 text-info">
+                                                            Alternativa
+                                                        </span>
+
+                                                    </div>
+
+                                                    <h6 class="fw-bold mb-2">
+                                                        {{ contingency.title }}
+                                                    </h6>
+
+                                                    <p class="text-muted small mb-0">
+                                                        {{ contingency.description }}
+                                                    </p>
+
+                                                </div>
+
+                                            </div>
+
+                                        </div>
+
+                                    {% endfor %}
 
                                 </div>
 
@@ -729,27 +762,69 @@
 
                         <!-- AÇÕES PRIORITÁRIAS -->
 
-                        {% if ai_results.strategy.priority_actions %}
+                        {% if selected_priority_actions %}
 
                             <div class="mb-4">
 
-                                <h6 class="fw-bold mb-3">
-                                    <i class="bi bi-flag-fill me-2 text-warning"></i>
-                                    Ações prioritárias
-                                </h6>
+                                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
 
-                                <ul class="list-group list-group-flush">
+                                    <h6 class="fw-bold mb-0">
+                                        <i class="bi bi-flag-fill me-2 text-warning"></i>
+                                        Ações prioritárias
+                                    </h6>
 
-                                    {% for action in ai_results.strategy.priority_actions %}
+                                    <span class="badge bg-warning bg-opacity-10 text-dark">
+                                        {{ selected_priority_actions|length }} ações selecionadas
+                                    </span>
 
-                                        <li class="list-group-item px-0">
-                                            <i class="bi bi-arrow-right-circle text-success me-2"></i>
-                                            {{ action }}
-                                        </li>
+                                </div>
+
+                                <p class="text-muted small mb-3">
+                                    Sugestões práticas para orientar os próximos passos
+                                    de acordo com a situação identificada no planejamento.
+                                </p>
+
+                                <div class="row g-3">
+
+                                    {% for action in selected_priority_actions %}
+
+                                        <div class="col-md-4">
+
+                                            <div class="card border-0 shadow-sm h-100">
+
+                                                <div class="card-body">
+
+                                                    <div class="d-flex align-items-center mb-3">
+
+                                                        <div class="rounded-circle bg-warning bg-opacity-10 p-2 me-3">
+
+                                                            <i class="{{ action.icon|default:'bi bi-flag-fill' }} text-warning fs-5"></i>
+
+                                                        </div>
+
+                                                        <span class="badge bg-warning bg-opacity-10 text-dark">
+                                                            Ação sugerida
+                                                        </span>
+
+                                                    </div>
+
+                                                    <h6 class="fw-bold mb-2">
+                                                        {{ action.title }}
+                                                    </h6>
+
+                                                    <p class="text-muted small mb-0">
+                                                        {{ action.description }}
+                                                    </p>
+
+                                                </div>
+
+                                            </div>
+
+                                        </div>
 
                                     {% endfor %}
 
-                                </ul>
+                                </div>
 
                             </div>
 

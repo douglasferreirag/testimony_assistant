@@ -1,3 +1,4 @@
+
 import logging
 import random
 
@@ -29,6 +30,19 @@ logger = logging.getLogger(__name__)
 
 
 # ==================================
+# LIMITES DE EXIBIÇÃO
+# ==================================
+
+MAX_MONTHLY_OPPORTUNITIES = 2
+
+MAX_MONTHLY_RECOMMENDATIONS = 2
+
+MAX_CONTINGENCY_STRATEGIES = 3
+
+MAX_PRIORITY_ACTIONS = 3
+
+
+# ==================================
 # FUNÇÃO AUXILIAR
 # CONVERTER MINUTOS EM HH:MM
 # ==================================
@@ -48,32 +62,58 @@ def format_minutes(total_minutes):
 
 # ==================================
 # FUNÇÃO AUXILIAR
-# SELECIONAR OPORTUNIDADES
+# RECUPERAR DADOS DO ESTRATEGISTA
 # ==================================
 
-def select_monthly_opportunities(ai_results, limit=2):
+def get_monthly_strategy(ai_results):
 
-    """
-    Seleciona aleatoriamente até duas oportunidades ministeriais.
+    if not isinstance(ai_results, dict):
 
-    Responsabilidades:
-
-    - Recuperar oportunidades normalizadas pelo presenter.
-    - Descartar itens inválidos.
-    - Evitar oportunidades sem descrição.
-    - Selecionar no máximo duas oportunidades.
-    - Adaptar os dados para apresentação no template.
-
-    """
+        return {}
 
     strategy = ai_results.get(
         'strategy',
         {}
     )
 
+    if isinstance(strategy, list):
+
+        if not strategy:
+
+            return {}
+
+        strategy = strategy[0]
+
     if not isinstance(strategy, dict):
 
-        return []
+        return {}
+
+    return strategy
+
+
+# ==================================
+# FUNÇÃO AUXILIAR
+# SELECIONAR OPORTUNIDADES
+# ==================================
+
+def select_monthly_opportunities(
+    ai_results,
+    limit=MAX_MONTHLY_OPPORTUNITIES
+):
+
+    """
+    Seleciona aleatoriamente oportunidades ministeriais.
+
+    Responsabilidades:
+
+    - Recuperar oportunidades normalizadas pelo presenter.
+    - Descartar itens inválidos.
+    - Evitar oportunidades sem descrição.
+    - Selecionar até o limite estabelecido.
+    - Adaptar os dados para apresentação no template.
+    """
+
+    strategy = get_monthly_strategy(ai_results)
 
     opportunities = strategy.get(
         'opportunities',
@@ -83,8 +123,6 @@ def select_monthly_opportunities(ai_results, limit=2):
     if not isinstance(opportunities, list):
 
         return []
-
-    # Mantém somente oportunidades válidas.
 
     valid_opportunities = [
 
@@ -104,14 +142,10 @@ def select_monthly_opportunities(ai_results, limit=2):
 
         return []
 
-    # Seleciona aleatoriamente até o limite estabelecido.
-
     selected = random.sample(
         valid_opportunities,
         k=min(limit, len(valid_opportunities))
     )
-
-    # Adapta os dados para o template.
 
     selected_opportunities = []
 
@@ -142,31 +176,18 @@ def select_monthly_opportunities(ai_results, limit=2):
 # MINISTERIAIS
 # ==================================
 
-def select_monthly_recommendations(ai_results, limit=2):
+def select_monthly_recommendations(
+    ai_results,
+    limit=MAX_MONTHLY_RECOMMENDATIONS
+):
 
     """
-    Seleciona aleatoriamente duas recomendações ministeriais.
-
-    Responsabilidades:
-
-    - Recuperar as recomendações do estrategista.
-    - Descartar itens inválidos.
-    - Evitar recomendações incompletas.
-    - Selecionar aleatoriamente até duas recomendações.
-    - Adaptar os dados para apresentação em cards.
+    Seleciona aleatoriamente recomendações ministeriais.
 
     A seleção acontece na view, não no agente de IA.
-
     """
 
-    strategy = ai_results.get(
-        'strategy',
-        {}
-    )
-
-    if not isinstance(strategy, dict):
-
-        return []
+    strategy = get_monthly_strategy(ai_results)
 
     recommendations = strategy.get(
         'ministry_recommendations',
@@ -202,14 +223,9 @@ def select_monthly_recommendations(ai_results, limit=2):
             'medium'
         )
 
-        # Recomendações sem conteúdo essencial
-        # não devem aparecer no template.
-
         if not area or not recommendation_text or not reason:
 
             continue
-
-        # Normaliza a prioridade.
 
         priority = str(priority).lower().strip()
 
@@ -248,19 +264,19 @@ def select_monthly_recommendations(ai_results, limit=2):
 
     selected_recommendations = []
 
+    priority_labels = {
+
+        'high': 'Alta',
+
+        'medium': 'Média',
+
+        'low': 'Baixa'
+
+    }
+
     for recommendation in selected:
 
         priority = recommendation['priority']
-
-        priority_labels = {
-
-            'high': 'Alta',
-
-            'medium': 'Média',
-
-            'low': 'Baixa'
-
-        }
 
         selected_recommendations.append({
 
@@ -279,6 +295,127 @@ def select_monthly_recommendations(ai_results, limit=2):
         })
 
     return selected_recommendations
+
+
+# ==================================
+# FUNÇÃO AUXILIAR
+# SELECIONAR CARDS DINÂMICOS
+# ==================================
+
+def select_monthly_dynamic_cards(
+    ai_results,
+    field,
+    limit=3,
+    icon='bi bi-lightbulb-fill',
+    fallback_title='Recomendação'
+):
+
+    """
+    Seleciona cards dinâmicos produzidos pelo estrategista.
+
+    Estrutura esperada:
+
+    [
+        {
+            'title': 'Título da recomendação',
+            'description': 'Descrição da recomendação.'
+        }
+    ]
+
+    Responsabilidades:
+
+    - Recuperar a lista produzida pelo estrategista.
+    - Validar título e descrição.
+    - Descartar itens incompletos.
+    - Evitar cards duplicados.
+    - Selecionar aleatoriamente até o limite.
+    - Adicionar ícone para apresentação no template.
+    """
+
+    strategy = get_monthly_strategy(ai_results)
+
+    items = strategy.get(
+        field,
+        []
+    )
+
+    if not isinstance(items, list):
+
+        return []
+
+    # ==================================
+    # VALIDAÇÃO DOS CARDS
+    # ==================================
+
+    valid_items = []
+
+    seen_items = set()
+
+    for item in items:
+
+        if not isinstance(item, dict):
+
+            continue
+
+        title = item.get('title')
+
+        description = item.get('description')
+
+        if not isinstance(title, str):
+
+            continue
+
+        if not isinstance(description, str):
+
+            continue
+
+        title = title.strip()
+
+        description = description.strip()
+
+        if not title or not description:
+
+            continue
+
+        # ==================================
+        # EVITAR DUPLICIDADES
+        # ==================================
+
+        unique_key = (
+            title.casefold(),
+            description.casefold()
+        )
+
+        if unique_key in seen_items:
+
+            continue
+
+        seen_items.add(unique_key)
+
+        valid_items.append({
+
+            'title': title,
+
+            'description': description,
+
+            'icon': icon
+
+        })
+
+    if not valid_items:
+
+        return []
+
+    # ==================================
+    # SELEÇÃO ALEATÓRIA
+    # ==================================
+
+    selected = random.sample(
+        valid_items,
+        k=min(limit, len(valid_items))
+    )
+
+    return selected
 
 
 # ==================================
@@ -368,6 +505,18 @@ def planner_of_monthly_hours(request):
     # ==================================
 
     selected_recommendations = []
+
+    # ==================================
+    # ESTRATÉGIAS PARA IMPREVISTOS
+    # ==================================
+
+    selected_contingency_strategies = []
+
+    # ==================================
+    # AÇÕES PRIORITÁRIAS
+    # ==================================
+
+    selected_priority_actions = []
 
     errors = []
 
@@ -856,7 +1005,7 @@ def planner_of_monthly_hours(request):
 
                 selected_opportunities = select_monthly_opportunities(
                     ai_results,
-                    limit=2
+                    limit=MAX_MONTHLY_OPPORTUNITIES
                 )
 
                 logger.info(
@@ -866,17 +1015,69 @@ def planner_of_monthly_hours(request):
 
                 # ==================================
                 # SELEÇÃO DAS RECOMENDAÇÕES
+                # MINISTERIAIS
                 # ==================================
 
                 selected_recommendations = select_monthly_recommendations(
                     ai_results,
-                    limit=2
+                    limit=MAX_MONTHLY_RECOMMENDATIONS
                 )
 
                 logger.info(
                     'Seleção de recomendações ministeriais concluída: '
                     '%s selecionadas.',
                     len(selected_recommendations)
+                )
+
+                # ==================================
+                # SELEÇÃO DAS ESTRATÉGIAS
+                # PARA IMPREVISTOS
+                # ==================================
+
+                selected_contingency_strategies = (
+                    select_monthly_dynamic_cards(
+
+                        ai_results=ai_results,
+
+                        field='contingency_strategies',
+
+                        limit=MAX_CONTINGENCY_STRATEGIES,
+
+                        icon='bi bi-calendar2-check-fill',
+
+                        fallback_title='Estratégia para imprevistos'
+
+                    )
+                )
+
+                logger.info(
+                    'Estratégias para imprevistos selecionadas: %s.',
+                    len(selected_contingency_strategies)
+                )
+
+                # ==================================
+                # SELEÇÃO DAS AÇÕES PRIORITÁRIAS
+                # ==================================
+
+                selected_priority_actions = (
+                    select_monthly_dynamic_cards(
+
+                        ai_results=ai_results,
+
+                        field='priority_actions',
+
+                        limit=MAX_PRIORITY_ACTIONS,
+
+                        icon='bi bi-flag-fill',
+
+                        fallback_title='Ação prioritária'
+
+                    )
+                )
+
+                logger.info(
+                    'Ações prioritárias selecionadas: %s.',
+                    len(selected_priority_actions)
                 )
 
                 # ==================================
@@ -915,6 +1116,10 @@ def planner_of_monthly_hours(request):
                 selected_opportunities = []
 
                 selected_recommendations = []
+
+                selected_contingency_strategies = []
+
+                selected_priority_actions = []
 
     # ==================================
     # CONTEXTO DO TEMPLATE
@@ -1003,10 +1208,26 @@ def planner_of_monthly_hours(request):
         'selected_opportunities': selected_opportunities,
 
         # ----------------------------------
-        # RECOMENDAÇÕES SELECIONADAS
+        # RECOMENDAÇÕES MINISTERIAIS
         # ----------------------------------
 
         'selected_recommendations': selected_recommendations,
+
+        # ----------------------------------
+        # ESTRATÉGIAS PARA IMPREVISTOS
+        # ----------------------------------
+
+        'selected_contingency_strategies': (
+            selected_contingency_strategies
+        ),
+
+        # ----------------------------------
+        # AÇÕES PRIORITÁRIAS
+        # ----------------------------------
+
+        'selected_priority_actions': (
+            selected_priority_actions
+        ),
 
         # ----------------------------------
         # RESULTADOS ORIGINAIS PARA DEPURAÇÃO

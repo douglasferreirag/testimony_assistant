@@ -1,4 +1,3 @@
-
 import json
 import logging
 
@@ -51,16 +50,24 @@ MINISTRY_CATEGORIES = [
 # CONFIGURAÇÃO DAS RECOMENDAÇÕES
 # ==================================================
 
-# Quantidade de recomendações candidatas
-# que o Gemini deverá gerar.
-
 MIN_RECOMMENDATIONS = 4
 MAX_RECOMMENDATIONS = 6
 
-# Quantidade de recomendações que serão
-# exibidas pelo sistema.
-
 DISPLAY_RECOMMENDATIONS = 2
+
+
+# ==================================================
+# CONFIGURAÇÃO DAS ESTRATÉGIAS DINÂMICAS
+# ==================================================
+
+MIN_CONTINGENCY_STRATEGIES = 5
+MAX_CONTINGENCY_STRATEGIES = 8
+
+MIN_PRIORITY_ACTIONS = 5
+MAX_PRIORITY_ACTIONS = 8
+
+DISPLAY_CONTINGENCY_STRATEGIES = 3
+DISPLAY_PRIORITY_ACTIONS = 3
 
 
 # ==================================================
@@ -159,24 +166,6 @@ respeitando as circunstâncias individuais.
 
 def _validate_recommendations(recommendations):
 
-    """
-    Normaliza as recomendações ministeriais.
-
-    Responsabilidades:
-
-    - Validar a estrutura dos dados.
-    - Normalizar os textos.
-    - Validar prioridades.
-    - Eliminar recomendações duplicadas.
-    - Preservar recomendações diferentes
-      de uma mesma categoria.
-
-    O agente entrega recomendações candidatas.
-
-    A seleção de exatamente duas recomendações
-    será responsabilidade da view.
-    """
-
     if not isinstance(recommendations, list):
         return []
 
@@ -219,11 +208,8 @@ def _validate_recommendations(recommendations):
             priority = 'medium'
 
         area = area.strip()
-
         recommendation = recommendation.strip()
-
         reason = reason.strip()
-
         priority = priority.lower().strip()
 
         if not area or not recommendation:
@@ -231,10 +217,6 @@ def _validate_recommendations(recommendations):
 
         if priority not in ['high', 'medium', 'low']:
             priority = 'medium'
-
-        # ------------------------------------------
-        # ELIMINAR DUPLICIDADES
-        # ------------------------------------------
 
         unique_key = (
             area.lower(),
@@ -249,11 +231,8 @@ def _validate_recommendations(recommendations):
         validated.append({
 
             'area': area,
-
             'recommendation': recommendation,
-
             'reason': reason,
-
             'priority': priority
 
         })
@@ -266,13 +245,6 @@ def _validate_recommendations(recommendations):
 # ==================================================
 
 def _validate_opportunities(opportunities):
-
-    """
-    Normaliza as oportunidades identificadas.
-
-    Cada oportunidade deve possuir uma categoria
-    e uma descrição objetiva.
-    """
 
     if not isinstance(opportunities, list):
         return []
@@ -300,7 +272,6 @@ def _validate_opportunities(opportunities):
             continue
 
         area = area.strip()
-
         description = description.strip()
 
         if not area or not description:
@@ -319,10 +290,86 @@ def _validate_opportunities(opportunities):
         validated.append({
 
             'area': area,
-
             'description': description
 
         })
+
+    return validated
+
+
+# ==================================================
+# NORMALIZAÇÃO DAS ESTRATÉGIAS DINÂMICAS
+# ==================================================
+
+def _validate_dynamic_cards(items, category):
+
+    """
+    Normaliza listas de recomendações destinadas
+    aos cards de estratégias e ações prioritárias.
+
+    Estrutura esperada:
+
+    {
+        "title": "Título da recomendação",
+        "description": "Descrição da recomendação"
+    }
+
+    Elimina duplicidades e valida os campos.
+    """
+
+    if not isinstance(items, list):
+        return []
+
+    validated = []
+
+    seen = set()
+
+    for item in items:
+
+        if not isinstance(item, dict):
+            continue
+
+        title = item.get('title', '')
+
+        description = item.get(
+            'description',
+            ''
+        )
+
+        if not isinstance(title, str):
+            continue
+
+        if not isinstance(description, str):
+            continue
+
+        title = title.strip()
+        description = description.strip()
+
+        if not title or not description:
+            continue
+
+        unique_key = (
+            title.lower(),
+            description.lower()
+        )
+
+        if unique_key in seen:
+            continue
+
+        seen.add(unique_key)
+
+        validated.append({
+
+            'title': title,
+            'description': description
+
+        })
+
+    logger.info(
+        '%s: %s itens válidos.',
+        category,
+        len(validated)
+    )
 
     return validated
 
@@ -337,12 +384,6 @@ def _generate_missing_recommendations(
     analysis_data
 ):
 
-    """
-    Solicita uma nova geração de recomendações
-    caso a primeira resposta não contenha
-    recomendações ministeriais válidas.
-    """
-
     logger.warning(
         'Solicitando geração complementar de recomendações ministeriais.'
     )
@@ -352,8 +393,8 @@ def _generate_missing_recommendations(
     Você é um consultor estratégico especializado
     na organização do ministério de pregação.
 
-    Sua tarefa é identificar recomendações práticas
-    e diversificadas para o cenário apresentado.
+    Identifique recomendações práticas,
+    diversificadas e contextualizadas.
 
     DADOS DO PLANEJAMENTO:
 
@@ -364,7 +405,7 @@ def _generate_missing_recommendations(
         default=str
     )}
 
-    CATEGORIAS QUE DEVEM SER CONSIDERADAS:
+    Considere as oito categorias ministeriais:
 
     1. Cartas.
     2. Telefone.
@@ -375,17 +416,7 @@ def _generate_missing_recommendations(
     7. Revistas.
     8. Testemunho de rua.
 
-    IDENTIFIQUE RECOMENDAÇÕES PERTINENTES.
-
-    Procure gerar entre 4 e 6 recomendações
-    diferentes e relevantes.
-
-    O sistema exibirá somente duas recomendações
-    selecionadas aleatoriamente entre as recomendações
-    válidas geradas nesta estratégia.
-
-    Portanto, apresente alternativas diversificadas,
-    sem repetir a mesma orientação com outras palavras.
+    Gere entre 4 e 6 recomendações diferentes.
 
     REGRAS:
 
@@ -394,16 +425,13 @@ def _generate_missing_recommendations(
     - Não invente contatos existentes.
     - Não presuma disponibilidade de outras pessoas.
     - Não considere todas as modalidades obrigatórias.
-    - Não apresente uma modalidade como atividade
-      já realizada quando ela não foi informada.
-    - Quando não houver confirmação de disponibilidade,
-      apresente a atividade como possibilidade a avaliar.
     - Considere as circunstâncias individuais.
     - Evite recomendações genéricas.
     - Não apresente cobranças ou julgamentos.
     - Não transforme recomendações em metas obrigatórias.
+    - Não repita orientações com palavras diferentes.
 
-    Cada recomendação deve conter:
+    Cada recomendação deverá conter:
 
     area:
         Nome da modalidade ou atividade ministerial.
@@ -417,9 +445,7 @@ def _generate_missing_recommendations(
     priority:
         high, medium ou low.
 
-    FORMATO:
-
-    Retorne exclusivamente JSON válido:
+    Retorne exclusivamente JSON:
 
     {{
         "ministry_recommendations": [
@@ -431,8 +457,6 @@ def _generate_missing_recommendations(
             }}
         ]
     }}
-
-    Retorne somente JSON.
     """
 
     response = client.models.generate_content(
@@ -443,7 +467,7 @@ def _generate_missing_recommendations(
 
         config=types.GenerateContentConfig(
 
-            temperature=0.5,
+            temperature=0.7,
 
             response_mime_type='application/json'
 
@@ -470,6 +494,149 @@ def _generate_missing_recommendations(
 
 
 # ==================================================
+# GERAÇÃO COMPLEMENTAR DE CARDS DINÂMICOS
+# ==================================================
+
+def _generate_missing_dynamic_cards(
+    client,
+    model,
+    analysis_data,
+    category,
+    minimum,
+    maximum
+):
+
+    """
+    Gera alternativas adicionais quando o Gemini
+    retorna poucas estratégias ou ações prioritárias.
+
+    Cada categoria recebe uma solicitação específica.
+    """
+
+    if category == 'contingency_strategies':
+
+        category_description = """
+
+        ESTRATÉGIAS PARA IMPREVISTOS
+
+        Gere alternativas para situações em que
+        acontecimentos inesperados dificultem
+        a realização das atividades planejadas.
+
+        Considere:
+
+        - Modalidades flexíveis.
+        - Cartas e mensagens.
+        - Pequenos intervalos disponíveis.
+        - Reorganização da rotina.
+        - Alternativas para dias movimentados.
+        - Flexibilidade de horários.
+        - Participação com outros irmãos, quando possível.
+
+        As sugestões devem ser práticas e diferentes.
+        """
+
+    else:
+
+        category_description = """
+
+        AÇÕES PRIORITÁRIAS
+
+        Gere ações que mereçam atenção especial
+        durante o planejamento mensal.
+
+        Considere:
+
+        - Regularidade no ministério.
+        - Continuidade de estudos bíblicos existentes.
+        - Acompanhamento de revisitas informadas.
+        - Organização das horas restantes.
+        - Aproveitamento das oportunidades identificadas.
+        - Equilíbrio entre atividades e descanso.
+        - Acompanhamento do progresso mensal.
+
+        As sugestões devem ser práticas e diferentes.
+        """
+
+    prompt = f"""
+
+    Você é um consultor estratégico ministerial.
+
+    CONTEXTO DO PLANEJAMENTO:
+
+    {json.dumps(
+        analysis_data,
+        ensure_ascii=False,
+        indent=4,
+        default=str
+    )}
+
+    {category_description}
+
+    Gere entre {minimum} e {maximum} sugestões candidatas.
+
+    REGRAS:
+
+    - Utilize os dados reais fornecidos.
+    - Não invente informações.
+    - Não repita sugestões.
+    - Não utilize títulos genéricos.
+    - Não transforme sugestões em obrigações.
+    - Evite cobranças e julgamentos.
+    - Considere as circunstâncias individuais.
+    - Utilize linguagem positiva e respeitosa.
+
+    Cada sugestão deve conter:
+
+    title:
+        Título curto e específico.
+
+    description:
+        Descrição prática e contextualizada.
+
+    Retorne exclusivamente JSON:
+
+    {{
+        "{category}": [
+            {{
+                "title": "Título da sugestão",
+                "description": "Descrição da sugestão."
+            }}
+        ]
+    }}
+    """
+
+    response = client.models.generate_content(
+
+        model=model,
+
+        contents=prompt,
+
+        config=types.GenerateContentConfig(
+
+            temperature=0.8,
+
+            response_mime_type='application/json'
+
+        )
+
+    )
+
+    if not response.text:
+        return []
+
+    result = json.loads(response.text)
+
+    if not isinstance(result, dict):
+        return []
+
+    return _validate_dynamic_cards(
+        result.get(category, []),
+        category
+    )
+
+
+# ==================================================
 # PLANNING STRATEGIST AGENT
 # ==================================================
 
@@ -484,12 +651,11 @@ def generate_monthly_strategy(analysis_data):
     - Identificar oportunidades.
     - Desenvolver estratégias.
     - Gerar recomendações ministeriais diversificadas.
-    - Propor alternativas para imprevistos.
-    - Identificar ações prioritárias.
+    - Gerar estratégias dinâmicas para imprevistos.
+    - Gerar ações prioritárias contextualizadas.
     - Explorar as oito modalidades de pregação.
     - Avaliar a situação das horas.
     - Orientar a distribuição equilibrada das horas.
-    - Avaliar oportunidades de descanso e flexibilidade.
 
     Django fornece os dados quantitativos.
 
@@ -499,13 +665,6 @@ def generate_monthly_strategy(analysis_data):
     Não realiza cálculos quantitativos.
     Não distribui horas por dia.
     Não cria programação diária.
-
-    RECOMENDAÇÕES:
-
-    O agente gera de 4 a 6 recomendações candidatas.
-
-    A view seleciona exatamente duas recomendações
-    para apresentação nos cards de cada planejamento.
     """
 
     client = _get_gemini_client()
@@ -822,10 +981,8 @@ def generate_monthly_strategy(analysis_data):
     9. RECOMENDAÇÕES MINISTERIAIS
     ==================================================
 
-    ESTA É UMA RESPONSABILIDADE IMPORTANTE.
-
     Gere entre 4 e 6 recomendações ministeriais
-    candidatas, sempre que existirem possibilidades
+    candidatas, quando existirem possibilidades
     razoáveis no cenário apresentado.
 
     O SISTEMA EXIBIRÁ EXATAMENTE DUAS
@@ -834,14 +991,10 @@ def generate_monthly_strategy(analysis_data):
     A seleção será realizada aleatoriamente
     pela aplicação Django.
 
-    Portanto, sua responsabilidade é fornecer
-    um conjunto diversificado de recomendações
-    pertinentes ao cenário.
+    Portanto, forneça alternativas diversificadas.
 
     NÃO selecione as duas recomendações que
     serão exibidas.
-
-    NÃO limite sua resposta a duas recomendações.
 
     Cada recomendação deverá conter:
 
@@ -856,32 +1009,144 @@ def generate_monthly_strategy(analysis_data):
     MEDIUM: melhoria importante.
     LOW: oportunidade complementar.
 
-    Considere as oito categorias oficiais.
-
-    Também poderá considerar:
-
-    - Revisitas.
-    - Testemunho informal.
-    - Organização dos horários.
-    - Participação com outros irmãos.
-    - Continuidade das atividades existentes.
-
     Não repita recomendações.
 
-    Não gere várias recomendações praticamente iguais
-    apenas para aumentar a quantidade.
+    Não gere várias recomendações praticamente iguais.
 
     Procure variar as categorias e abordagens.
 
     Não recomende atividades incompatíveis
     com o contexto apresentado.
 
-    Quando não houver confirmação de disponibilidade,
-    formule a recomendação como possibilidade a avaliar.
-
     Não transforme recomendações em obrigações.
 
     Não utilize linguagem de cobrança.
+
+
+    ==================================================
+    10. ESTRATÉGIAS PARA IMPREVISTOS
+    ==================================================
+
+    Gere entre 5 e 8 estratégias candidatas.
+
+    Essas estratégias serão utilizadas em cards
+    independentes na interface.
+
+    O sistema selecionará aleatoriamente
+    até 3 estratégias para exibição.
+
+    OBJETIVO:
+
+    Apresentar alternativas práticas para situações
+    inesperadas que possam interferir na rotina.
+
+    Considere possibilidades como:
+
+    - Utilização de modalidades flexíveis.
+    - Cartas.
+    - Mensagens de texto.
+    - Telefone.
+    - Aproveitamento de pequenos intervalos.
+    - Reorganização dos períodos disponíveis.
+    - Alternativas para dias movimentados.
+    - Flexibilidade de horários.
+    - Participação com outros irmãos, quando possível.
+
+    REGRAS:
+
+    1. Cada estratégia deve abordar uma situação
+       ou alternativa diferente.
+
+    2. Não repita a mesma ideia com títulos diferentes.
+
+    3. Considere o contexto real apresentado.
+
+    4. Não presuma que o publicador possui
+       contatos ou estudantes não informados.
+
+    5. Não apresente atividades como obrigatórias.
+
+    6. Evite recomendações genéricas.
+
+    7. Utilize títulos curtos e objetivos.
+
+    8. A descrição deve explicar como aplicar
+       aquela estratégia na prática.
+
+    9. Varie as abordagens entre diferentes gerações.
+
+    10. Não invente imprevistos específicos.
+
+    FORMATO:
+
+    Cada item deve conter:
+
+    title:
+        Título curto da estratégia.
+
+    description:
+        Descrição prática da alternativa.
+
+
+    ==================================================
+    11. AÇÕES PRIORITÁRIAS
+    ==================================================
+
+    Gere entre 5 e 8 ações prioritárias candidatas.
+
+    O sistema selecionará aleatoriamente
+    até 3 ações para exibição.
+
+    OBJETIVO:
+
+    Identificar atitudes que merecem atenção
+    durante o planejamento mensal.
+
+    Considere:
+
+    - Regularidade no ministério.
+    - Continuidade dos estudos bíblicos existentes.
+    - Acompanhamento das revisitas informadas.
+    - Organização das horas restantes.
+    - Aproveitamento das oportunidades identificadas.
+    - Equilíbrio entre atividades e descanso.
+    - Acompanhamento do progresso mensal.
+    - Exploração de modalidades adequadas ao contexto.
+
+    REGRAS:
+
+    1. Priorize ações realmente pertinentes
+       à situação apresentada.
+
+    2. Não invente estudos ou revisitas.
+
+    3. Não recomende retomar a regularidade
+       quando os dados indicarem participação regular.
+
+    4. Não recomende recuperar horas quando
+       não houver atraso ou necessidade disso.
+
+    5. Não repita a mesma orientação.
+
+    6. Não transforme prioridades em obrigações.
+
+    7. Não utilize linguagem de cobrança.
+
+    8. Evite recomendações genéricas.
+
+    9. Varie as ações entre diferentes gerações.
+
+    10. Considere o equilíbrio ministerial.
+
+    FORMATO:
+
+    Cada item deve conter:
+
+    title:
+        Título curto da ação.
+
+    description:
+        Descrição prática e contextualizada.
 
 
     ==================================================
@@ -994,24 +1259,13 @@ def generate_monthly_strategy(analysis_data):
 
 
     ==================================================
-    REGRA OBRIGATÓRIA PARA OPORTUNIDADES
+    REGRA PARA OPORTUNIDADES
     ==================================================
 
     O campo opportunities deverá apresentar
     oportunidades ministeriais identificadas.
 
-    Considere as categorias:
-
-    - Cartas.
-    - Telefone.
-    - Casa em casa.
-    - Mensagens de texto.
-    - WhatsApp.
-    - Estudos bíblicos.
-    - Revistas.
-    - Testemunho de rua.
-
-    Utilize o seguinte formato para cada oportunidade:
+    Utilize o seguinte formato:
 
     {{
         "area": "Nome da modalidade",
@@ -1024,22 +1278,12 @@ def generate_monthly_strategy(analysis_data):
     Não apresente oportunidades como atividades
     já existentes sem confirmação.
 
-    Diferencie possibilidades de atividades confirmadas.
-
 
     ==================================================
-    REGRA OBRIGATÓRIA PARA RECOMENDAÇÕES
+    REGRA PARA RECOMENDAÇÕES MINISTERIAIS
     ==================================================
 
-    O campo ministry_recommendations
-    deverá conter entre 4 e 6 recomendações candidatas,
-    quando existirem possibilidades razoáveis.
-
-    O sistema exibirá exatamente duas recomendações
-    selecionadas aleatoriamente pela view.
-
-    As recomendações devem ser diversificadas
-    e pertinentes ao contexto.
+    Gere entre 4 e 6 recomendações candidatas.
 
     Cada recomendação deverá apresentar:
 
@@ -1048,10 +1292,49 @@ def generate_monthly_strategy(analysis_data):
     - reason.
     - priority.
 
-    Não repita recomendações.
+    O sistema selecionará duas recomendações.
 
-    Não retorne uma lista vazia quando existirem
-    oportunidades razoáveis de participação ministerial.
+    Não repita orientações.
+
+
+    ==================================================
+    REGRA PARA ESTRATÉGIAS PARA IMPREVISTOS
+    ==================================================
+
+    Gere entre 5 e 8 estratégias candidatas.
+
+    Utilize:
+
+    {{
+        "title": "Título da estratégia",
+        "description": "Descrição prática."
+    }}
+
+    As estratégias devem ser diversificadas,
+    contextualizadas e não repetitivas.
+
+    O sistema selecionará até 3 estratégias.
+
+
+    ==================================================
+    REGRA PARA AÇÕES PRIORITÁRIAS
+    ==================================================
+
+    Gere entre 5 e 8 ações prioritárias candidatas.
+
+    Utilize:
+
+    {{
+        "title": "Título da ação",
+        "description": "Descrição prática."
+    }}
+
+    As ações devem ser pertinentes ao cenário.
+
+    Não recomende ações que contradigam
+    os dados apresentados.
+
+    O sistema selecionará até 3 ações.
 
 
     ==================================================
@@ -1084,7 +1367,7 @@ def generate_monthly_strategy(analysis_data):
     FORMATO DA RESPOSTA
     ==================================================
 
-    Retorne exclusivamente um JSON válido:
+    Retorne exclusivamente JSON válido:
 
     {{
         "agent": "Strategic Ministry Consultant",
@@ -1136,17 +1419,25 @@ def generate_monthly_strategy(analysis_data):
         }},
 
         "contingency_strategies": [
-            "Alternativa para situações de imprevistos."
+            {{
+                "title": "Flexibilidade na rotina",
+                "description": "Alternativa prática para situações inesperadas."
+            }}
         ],
 
         "priority_actions": [
-            "Ação prioritária recomendada."
+            {{
+                "title": "Acompanhamento dos estudos",
+                "description": "Ação prática que merece atenção."
+            }}
         ],
 
         "final_recommendation": "Conclusão estratégica."
     }}
 
     Retorne todos os campos.
+
+    Respeite as quantidades solicitadas.
 
     Não invente informações.
 
@@ -1176,7 +1467,7 @@ def generate_monthly_strategy(analysis_data):
 
                 system_instruction=system_instruction,
 
-                temperature=0.5,
+                temperature=0.8,
 
                 response_mime_type='application/json'
 
@@ -1238,7 +1529,7 @@ def generate_monthly_strategy(analysis_data):
 
 
         # ==================================================
-        # VALIDAÇÃO DAS LISTAS
+        # VALIDAÇÃO DOS TIPOS
         # ==================================================
 
         for field in list_fields:
@@ -1263,7 +1554,7 @@ def generate_monthly_strategy(analysis_data):
 
 
         # ==================================================
-        # VALIDAÇÃO DAS ORIENTAÇÕES DE DISTRIBUIÇÃO
+        # VALIDAÇÃO DA ORIENTAÇÃO DE DISTRIBUIÇÃO
         # ==================================================
 
         if not isinstance(
@@ -1309,7 +1600,7 @@ def generate_monthly_strategy(analysis_data):
 
 
         # ==================================================
-        # VALIDAÇÃO DAS RECOMENDAÇÕES
+        # VALIDAÇÃO DAS RECOMENDAÇÕES MINISTERIAIS
         # ==================================================
 
         validated_recommendations = _validate_recommendations(
@@ -1323,14 +1614,13 @@ def generate_monthly_strategy(analysis_data):
 
 
         # ==================================================
-        # SEGUNDA TENTATIVA
+        # COMPLEMENTAÇÃO DAS RECOMENDAÇÕES MINISTERIAIS
         # ==================================================
 
         if len(validated_recommendations) < MIN_RECOMMENDATIONS:
 
             logger.warning(
-                'Quantidade insuficiente de recomendações válidas. '
-                'Iniciando geração complementar.'
+                'Quantidade insuficiente de recomendações ministeriais.'
             )
 
             additional_recommendations = (
@@ -1348,34 +1638,98 @@ def generate_monthly_strategy(analysis_data):
                 )
             )
 
+        result['ministry_recommendations'] = (
+            validated_recommendations[:MAX_RECOMMENDATIONS]
+        )
+
+
+        # ==================================================
+        # VALIDAÇÃO DAS ESTRATÉGIAS PARA IMPREVISTOS
+        # ==================================================
+
+        validated_contingency = _validate_dynamic_cards(
+            result['contingency_strategies'],
+            'Estratégias para imprevistos'
+        )
+
+        if len(validated_contingency) < MIN_CONTINGENCY_STRATEGIES:
+
+            logger.warning(
+                'Quantidade insuficiente de estratégias para imprevistos.'
+            )
+
+            additional_contingency = (
+                _generate_missing_dynamic_cards(
+                    client,
+                    model,
+                    analysis_data,
+                    'contingency_strategies',
+                    MIN_CONTINGENCY_STRATEGIES,
+                    MAX_CONTINGENCY_STRATEGIES
+                )
+            )
+
+            validated_contingency = _validate_dynamic_cards(
+                validated_contingency + additional_contingency,
+                'Estratégias para imprevistos'
+            )
+
+        result['contingency_strategies'] = (
+            validated_contingency[:MAX_CONTINGENCY_STRATEGIES]
+        )
+
+
+        # ==================================================
+        # VALIDAÇÃO DAS AÇÕES PRIORITÁRIAS
+        # ==================================================
+
+        validated_priority = _validate_dynamic_cards(
+            result['priority_actions'],
+            'Ações prioritárias'
+        )
+
+        if len(validated_priority) < MIN_PRIORITY_ACTIONS:
+
+            logger.warning(
+                'Quantidade insuficiente de ações prioritárias.'
+            )
+
+            additional_priority = (
+                _generate_missing_dynamic_cards(
+                    client,
+                    model,
+                    analysis_data,
+                    'priority_actions',
+                    MIN_PRIORITY_ACTIONS,
+                    MAX_PRIORITY_ACTIONS
+                )
+            )
+
+            validated_priority = _validate_dynamic_cards(
+                validated_priority + additional_priority,
+                'Ações prioritárias'
+            )
+
+        result['priority_actions'] = (
+            validated_priority[:MAX_PRIORITY_ACTIONS]
+        )
+
 
         # ==================================================
         # RESULTADO FINAL
         # ==================================================
 
-        result['ministry_recommendations'] = (
-            validated_recommendations
-        )
-
-
-        # ==================================================
-        # LOG
-        # ==================================================
-
         logger.info(
             '%s executado com sucesso. '
-            'Recomendações candidatas: %s. '
-            'Recomendações exibidas: %s. '
-            'Oportunidades: %s. '
-            'Orientação de distribuição: %s.',
+            'Recomendações: %s. '
+            'Estratégias para imprevistos: %s. '
+            'Ações prioritárias: %s. '
+            'Oportunidades: %s.',
             AGENT_NAME,
-            len(validated_recommendations),
-            min(
-                DISPLAY_RECOMMENDATIONS,
-                len(validated_recommendations)
-            ),
-            len(result['opportunities']),
-            bool(result['distribution_guidance'])
+            len(result['ministry_recommendations']),
+            len(result['contingency_strategies']),
+            len(result['priority_actions']),
+            len(result['opportunities'])
         )
 
         return result
