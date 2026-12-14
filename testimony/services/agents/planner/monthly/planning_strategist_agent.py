@@ -1,4 +1,3 @@
-
 import json
 import logging
 
@@ -22,10 +21,12 @@ Agente especializado em consultoria estratégica
 para organização do ministério de pregação.
 
 Analisa o contexto ministerial, identifica oportunidades,
-desenvolve estratégias e propõe recomendações práticas,
-considerando diferentes modalidades de pregação,
-estudos bíblicos, disponibilidade
-e circunstâncias individuais.
+desenvolve estratégias e orienta a distribuição
+equilibrada das horas ao longo do mês.
+
+Considera diferentes modalidades de pregação,
+estudos bíblicos, disponibilidade,
+circunstâncias individuais, flexibilidade e descanso.
 """
 
 
@@ -316,7 +317,8 @@ def _generate_missing_recommendations(
     As recomendações devem ser práticas,
     respeitosas e realistas.
 
-    Retorne entre 3 e 6 recomendações pertinentes.
+    Retorne entre 3 e 6 recomendações pertinentes,
+    quando existirem oportunidades razoáveis.
 
     FORMATO:
 
@@ -388,15 +390,17 @@ def generate_monthly_strategy(analysis_data):
     - Propor alternativas para imprevistos.
     - Identificar ações prioritárias.
     - Explorar as oito modalidades de pregação.
-    - Identificar possibilidades de participação
-      no ministério.
+    - Avaliar a situação das horas.
+    - Orientar a distribuição equilibrada das horas.
+    - Avaliar oportunidades de descanso e flexibilidade.
 
     Django fornece os dados quantitativos.
 
     Gemini interpreta as informações e desenvolve
     a estratégia ministerial.
 
-    Não cria objetivos intermediários.
+    Não realiza cálculos quantitativos.
+    Não distribui horas por dia.
     Não cria programação diária.
     """
 
@@ -439,13 +443,13 @@ def generate_monthly_strategy(analysis_data):
     Sua função é definir a melhor abordagem estratégica
     para o cenário apresentado.
 
-    A identificação de oportunidades e a geração
-    de recomendações ministeriais são responsabilidades
-    obrigatórias deste agente.
+    Você também deverá orientar o próximo agente
+    sobre a melhor maneira de distribuir as horas
+    restantes ao longo do mês.
+
+    Não distribua as horas diretamente.
 
     Não estabeleça objetivos intermediários.
-
-    Não desenvolva programação diária.
 
 
     ==================================================
@@ -463,12 +467,20 @@ def generate_monthly_strategy(analysis_data):
     - Ritmo necessário.
     - Atividades informadas.
     - Circunstâncias disponíveis.
+    - Situação atual em relação à meta.
 
     Utilize os valores quantitativos fornecidos.
 
     Não invente informações.
 
     Não recalcule ou altere os indicadores oficiais.
+
+    Considere se o publicador está:
+
+    - Em situação confortável em relação à meta.
+    - Com um pequeno atraso.
+    - Com um atraso que exige maior organização.
+    - Em situação que exige atenção especial.
 
 
     ==================================================
@@ -609,7 +621,75 @@ def generate_monthly_strategy(analysis_data):
 
 
     ==================================================
-    6. FLEXIBILIDADE
+    6. DISTRIBUIÇÃO ESTRATÉGICA DE HORAS
+    ==================================================
+
+    Esta seção orientará o agente distribuidor de horas.
+
+    Avalie o contexto quantitativo e defina
+    a abordagem estratégica mais adequada.
+
+    CONSIDERE:
+
+    - Quantidade de horas restantes.
+    - Quantidade de dias disponíveis.
+    - Ritmo necessário para alcançar a meta.
+    - Situação atual em relação à meta.
+    - Possibilidade de distribuir as horas
+      de maneira variável.
+    - Necessidade de preservar flexibilidade.
+    - Possibilidade de deixar dias livres.
+    - Existência de margem para imprevistos.
+
+    REGRAS PARA DESCANSO:
+
+    O descanso NÃO deve ser distribuído automaticamente.
+
+    Quando o publicador estiver em uma situação confortável
+    em relação à meta, considere a possibilidade
+    de reservar alguns dias para descanso.
+
+    Quando estiver com pequeno atraso,
+    avalie se ainda existe margem para dias livres.
+
+    Quando houver atraso significativo,
+    recomende uma distribuição que aproveite melhor
+    os dias disponíveis.
+
+    Não recomende descanso excessivo
+    quando isso tornar o cumprimento da meta
+    desnecessariamente difícil.
+
+    Entretanto, não elimine completamente
+    a possibilidade de descanso apenas porque
+    existe atraso.
+
+    O descanso deve ser avaliado conforme
+    a realidade apresentada.
+
+    Não considere que todos os dias precisam
+    obrigatoriamente possuir horas planejadas.
+
+    Não exija a mesma quantidade de horas
+    em todos os dias.
+
+    A distribuição deverá ser equilibrada,
+    adaptável e realista.
+
+    IMPORTANTE:
+
+    Você não deverá determinar a quantidade exata
+    de horas de cada dia.
+
+    Essa responsabilidade pertence ao distribuidor.
+
+    Sua responsabilidade é fornecer a orientação
+    estratégica que permitirá ao distribuidor
+    tomar decisões coerentes.
+
+
+    ==================================================
+    7. FLEXIBILIDADE
     ==================================================
 
     Considere possíveis imprevistos.
@@ -622,9 +702,15 @@ def generate_monthly_strategy(analysis_data):
     Considere modalidades alternativas
     quando alguma atividade não puder ser realizada.
 
+    Oriente o distribuidor a preservar
+    uma margem de flexibilidade sempre que possível.
+
+    A flexibilidade deverá ser proporcional
+    à situação das horas restantes.
+
 
     ==================================================
-    7. CUMPRIMENTO DA META
+    8. CUMPRIMENTO DA META
     ==================================================
 
     Considere a meta mensal como um dos elementos
@@ -648,7 +734,7 @@ def generate_monthly_strategy(analysis_data):
 
 
     ==================================================
-    8. RECOMENDAÇÕES MINISTERIAIS
+    9. RECOMENDAÇÕES MINISTERIAIS
     ==================================================
 
     Apresente entre 3 e 6 recomendações pertinentes,
@@ -687,18 +773,11 @@ def generate_monthly_strategy(analysis_data):
 
     Utilize os cálculos fornecidos pelo Django.
 
-    Não altere os dados quantitativos originais.
-
     Não estabeleça objetivos intermediários.
 
-    Não distribua horas entre etapas.
+    Não distribua horas entre dias.
 
     Não crie programação diária.
-
-    A distribuição diária pertence ao agente distribuidor.
-
-    A avaliação formal da programação pertence
-    ao agente avaliador.
 
     Não invente informações.
 
@@ -707,6 +786,11 @@ def generate_monthly_strategy(analysis_data):
 
     Sua função é oferecer uma visão estratégica
     complementar aos demais agentes.
+
+    A distribuição diária pertence ao agente distribuidor.
+
+    A avaliação formal da programação pertence
+    ao agente avaliador.
 
 
     ==================================================
@@ -780,7 +864,13 @@ def generate_monthly_strategy(analysis_data):
 
     11. Identifique ações prioritárias.
 
-    12. Apresente uma recomendação final.
+    12. Avalie a situação das horas e oriente
+        a estratégia de distribuição.
+
+    13. Considere a possibilidade de descanso
+        conforme a situação apresentada.
+
+    14. Apresente uma recomendação final.
 
 
     ==================================================
@@ -832,6 +922,32 @@ def generate_monthly_strategy(analysis_data):
 
 
     ==================================================
+    REGRA PARA ORIENTAÇÃO DO DISTRIBUIDOR
+    ==================================================
+
+    O campo distribution_guidance deverá orientar
+    o agente responsável pela distribuição das horas.
+
+    Deve apresentar:
+
+    - Estratégia de distribuição recomendada.
+    - Avaliação da necessidade de descanso.
+    - Nível de flexibilidade possível.
+    - Orientação para evitar sobrecarga.
+    - Considerações sobre imprevistos.
+
+    Não informe horas exatas por dia.
+
+    Não crie calendário.
+
+    Não determine dias específicos de descanso.
+
+    Não invente dados quantitativos.
+
+    Utilize a situação real apresentada pelo Django.
+
+
+    ==================================================
     FORMATO DA RESPOSTA
     ==================================================
 
@@ -859,6 +975,14 @@ def generate_monthly_strategy(analysis_data):
                 "priority": "medium"
             }}
         ],
+
+        "distribution_guidance": {{
+            "distribution_strategy": "Orientação sobre a distribuição das horas.",
+            "rest_recommendation": "Orientação sobre a possibilidade de descanso.",
+            "flexibility_level": "high, medium ou low",
+            "workload_guidance": "Orientação sobre equilíbrio e prevenção de sobrecarga.",
+            "contingency_guidance": "Orientação para imprevistos."
+        }},
 
         "contingency_strategies": [
             "Alternativa para situações de imprevistos."
@@ -934,6 +1058,7 @@ def generate_monthly_strategy(analysis_data):
             'strategic_analysis',
             'opportunities',
             'ministry_recommendations',
+            'distribution_guidance',
             'contingency_strategies',
             'priority_actions',
             'final_recommendation'
@@ -953,7 +1078,11 @@ def generate_monthly_strategy(analysis_data):
                 result[field] = (
                     []
                     if field in list_fields
-                    else ''
+                    else (
+                        {}
+                        if field == 'distribution_guidance'
+                        else ''
+                    )
                 )
 
 
@@ -980,6 +1109,52 @@ def generate_monthly_strategy(analysis_data):
         result['opportunities'] = _validate_opportunities(
             result['opportunities']
         )
+
+
+        # ==================================================
+        # VALIDAÇÃO DAS ORIENTAÇÕES DE DISTRIBUIÇÃO
+        # ==================================================
+
+        if not isinstance(
+            result['distribution_guidance'],
+            dict
+        ):
+
+            result['distribution_guidance'] = {}
+
+        distribution_guidance = result['distribution_guidance']
+
+        guidance_fields = [
+            'distribution_strategy',
+            'rest_recommendation',
+            'flexibility_level',
+            'workload_guidance',
+            'contingency_guidance'
+        ]
+
+        for field in guidance_fields:
+
+            if not isinstance(
+                distribution_guidance.get(field),
+                str
+            ):
+
+                distribution_guidance[field] = ''
+
+            distribution_guidance[field] = (
+                distribution_guidance[field].strip()
+            )
+
+        flexibility_level = (
+            distribution_guidance.get(
+                'flexibility_level',
+                ''
+            ).lower()
+        )
+
+        if flexibility_level not in ['high', 'medium', 'low']:
+
+            distribution_guidance['flexibility_level'] = 'medium'
 
 
         # ==================================================
@@ -1030,10 +1205,14 @@ def generate_monthly_strategy(analysis_data):
         # ==================================================
 
         logger.info(
-            '%s executado com sucesso. Recomendações: %s. Oportunidades: %s.',
+            '%s executado com sucesso. '
+            'Recomendações: %s. '
+            'Oportunidades: %s. '
+            'Orientação de distribuição: %s.',
             AGENT_NAME,
             len(validated_recommendations),
-            len(result['opportunities'])
+            len(result['opportunities']),
+            bool(result['distribution_guidance'])
         )
 
         return result

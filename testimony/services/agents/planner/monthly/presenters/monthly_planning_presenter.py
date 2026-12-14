@@ -1,4 +1,3 @@
-
 import logging
 
 logger = logging.getLogger(__name__)
@@ -17,7 +16,8 @@ def present_monthly_planning(ai_results):
     - Adaptar a estrutura do estrategista.
     - Preservar as recomendações ministeriais.
     - Organizar oportunidades identificadas.
-    - Organizar recomendações em estruturas legíveis.
+    - Organizar a distribuição diária de horas.
+    - Organizar os dias de descanso.
     - Preparar os dados para o template.
     - Evitar incompatibilidade entre os JSONs
       retornados pelo Gemini e a apresentação.
@@ -57,6 +57,10 @@ def present_monthly_planning(ai_results):
             return value.strip()
 
         return str(value)
+
+    def safe_bool(value):
+
+        return value if isinstance(value, bool) else False
 
     # ==================================================
     # NORMALIZAÇÃO DOS RESULTADOS
@@ -240,6 +244,49 @@ def present_monthly_planning(ai_results):
             'Verifique o retorno do agente estrategista.'
         )
 
+    # --------------------------------------------------
+    # ORIENTAÇÃO PARA DISTRIBUIÇÃO DE HORAS
+    # --------------------------------------------------
+
+    distribution_guidance = safe_dict(
+        strategy.get('distribution_guidance')
+    )
+
+    distribution_guidance_data = {
+
+        'distribution_strategy': safe_text(
+            distribution_guidance.get(
+                'distribution_strategy'
+            )
+        ),
+
+        'rest_recommendation': safe_text(
+            distribution_guidance.get(
+                'rest_recommendation'
+            )
+        ),
+
+        'flexibility_level': safe_text(
+            distribution_guidance.get(
+                'flexibility_level',
+                'medium'
+            )
+        ).lower(),
+
+        'workload_guidance': safe_text(
+            distribution_guidance.get(
+                'workload_guidance'
+            )
+        ),
+
+        'contingency_guidance': safe_text(
+            distribution_guidance.get(
+                'contingency_guidance'
+            )
+        ),
+
+    }
+
     # ==================================================
     # DADOS DO ESTRATEGISTA
     # ==================================================
@@ -284,11 +331,186 @@ def present_monthly_planning(ai_results):
             ''
         ),
 
+        'distribution_guidance': distribution_guidance_data,
+
     }
 
     # ==================================================
-    # AGENTE 3: DISTRIBUIDOR
+    # AGENTE 3: DISTRIBUIDOR DE HORAS
     # ==================================================
+
+    # --------------------------------------------------
+    # DISTRIBUIÇÃO DIÁRIA
+    # --------------------------------------------------
+
+    raw_schedule = safe_list(
+        schedule.get('schedule')
+    )
+
+    daily_schedule = []
+
+    for item in raw_schedule:
+
+        if not isinstance(item, dict):
+            continue
+
+        day = safe_text(
+            item.get('day')
+        )
+
+        planned_hours = safe_text(
+            item.get('planned_hours')
+        )
+
+        strategy_description = safe_text(
+            item.get('strategy')
+        )
+
+        if not day or not planned_hours:
+            continue
+
+        daily_schedule.append({
+
+            'day': day,
+
+            'planned_hours': planned_hours,
+
+            'strategy': strategy_description,
+
+        })
+
+    # --------------------------------------------------
+    # DIAS DE DESCANSO
+    # --------------------------------------------------
+
+    raw_rest_days = safe_list(
+        schedule.get('rest_days')
+    )
+
+    rest_days = []
+
+    for item in raw_rest_days:
+
+        if isinstance(item, dict):
+
+            day = safe_text(
+                item.get('day')
+            )
+
+            reason = safe_text(
+                item.get('reason')
+            )
+
+            if not day:
+                continue
+
+            rest_days.append({
+
+                'day': day,
+
+                'reason': reason,
+
+            })
+
+        elif isinstance(item, str):
+
+            if not item.strip():
+                continue
+
+            rest_days.append({
+
+                'day': item.strip(),
+
+                'reason': '',
+
+            })
+
+    # --------------------------------------------------
+    # AVALIAÇÃO DOS DESCANSOS
+    # --------------------------------------------------
+
+    raw_rest_assessment = safe_dict(
+        schedule.get('rest_assessment')
+    )
+
+    rest_assessment = {
+
+        'rest_recommended': safe_bool(
+            raw_rest_assessment.get(
+                'rest_recommended'
+            )
+        ),
+
+        'reason': safe_text(
+            raw_rest_assessment.get('reason')
+        ),
+
+        'flexibility_level': safe_text(
+            raw_rest_assessment.get(
+                'flexibility_level',
+                'medium'
+            )
+        ).lower(),
+
+    }
+
+    # --------------------------------------------------
+    # FLEXIBILIDADE DO PLANEJAMENTO
+    # --------------------------------------------------
+
+    raw_flexibility = safe_dict(
+        schedule.get('flexibility')
+    )
+
+    flexibility = {
+
+        'level': safe_text(
+            raw_flexibility.get(
+                'level',
+                'medium'
+            )
+        ).lower(),
+
+        'description': safe_text(
+            raw_flexibility.get('description')
+        ),
+
+        'buffer_guidance': safe_text(
+            raw_flexibility.get('buffer_guidance')
+        ),
+
+    }
+
+    # --------------------------------------------------
+    # RECOMENDAÇÕES DO DISTRIBUIDOR
+    # --------------------------------------------------
+
+    schedule_recommendations = []
+
+    for item in safe_list(
+        schedule.get('recommendations')
+    ):
+
+        if isinstance(item, str) and item.strip():
+
+            schedule_recommendations.append(
+                item.strip()
+            )
+
+        elif isinstance(item, dict):
+
+            recommendation = safe_text(
+                item.get('recommendation')
+            )
+
+            if recommendation:
+                schedule_recommendations.append(
+                    recommendation
+                )
+
+    # --------------------------------------------------
+    # DADOS DO DISTRIBUIDOR
+    # --------------------------------------------------
 
     schedule_data = {
 
@@ -297,32 +519,57 @@ def present_monthly_planning(ai_results):
             ''
         ),
 
-        'summary': schedule.get(
-            'schedule_summary',
-            ''
+        'summary': safe_text(
+            schedule.get('schedule_summary')
         ),
 
-        'daily_average': schedule.get(
-            'daily_average',
-            '00:00'
+        'total_hours_remaining': safe_text(
+            schedule.get(
+                'total_hours_remaining',
+                '00:00'
+            )
         ),
 
-        'total_hours_remaining': schedule.get(
-            'total_hours_remaining',
-            '00:00'
+        'total_days_available': schedule.get(
+            'total_days_available',
+            0
         ),
 
-        'activities': safe_list(
-            schedule.get('schedule')
+        'total_work_days': schedule.get(
+            'total_work_days',
+            len(daily_schedule)
         ),
 
-        'recommendations': safe_list(
-            schedule.get('recommendations')
+        'total_rest_days': schedule.get(
+            'total_rest_days',
+            len(rest_days)
         ),
 
-        'final_message': schedule.get(
-            'final_message',
-            ''
+        'daily_average': safe_text(
+            schedule.get(
+                'daily_average',
+                '00:00'
+            )
+        ),
+
+        'distribution_strategy': safe_text(
+            schedule.get('distribution_strategy')
+        ),
+
+        'rest_assessment': rest_assessment,
+
+        'schedule': daily_schedule,
+
+        'activities': daily_schedule,
+
+        'rest_days': rest_days,
+
+        'flexibility': flexibility,
+
+        'recommendations': schedule_recommendations,
+
+        'final_message': safe_text(
+            schedule.get('final_message')
         ),
 
     }
@@ -385,11 +632,20 @@ def present_monthly_planning(ai_results):
 
     }
 
+    # ==================================================
+    # LOGS
+    # ==================================================
+
     logger.info(
         'Presenter finalizado. '
-        'Oportunidades: %s | Recomendações: %s',
+        'Oportunidades: %s | '
+        'Recomendações ministeriais: %s | '
+        'Dias planejados: %s | '
+        'Dias de descanso: %s',
         len(final_result['strategy']['opportunities']),
-        len(final_result['strategy']['ministry_recommendations'])
+        len(final_result['strategy']['ministry_recommendations']),
+        len(final_result['schedule']['schedule']),
+        len(final_result['schedule']['rest_days'])
     )
 
     return final_result

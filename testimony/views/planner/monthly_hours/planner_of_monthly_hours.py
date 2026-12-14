@@ -47,6 +47,91 @@ def format_minutes(total_minutes):
 
 
 # ==================================
+# FUNÇÃO AUXILIAR
+# SELECIONAR OPORTUNIDADES
+# ==================================
+
+def select_monthly_opportunities(ai_results, limit=2):
+
+    """
+    Seleciona aleatoriamente até duas oportunidades ministeriais.
+
+    Responsabilidades:
+
+    - Recuperar oportunidades normalizadas pelo presenter.
+    - Descartar itens inválidos.
+    - Selecionar no máximo duas oportunidades.
+    - Adaptar os dados para apresentação no template.
+
+    """
+
+    strategy = ai_results.get(
+        'strategy',
+        {}
+    )
+
+    if not isinstance(strategy, dict):
+
+        return []
+
+    opportunities = strategy.get(
+        'opportunities',
+        []
+    )
+
+    if not isinstance(opportunities, list):
+
+        return []
+
+    # Mantém somente oportunidades válidas.
+
+    valid_opportunities = [
+
+        opportunity
+
+        for opportunity in opportunities
+
+        if isinstance(opportunity, dict)
+
+    ]
+
+    if not valid_opportunities:
+
+        return []
+
+    # Seleciona aleatoriamente até o limite estabelecido.
+
+    selected = random.sample(
+        valid_opportunities,
+        k=min(limit, len(valid_opportunities))
+    )
+
+    # Adapta os dados para o template.
+
+    selected_opportunities = []
+
+    for opportunity in selected:
+
+        selected_opportunities.append({
+
+            'name': (
+                opportunity.get('area')
+                or 'Oportunidade ministerial'
+            ),
+
+            'description': (
+                opportunity.get('description')
+                or ''
+            ),
+
+            'icon': 'bi bi-lightbulb-fill'
+
+        })
+
+    return selected_opportunities
+
+
+# ==================================
 # VIEW
 # PLANEJAMENTO MENSAL DE HORAS
 # ==================================
@@ -610,56 +695,16 @@ def planner_of_monthly_hours(request):
                     )
 
                 # ==================================
-                # SORTEIO DAS OPORTUNIDADES
+                # SELEÇÃO DAS OPORTUNIDADES
                 # ==================================
 
-                opportunities = ai_results.get(
-                    'strategy',
-                    {}
-                ).get(
-                    'opportunities',
-                    []
+                selected_opportunities = select_monthly_opportunities(
+                    ai_results,
+                    limit=2
                 )
-
-                if not isinstance(opportunities, list):
-
-                    opportunities = []
-
-                # Seleciona aleatoriamente até duas oportunidades.
-                # Não haverá repetição dentro da mesma geração.
-
-                selected = random.sample(
-                    opportunities,
-                    k=min(2, len(opportunities))
-                )
-
-                # Adaptação dos dados para o template.
-
-                selected_opportunities = [
-
-                    {
-                        'name': opportunity.get(
-                            'area',
-                            'Oportunidade ministerial'
-                        ),
-
-                        'description': opportunity.get(
-                            'description',
-                            ''
-                        ),
-
-                        'icon': 'bi bi-lightbulb-fill'
-
-                    }
-
-                    for opportunity in selected
-
-                    if isinstance(opportunity, dict)
-
-                ]
 
                 logger.info(
-                    'Sorteio de oportunidades concluído: %s selecionadas.',
+                    'Seleção de oportunidades concluída: %s selecionadas.',
                     len(selected_opportunities)
                 )
 
@@ -779,7 +824,7 @@ def planner_of_monthly_hours(request):
         'ai_results': ai_results,
 
         # ----------------------------------
-        # OPORTUNIDADES SORTEADAS
+        # OPORTUNIDADES SELECIONADAS
         # ----------------------------------
 
         'selected_opportunities': selected_opportunities,

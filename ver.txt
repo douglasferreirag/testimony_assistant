@@ -21,9 +21,12 @@ registry_of_letter_delivery
 analyzemonthhours
 
 
-gerar as estratégias diferentes no planejamento mensal. Algo 
-similar ao que fizemos ao anual
+planner of monthly
 
+sortear as recomendações ministeriais
+diferentes estratégias para imprevistos
+diferente ações prioritárias
+no distribuidor de atividades, distribuir as horas que faltam entre os dias restantes
 
 
 
