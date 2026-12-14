@@ -16,11 +16,16 @@ def present_monthly_planning(ai_results):
     - Adaptar a estrutura do estrategista.
     - Preservar as recomendações ministeriais.
     - Organizar oportunidades identificadas.
-    - Organizar a distribuição diária de horas.
+    - Organizar a distribuição mensal de horas.
     - Organizar os dias de descanso.
     - Preparar os dados para o template.
     - Evitar incompatibilidade entre os JSONs
       retornados pelo Gemini e a apresentação.
+
+    IMPORTANTE:
+
+    A seleção aleatória das recomendações e oportunidades
+    é responsabilidade da VIEW, não deste presenter.
     """
 
     if not isinstance(ai_results, dict):
@@ -30,6 +35,10 @@ def present_monthly_planning(ai_results):
         )
 
         return None
+
+    # ==================================================
+    # RESULTADOS DOS AGENTES
+    # ==================================================
 
     analyst = ai_results.get('analyst') or {}
     strategy = ai_results.get('strategy') or {}
@@ -56,14 +65,14 @@ def present_monthly_planning(ai_results):
         if isinstance(value, str):
             return value.strip()
 
-        return str(value)
+        return str(value).strip()
 
     def safe_bool(value):
 
         return value if isinstance(value, bool) else False
 
     # ==================================================
-    # NORMALIZAÇÃO DOS RESULTADOS
+    # NORMALIZAÇÃO
     # ==================================================
 
     analyst = safe_dict(analyst)
@@ -77,19 +86,19 @@ def present_monthly_planning(ai_results):
 
     analyst_data = {
 
-        'title': analyst.get(
-            'title',
-            'Diagnóstico do planejamento mensal'
+        'title': safe_text(
+            analyst.get(
+                'title',
+                'Diagnóstico do planejamento mensal'
+            )
         ),
 
-        'status': analyst.get(
-            'status',
-            'ATTENTION'
+        'status': safe_text(
+            analyst.get('status', 'ATTENTION')
         ),
 
-        'diagnosis': analyst.get(
-            'diagnosis',
-            ''
+        'diagnosis': safe_text(
+            analyst.get('diagnosis')
         ),
 
         'positive_points': safe_list(
@@ -100,9 +109,8 @@ def present_monthly_planning(ai_results):
             analyst.get('attention_points')
         ),
 
-        'conclusion': analyst.get(
-            'conclusion',
-            ''
+        'conclusion': safe_text(
+            analyst.get('conclusion')
         ),
 
     }
@@ -140,20 +148,22 @@ def present_monthly_planning(ai_results):
 
                 'area': area,
 
-                'description': description
+                'description': description,
 
             })
 
         elif isinstance(item, str):
 
-            if not item.strip():
+            description = item.strip()
+
+            if not description:
                 continue
 
             opportunities.append({
 
                 'area': 'Oportunidade ministerial',
 
-                'description': item.strip()
+                'description': description,
 
             })
 
@@ -187,44 +197,53 @@ def present_monthly_planning(ai_results):
 
         if isinstance(item, dict):
 
+            area = safe_text(
+                item.get('area')
+            )
+
             recommendation = safe_text(
                 item.get('recommendation')
             )
+
+            reason = safe_text(
+                item.get('reason')
+            )
+
+            priority = safe_text(
+                item.get('priority', 'medium')
+            ).lower()
+
+            if not recommendation:
+                continue
+
+            if priority not in ('high', 'medium', 'low'):
+
+                priority = 'medium'
+
+            recommendations.append({
+
+                'area': area or 'Recomendação ministerial',
+
+                'recommendation': recommendation,
+
+                'reason': reason,
+
+                'priority': priority,
+
+            })
+
+        elif isinstance(item, str):
+
+            recommendation = item.strip()
 
             if not recommendation:
                 continue
 
             recommendations.append({
 
-                'area': safe_text(
-                    item.get(
-                        'area',
-                        'Recomendação ministerial'
-                    )
-                ),
-
-                'recommendation': recommendation,
-
-                'reason': safe_text(
-                    item.get('reason')
-                ),
-
-                'priority': safe_text(
-                    item.get('priority', 'medium')
-                ).lower(),
-
-            })
-
-        elif isinstance(item, str):
-
-            if not item.strip():
-                continue
-
-            recommendations.append({
-
                 'area': 'Recomendação ministerial',
 
-                'recommendation': item.strip(),
+                'recommendation': recommendation,
 
                 'reason': '',
 
@@ -287,25 +306,25 @@ def present_monthly_planning(ai_results):
 
     }
 
-    # ==================================================
+    # --------------------------------------------------
     # DADOS DO ESTRATEGISTA
-    # ==================================================
+    # --------------------------------------------------
 
     strategy_data = {
 
-        'agent': strategy.get(
-            'agent',
-            'Strategic Ministry Consultant'
+        'agent': safe_text(
+            strategy.get(
+                'agent',
+                'Strategic Ministry Consultant'
+            )
         ),
 
-        'main_strategy': strategy.get(
-            'strategy_summary',
-            ''
+        'main_strategy': safe_text(
+            strategy.get('strategy_summary')
         ),
 
-        'strategic_analysis': strategy.get(
-            'strategic_analysis',
-            ''
+        'strategic_analysis': safe_text(
+            strategy.get('strategic_analysis')
         ),
 
         'opportunities': opportunities,
@@ -316,6 +335,7 @@ def present_monthly_planning(ai_results):
 
         'ministry_recommendations': recommendations,
 
+        # Compatibilidade com estruturas anteriores.
         'recommendations': recommendations,
 
         'contingency_strategies': safe_list(
@@ -326,9 +346,8 @@ def present_monthly_planning(ai_results):
             strategy.get('priority_actions')
         ),
 
-        'final_recommendation': strategy.get(
-            'final_recommendation',
-            ''
+        'final_recommendation': safe_text(
+            strategy.get('final_recommendation')
         ),
 
         'distribution_guidance': distribution_guidance_data,
@@ -340,7 +359,7 @@ def present_monthly_planning(ai_results):
     # ==================================================
 
     # --------------------------------------------------
-    # DISTRIBUIÇÃO DIÁRIA
+    # DISTRIBUIÇÃO DIÁRIA DE HORAS
     # --------------------------------------------------
 
     raw_schedule = safe_list(
@@ -414,12 +433,14 @@ def present_monthly_planning(ai_results):
 
         elif isinstance(item, str):
 
-            if not item.strip():
+            day = item.strip()
+
+            if not day:
                 continue
 
             rest_days.append({
 
-                'day': item.strip(),
+                'day': day,
 
                 'reason': '',
 
@@ -491,11 +512,14 @@ def present_monthly_planning(ai_results):
         schedule.get('recommendations')
     ):
 
-        if isinstance(item, str) and item.strip():
+        if isinstance(item, str):
 
-            schedule_recommendations.append(
-                item.strip()
-            )
+            recommendation = item.strip()
+
+            if recommendation:
+                schedule_recommendations.append(
+                    recommendation
+                )
 
         elif isinstance(item, dict):
 
@@ -509,14 +533,13 @@ def present_monthly_planning(ai_results):
                 )
 
     # --------------------------------------------------
-    # DADOS DO DISTRIBUIDOR
+    # DADOS DO DISTRIBUIDOR DE HORAS
     # --------------------------------------------------
 
     schedule_data = {
 
-        'status': schedule.get(
-            'status',
-            ''
+        'status': safe_text(
+            schedule.get('status')
         ),
 
         'summary': safe_text(
@@ -560,6 +583,7 @@ def present_monthly_planning(ai_results):
 
         'schedule': daily_schedule,
 
+        # Compatibilidade com templates anteriores.
         'activities': daily_schedule,
 
         'rest_days': rest_days,
@@ -585,16 +609,14 @@ def present_monthly_planning(ai_results):
 
     evaluator_data = {
 
-        'approved': evaluator.get(
-            'approved',
-            False
+        'approved': safe_bool(
+            evaluator.get('approved')
         ),
 
         'score': score,
 
-        'evaluation': evaluator.get(
-            'evaluation',
-            ''
+        'evaluation': safe_text(
+            evaluator.get('evaluation')
         ),
 
         'strengths': safe_list(
@@ -609,15 +631,14 @@ def present_monthly_planning(ai_results):
             evaluator.get('improvements')
         ),
 
-        'final_recommendation': evaluator.get(
-            'final_recommendation',
-            ''
+        'final_recommendation': safe_text(
+            evaluator.get('final_recommendation')
         ),
 
     }
 
     # ==================================================
-    # RESULTADO FINAL PARA O TEMPLATE
+    # RESULTADO FINAL PARA A VIEW E O TEMPLATE
     # ==================================================
 
     final_result = {

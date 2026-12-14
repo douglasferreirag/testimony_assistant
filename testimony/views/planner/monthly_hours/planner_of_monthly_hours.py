@@ -60,6 +60,7 @@ def select_monthly_opportunities(ai_results, limit=2):
 
     - Recuperar oportunidades normalizadas pelo presenter.
     - Descartar itens inválidos.
+    - Evitar oportunidades sem descrição.
     - Selecionar no máximo duas oportunidades.
     - Adaptar os dados para apresentação no template.
 
@@ -91,7 +92,11 @@ def select_monthly_opportunities(ai_results, limit=2):
 
         for opportunity in opportunities
 
-        if isinstance(opportunity, dict)
+        if (
+            isinstance(opportunity, dict)
+            and opportunity.get('area')
+            and opportunity.get('description')
+        )
 
     ]
 
@@ -114,14 +119,14 @@ def select_monthly_opportunities(ai_results, limit=2):
 
         selected_opportunities.append({
 
-            'name': (
-                opportunity.get('area')
-                or 'Oportunidade ministerial'
+            'name': opportunity.get(
+                'area',
+                'Oportunidade ministerial'
             ),
 
-            'description': (
-                opportunity.get('description')
-                or ''
+            'description': opportunity.get(
+                'description',
+                ''
             ),
 
             'icon': 'bi bi-lightbulb-fill'
@@ -129,6 +134,151 @@ def select_monthly_opportunities(ai_results, limit=2):
         })
 
     return selected_opportunities
+
+
+# ==================================
+# FUNÇÃO AUXILIAR
+# SELECIONAR RECOMENDAÇÕES
+# MINISTERIAIS
+# ==================================
+
+def select_monthly_recommendations(ai_results, limit=2):
+
+    """
+    Seleciona aleatoriamente duas recomendações ministeriais.
+
+    Responsabilidades:
+
+    - Recuperar as recomendações do estrategista.
+    - Descartar itens inválidos.
+    - Evitar recomendações incompletas.
+    - Selecionar aleatoriamente até duas recomendações.
+    - Adaptar os dados para apresentação em cards.
+
+    A seleção acontece na view, não no agente de IA.
+
+    """
+
+    strategy = ai_results.get(
+        'strategy',
+        {}
+    )
+
+    if not isinstance(strategy, dict):
+
+        return []
+
+    recommendations = strategy.get(
+        'ministry_recommendations',
+        []
+    )
+
+    if not isinstance(recommendations, list):
+
+        return []
+
+    # ==================================
+    # VALIDAÇÃO DAS RECOMENDAÇÕES
+    # ==================================
+
+    valid_recommendations = []
+
+    for recommendation in recommendations:
+
+        if not isinstance(recommendation, dict):
+
+            continue
+
+        area = recommendation.get('area')
+
+        recommendation_text = recommendation.get(
+            'recommendation'
+        )
+
+        reason = recommendation.get('reason')
+
+        priority = recommendation.get(
+            'priority',
+            'medium'
+        )
+
+        # Recomendações sem conteúdo essencial
+        # não devem aparecer no template.
+
+        if not area or not recommendation_text or not reason:
+
+            continue
+
+        # Normaliza a prioridade.
+
+        priority = str(priority).lower().strip()
+
+        if priority not in ['high', 'medium', 'low']:
+
+            priority = 'medium'
+
+        valid_recommendations.append({
+
+            'area': area,
+
+            'recommendation': recommendation_text,
+
+            'reason': reason,
+
+            'priority': priority
+
+        })
+
+    if not valid_recommendations:
+
+        return []
+
+    # ==================================
+    # SELEÇÃO ALEATÓRIA
+    # ==================================
+
+    selected = random.sample(
+        valid_recommendations,
+        k=min(limit, len(valid_recommendations))
+    )
+
+    # ==================================
+    # ADAPTAÇÃO PARA O TEMPLATE
+    # ==================================
+
+    selected_recommendations = []
+
+    for recommendation in selected:
+
+        priority = recommendation['priority']
+
+        priority_labels = {
+
+            'high': 'Alta',
+
+            'medium': 'Média',
+
+            'low': 'Baixa'
+
+        }
+
+        selected_recommendations.append({
+
+            'area': recommendation['area'],
+
+            'recommendation': recommendation['recommendation'],
+
+            'reason': recommendation['reason'],
+
+            'priority': priority,
+
+            'priority_label': priority_labels[priority],
+
+            'icon': 'bi bi-compass-fill'
+
+        })
+
+    return selected_recommendations
 
 
 # ==================================
@@ -212,6 +362,12 @@ def planner_of_monthly_hours(request):
     # ==================================
 
     selected_opportunities = []
+
+    # ==================================
+    # RECOMENDAÇÕES MINISTERIAIS
+    # ==================================
+
+    selected_recommendations = []
 
     errors = []
 
@@ -709,6 +865,21 @@ def planner_of_monthly_hours(request):
                 )
 
                 # ==================================
+                # SELEÇÃO DAS RECOMENDAÇÕES
+                # ==================================
+
+                selected_recommendations = select_monthly_recommendations(
+                    ai_results,
+                    limit=2
+                )
+
+                logger.info(
+                    'Seleção de recomendações ministeriais concluída: '
+                    '%s selecionadas.',
+                    len(selected_recommendations)
+                )
+
+                # ==================================
                 # MENSAGEM DE SUCESSO
                 # ==================================
 
@@ -742,6 +913,8 @@ def planner_of_monthly_hours(request):
                 raw_ai_results = None
 
                 selected_opportunities = []
+
+                selected_recommendations = []
 
     # ==================================
     # CONTEXTO DO TEMPLATE
@@ -828,6 +1001,12 @@ def planner_of_monthly_hours(request):
         # ----------------------------------
 
         'selected_opportunities': selected_opportunities,
+
+        # ----------------------------------
+        # RECOMENDAÇÕES SELECIONADAS
+        # ----------------------------------
+
+        'selected_recommendations': selected_recommendations,
 
         # ----------------------------------
         # RESULTADOS ORIGINAIS PARA DEPURAÇÃO

@@ -1,3 +1,4 @@
+
 import json
 import logging
 
@@ -28,6 +29,38 @@ Considera diferentes modalidades de pregação,
 estudos bíblicos, disponibilidade,
 circunstâncias individuais, flexibilidade e descanso.
 """
+
+
+# ==================================================
+# CATEGORIAS MINISTERIAIS
+# ==================================================
+
+MINISTRY_CATEGORIES = [
+    "Cartas",
+    "Telefone",
+    "Casa em casa",
+    "Mensagens de texto",
+    "WhatsApp",
+    "Estudos bíblicos",
+    "Revistas",
+    "Testemunho de rua"
+]
+
+
+# ==================================================
+# CONFIGURAÇÃO DAS RECOMENDAÇÕES
+# ==================================================
+
+# Quantidade de recomendações candidatas
+# que o Gemini deverá gerar.
+
+MIN_RECOMMENDATIONS = 4
+MAX_RECOMMENDATIONS = 6
+
+# Quantidade de recomendações que serão
+# exibidas pelo sistema.
+
+DISPLAY_RECOMMENDATIONS = 2
 
 
 # ==================================================
@@ -126,10 +159,30 @@ respeitando as circunstâncias individuais.
 
 def _validate_recommendations(recommendations):
 
+    """
+    Normaliza as recomendações ministeriais.
+
+    Responsabilidades:
+
+    - Validar a estrutura dos dados.
+    - Normalizar os textos.
+    - Validar prioridades.
+    - Eliminar recomendações duplicadas.
+    - Preservar recomendações diferentes
+      de uma mesma categoria.
+
+    O agente entrega recomendações candidatas.
+
+    A seleção de exatamente duas recomendações
+    será responsabilidade da view.
+    """
+
     if not isinstance(recommendations, list):
         return []
 
     validated = []
+
+    seen = set()
 
     for item in recommendations:
 
@@ -153,35 +206,53 @@ def _validate_recommendations(recommendations):
             'medium'
         )
 
+        if not isinstance(area, str):
+            continue
+
         if not isinstance(recommendation, str):
             continue
 
-        recommendation = recommendation.strip()
-
-        if not recommendation:
-            continue
-
-        if not isinstance(area, str):
-            area = ''
-
         if not isinstance(reason, str):
-            reason = ''
+            continue
 
         if not isinstance(priority, str):
             priority = 'medium'
 
+        area = area.strip()
+
+        recommendation = recommendation.strip()
+
+        reason = reason.strip()
+
         priority = priority.lower().strip()
+
+        if not area or not recommendation:
+            continue
 
         if priority not in ['high', 'medium', 'low']:
             priority = 'medium'
 
+        # ------------------------------------------
+        # ELIMINAR DUPLICIDADES
+        # ------------------------------------------
+
+        unique_key = (
+            area.lower(),
+            recommendation.lower()
+        )
+
+        if unique_key in seen:
+            continue
+
+        seen.add(unique_key)
+
         validated.append({
 
-            'area': area.strip(),
+            'area': area,
 
             'recommendation': recommendation,
 
-            'reason': reason.strip(),
+            'reason': reason,
 
             'priority': priority
 
@@ -208,16 +279,9 @@ def _validate_opportunities(opportunities):
 
     validated = []
 
+    seen = set()
+
     for item in opportunities:
-
-        if isinstance(item, str):
-
-            item = item.strip()
-
-            if item:
-                validated.append(item)
-
-            continue
 
         if not isinstance(item, dict):
             continue
@@ -236,10 +300,21 @@ def _validate_opportunities(opportunities):
             continue
 
         area = area.strip()
+
         description = description.strip()
 
         if not area or not description:
             continue
+
+        unique_key = (
+            area.lower(),
+            description.lower()
+        )
+
+        if unique_key in seen:
+            continue
+
+        seen.add(unique_key)
 
         validated.append({
 
@@ -262,6 +337,12 @@ def _generate_missing_recommendations(
     analysis_data
 ):
 
+    """
+    Solicita uma nova geração de recomendações
+    caso a primeira resposta não contenha
+    recomendações ministeriais válidas.
+    """
+
     logger.warning(
         'Solicitando geração complementar de recomendações ministeriais.'
     )
@@ -271,10 +352,10 @@ def _generate_missing_recommendations(
     Você é um consultor estratégico especializado
     na organização do ministério de pregação.
 
-    Sua tarefa é identificar oportunidades práticas
-    de participação ministerial.
+    Sua tarefa é identificar recomendações práticas
+    e diversificadas para o cenário apresentado.
 
-    Analise os seguintes dados:
+    DADOS DO PLANEJAMENTO:
 
     {json.dumps(
         analysis_data,
@@ -289,36 +370,52 @@ def _generate_missing_recommendations(
     2. Telefone.
     3. Casa em casa.
     4. Mensagens de texto.
-    5. Conversas pelo WhatsApp.
+    5. WhatsApp.
     6. Estudos bíblicos.
     7. Revistas.
     8. Testemunho de rua.
 
-    IDENTIFIQUE POSSIBILIDADES RELEVANTES.
+    IDENTIFIQUE RECOMENDAÇÕES PERTINENTES.
 
-    Não invente estudos bíblicos.
+    Procure gerar entre 4 e 6 recomendações
+    diferentes e relevantes.
 
-    Não invente revisitas.
+    O sistema exibirá somente duas recomendações
+    selecionadas aleatoriamente entre as recomendações
+    válidas geradas nesta estratégia.
 
-    Não invente contatos existentes.
+    Portanto, apresente alternativas diversificadas,
+    sem repetir a mesma orientação com outras palavras.
 
-    Não presuma disponibilidade de outras pessoas.
+    REGRAS:
 
-    Não considere todas as modalidades obrigatórias.
+    - Não invente estudos bíblicos.
+    - Não invente revisitas.
+    - Não invente contatos existentes.
+    - Não presuma disponibilidade de outras pessoas.
+    - Não considere todas as modalidades obrigatórias.
+    - Não apresente uma modalidade como atividade
+      já realizada quando ela não foi informada.
+    - Quando não houver confirmação de disponibilidade,
+      apresente a atividade como possibilidade a avaliar.
+    - Considere as circunstâncias individuais.
+    - Evite recomendações genéricas.
+    - Não apresente cobranças ou julgamentos.
+    - Não transforme recomendações em metas obrigatórias.
 
-    Não apresente uma modalidade como atividade
-    já realizada quando ela não foi informada.
+    Cada recomendação deve conter:
 
-    Quando não houver confirmação de disponibilidade,
-    apresente a atividade como possibilidade a avaliar.
+    area:
+        Nome da modalidade ou atividade ministerial.
 
-    Considere as circunstâncias individuais.
+    recommendation:
+        Orientação prática e objetiva.
 
-    As recomendações devem ser práticas,
-    respeitosas e realistas.
+    reason:
+        Justificativa da recomendação.
 
-    Retorne entre 3 e 6 recomendações pertinentes,
-    quando existirem oportunidades razoáveis.
+    priority:
+        high, medium ou low.
 
     FORMATO:
 
@@ -327,7 +424,7 @@ def _generate_missing_recommendations(
     {{
         "ministry_recommendations": [
             {{
-                "area": "Cartas",
+                "area": "Estudos bíblicos",
                 "recommendation": "Recomendação prática.",
                 "reason": "Justificativa estratégica.",
                 "priority": "medium"
@@ -346,7 +443,7 @@ def _generate_missing_recommendations(
 
         config=types.GenerateContentConfig(
 
-            temperature=0.4,
+            temperature=0.5,
 
             response_mime_type='application/json'
 
@@ -386,7 +483,7 @@ def generate_monthly_strategy(analysis_data):
     - Analisar o cenário ministerial.
     - Identificar oportunidades.
     - Desenvolver estratégias.
-    - Recomendar melhorias.
+    - Gerar recomendações ministeriais diversificadas.
     - Propor alternativas para imprevistos.
     - Identificar ações prioritárias.
     - Explorar as oito modalidades de pregação.
@@ -402,6 +499,13 @@ def generate_monthly_strategy(analysis_data):
     Não realiza cálculos quantitativos.
     Não distribui horas por dia.
     Não cria programação diária.
+
+    RECOMENDAÇÕES:
+
+    O agente gera de 4 a 6 recomendações candidatas.
+
+    A view seleciona exatamente duas recomendações
+    para apresentação nos cards de cada planejamento.
     """
 
     client = _get_gemini_client()
@@ -525,51 +629,32 @@ def generate_monthly_strategy(analysis_data):
     4. OPORTUNIDADES MINISTERIAIS
     ==================================================
 
-    ESTA SEÇÃO DEVE CONSIDERAR
-    AS OITO CATEGORIAS OFICIAIS.
-
-    Identifique possibilidades relacionadas a:
+    Considere as oito categorias oficiais:
 
     1. CARTAS
-
-       Avalie oportunidades de participar
-       na pregação por correspondência.
+       Pregação por correspondência.
 
     2. TELEFONE
-
-       Considere conversas sobre assuntos bíblicos
-       por telefone, quando apropriado.
+       Conversas sobre assuntos bíblicos por telefone.
 
     3. CASA EM CASA
-
-       Identifique possibilidades de participação
-       nessa modalidade tradicional de pregação.
+       Participação na pregação de casa em casa.
 
     4. MENSAGENS DE TEXTO
-
-       Avalie o compartilhamento de mensagens
-       bíblicas por texto.
+       Compartilhamento de mensagens bíblicas por texto.
 
     5. WHATSAPP
-
-       Considere oportunidades de conversas
-       sobre assuntos bíblicos pelo aplicativo.
+       Conversas sobre assuntos bíblicos pelo aplicativo.
 
     6. ESTUDOS BÍBLICOS
-
-       Considere a continuidade dos estudos existentes
-       e a possibilidade de iniciar novos estudos,
-       quando houver interesse.
+       Continuidade dos estudos existentes
+       e possibilidade de iniciar novos estudos.
 
     7. REVISTAS
-
-       Avalie possibilidades de utilizar revistas
-       e publicações bíblicas na pregação.
+       Utilização de revistas e publicações bíblicas.
 
     8. TESTEMUNHO DE RUA
-
-       Considere a participação no testemunho
-       em locais públicos.
+       Participação no testemunho em locais públicos.
 
     REGRAS IMPORTANTES:
 
@@ -577,7 +662,7 @@ def generate_monthly_strategy(analysis_data):
     durante a análise.
 
     Identifique somente as oportunidades
-    que sejam pertinentes ao cenário.
+    pertinentes ao cenário.
 
     Não é obrigatório recomendar todas as modalidades.
 
@@ -737,8 +822,26 @@ def generate_monthly_strategy(analysis_data):
     9. RECOMENDAÇÕES MINISTERIAIS
     ==================================================
 
-    Apresente entre 3 e 6 recomendações pertinentes,
-    quando existirem possibilidades.
+    ESTA É UMA RESPONSABILIDADE IMPORTANTE.
+
+    Gere entre 4 e 6 recomendações ministeriais
+    candidatas, sempre que existirem possibilidades
+    razoáveis no cenário apresentado.
+
+    O SISTEMA EXIBIRÁ EXATAMENTE DUAS
+    RECOMENDAÇÕES POR ESTRATÉGIA GERADA.
+
+    A seleção será realizada aleatoriamente
+    pela aplicação Django.
+
+    Portanto, sua responsabilidade é fornecer
+    um conjunto diversificado de recomendações
+    pertinentes ao cenário.
+
+    NÃO selecione as duas recomendações que
+    serão exibidas.
+
+    NÃO limite sua resposta a duas recomendações.
 
     Cada recomendação deverá conter:
 
@@ -753,15 +856,32 @@ def generate_monthly_strategy(analysis_data):
     MEDIUM: melhoria importante.
     LOW: oportunidade complementar.
 
-    As recomendações devem considerar
-    as oito categorias oficiais.
+    Considere as oito categorias oficiais.
 
-    Não é necessário utilizar todas.
+    Também poderá considerar:
 
-    Não repita recomendações com palavras diferentes.
+    - Revisitas.
+    - Testemunho informal.
+    - Organização dos horários.
+    - Participação com outros irmãos.
+    - Continuidade das atividades existentes.
+
+    Não repita recomendações.
+
+    Não gere várias recomendações praticamente iguais
+    apenas para aumentar a quantidade.
+
+    Procure variar as categorias e abordagens.
+
+    Não recomende atividades incompatíveis
+    com o contexto apresentado.
 
     Quando não houver confirmação de disponibilidade,
     formule a recomendação como possibilidade a avaliar.
+
+    Não transforme recomendações em obrigações.
+
+    Não utilize linguagem de cobrança.
 
 
     ==================================================
@@ -912,10 +1032,23 @@ def generate_monthly_strategy(analysis_data):
     ==================================================
 
     O campo ministry_recommendations
-    deve conter recomendações ministeriais válidas.
+    deverá conter entre 4 e 6 recomendações candidatas,
+    quando existirem possibilidades razoáveis.
 
-    Procure retornar entre 3 e 6 recomendações
-    pertinentes ao cenário.
+    O sistema exibirá exatamente duas recomendações
+    selecionadas aleatoriamente pela view.
+
+    As recomendações devem ser diversificadas
+    e pertinentes ao contexto.
+
+    Cada recomendação deverá apresentar:
+
+    - area.
+    - recommendation.
+    - reason.
+    - priority.
+
+    Não repita recomendações.
 
     Não retorne uma lista vazia quando existirem
     oportunidades razoáveis de participação ministerial.
@@ -973,6 +1106,24 @@ def generate_monthly_strategy(analysis_data):
                 "recommendation": "Recomendação estratégica.",
                 "reason": "Justificativa da recomendação.",
                 "priority": "medium"
+            }},
+            {{
+                "area": "Estudos bíblicos",
+                "recommendation": "Outra recomendação estratégica.",
+                "reason": "Justificativa da recomendação.",
+                "priority": "high"
+            }},
+            {{
+                "area": "WhatsApp",
+                "recommendation": "Outra possibilidade prática.",
+                "reason": "Justificativa da recomendação.",
+                "priority": "low"
+            }},
+            {{
+                "area": "Telefone",
+                "recommendation": "Outra possibilidade prática.",
+                "reason": "Justificativa da recomendação.",
+                "priority": "medium"
             }}
         ],
 
@@ -1025,7 +1176,7 @@ def generate_monthly_strategy(analysis_data):
 
                 system_instruction=system_instruction,
 
-                temperature=0.3,
+                temperature=0.5,
 
                 response_mime_type='application/json'
 
@@ -1175,18 +1326,25 @@ def generate_monthly_strategy(analysis_data):
         # SEGUNDA TENTATIVA
         # ==================================================
 
-        if not validated_recommendations:
+        if len(validated_recommendations) < MIN_RECOMMENDATIONS:
 
             logger.warning(
-                'Nenhuma recomendação válida encontrada. '
-                'Iniciando segunda tentativa.'
+                'Quantidade insuficiente de recomendações válidas. '
+                'Iniciando geração complementar.'
             )
 
-            validated_recommendations = (
+            additional_recommendations = (
                 _generate_missing_recommendations(
                     client,
                     model,
                     analysis_data
+                )
+            )
+
+            validated_recommendations = (
+                _validate_recommendations(
+                    validated_recommendations
+                    + additional_recommendations
                 )
             )
 
@@ -1206,11 +1364,16 @@ def generate_monthly_strategy(analysis_data):
 
         logger.info(
             '%s executado com sucesso. '
-            'Recomendações: %s. '
+            'Recomendações candidatas: %s. '
+            'Recomendações exibidas: %s. '
             'Oportunidades: %s. '
             'Orientação de distribuição: %s.',
             AGENT_NAME,
             len(validated_recommendations),
+            min(
+                DISPLAY_RECOMMENDATIONS,
+                len(validated_recommendations)
+            ),
             len(result['opportunities']),
             bool(result['distribution_guidance'])
         )
