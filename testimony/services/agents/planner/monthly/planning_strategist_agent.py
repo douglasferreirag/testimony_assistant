@@ -1,3 +1,4 @@
+
 import json
 import logging
 
@@ -23,6 +24,10 @@ para organização do ministério de pregação.
 Analisa o contexto ministerial, identifica oportunidades,
 desenvolve estratégias e orienta a distribuição
 equilibrada das horas ao longo do mês.
+
+Interpreta o diagnóstico de desempenho produzido
+pelo Monthly Planning Analyst e gera orientações
+personalizadas conforme a situação do publicador.
 
 Considera diferentes modalidades de pregação,
 estudos bíblicos, disponibilidade,
@@ -68,6 +73,14 @@ MAX_PRIORITY_ACTIONS = 8
 
 DISPLAY_CONTINGENCY_STRATEGIES = 3
 DISPLAY_PRIORITY_ACTIONS = 3
+
+
+# ==================================================
+# CONFIGURAÇÃO DAS ORIENTAÇÕES DE DESEMPENHO
+# ==================================================
+
+MIN_PERFORMANCE_GUIDANCE = 3
+MAX_PERFORMANCE_GUIDANCE = 3
 
 
 # ==================================================
@@ -298,6 +311,125 @@ def _validate_opportunities(opportunities):
 
 
 # ==================================================
+# NORMALIZAÇÃO DAS ORIENTAÇÕES DE DESEMPENHO
+# ==================================================
+
+def _validate_performance_guidance(items):
+
+    """
+    Normaliza as orientações personalizadas
+    produzidas pelo estrategista.
+
+    Estrutura esperada:
+
+    {
+        "title": "Título da orientação",
+        "description": "Descrição da orientação",
+        "category": "regularidade",
+        "icon": "bi-calendar-check"
+    }
+
+    Responsabilidades:
+
+    - Validar os campos.
+    - Eliminar duplicidades.
+    - Garantir exatamente três orientações válidas.
+    - Impedir categorias repetidas.
+    """
+
+    if not isinstance(items, list):
+        return []
+
+    validated = []
+
+    seen_titles = set()
+    seen_categories = set()
+
+    allowed_categories = [
+        'regularidade',
+        'equilibrio',
+        'qualidade',
+        'organizacao',
+        'flexibilidade',
+        'acompanhamento',
+        'estudos',
+        'oportunidades',
+        'descanso',
+        'planejamento'
+    ]
+
+    for item in items:
+
+        if not isinstance(item, dict):
+            continue
+
+        title = item.get('title', '')
+
+        description = item.get(
+            'description',
+            ''
+        )
+
+        category = item.get(
+            'category',
+            ''
+        )
+
+        icon = item.get(
+            'icon',
+            'bi-lightbulb'
+        )
+
+        if not isinstance(title, str):
+            continue
+
+        if not isinstance(description, str):
+            continue
+
+        if not isinstance(category, str):
+            continue
+
+        if not isinstance(icon, str):
+            continue
+
+        title = title.strip()
+        description = description.strip()
+        category = category.lower().strip()
+        icon = icon.strip()
+
+        if not title or not description:
+            continue
+
+        if category not in allowed_categories:
+            category = 'planejamento'
+
+        unique_title = title.lower()
+
+        if unique_title in seen_titles:
+            continue
+
+        if category in seen_categories:
+            continue
+
+        seen_titles.add(unique_title)
+        seen_categories.add(category)
+
+        validated.append({
+
+            'title': title,
+            'description': description,
+            'category': category,
+            'icon': icon or 'bi-lightbulb'
+
+        })
+
+        if len(validated) >= MAX_PERFORMANCE_GUIDANCE:
+            break
+
+    return validated
+
+
+# ==================================================
 # NORMALIZAÇÃO DAS ESTRATÉGIAS DINÂMICAS
 # ==================================================
 
@@ -306,15 +438,6 @@ def _validate_dynamic_cards(items, category):
     """
     Normaliza listas de recomendações destinadas
     aos cards de estratégias e ações prioritárias.
-
-    Estrutura esperada:
-
-    {
-        "title": "Título da recomendação",
-        "description": "Descrição da recomendação"
-    }
-
-    Elimina duplicidades e valida os campos.
     """
 
     if not isinstance(items, list):
@@ -509,8 +632,6 @@ def _generate_missing_dynamic_cards(
     """
     Gera alternativas adicionais quando o Gemini
     retorna poucas estratégias ou ações prioritárias.
-
-    Cada categoria recebe uma solicitação específica.
     """
 
     if category == 'contingency_strategies':
@@ -648,6 +769,8 @@ def generate_monthly_strategy(analysis_data):
     Responsabilidades:
 
     - Analisar o cenário ministerial.
+    - Interpretar o diagnóstico de desempenho.
+    - Produzir orientações personalizadas.
     - Identificar oportunidades.
     - Desenvolver estratégias.
     - Gerar recomendações ministeriais diversificadas.
@@ -694,11 +817,17 @@ def generate_monthly_strategy(analysis_data):
 
     Analisar o cenário apresentado.
 
+    Interpretar o diagnóstico de desempenho
+    produzido pelo Monthly Planning Analyst.
+
     Identificar oportunidades.
 
     Desenvolver estratégias inteligentes.
 
     Apresentar recomendações práticas.
+
+    Produzir orientações personalizadas conforme
+    a situação real do publicador.
 
     Considere o conjunto das atividades ministeriais,
     e não exclusivamente o cumprimento de horas.
@@ -716,7 +845,228 @@ def generate_monthly_strategy(analysis_data):
 
 
     ==================================================
-    1. ANÁLISE DA SITUAÇÃO ATUAL
+    1. INTERPRETAÇÃO DO DIAGNÓSTICO DE DESEMPENHO
+    ==================================================
+
+    O Monthly Planning Analyst fornece um diagnóstico
+    estruturado dentro do campo:
+
+    performance_assessment.
+
+    Esse campo contém:
+
+    - performance_status.
+    - planning_profile.
+    - performance_summary.
+    - main_positive_aspect.
+    - main_attention_point.
+    - distribution_review_needed.
+    - assessment_confidence.
+
+    Utilize essas informações como referência
+    principal para produzir as orientações.
+
+    CLASSIFICAÇÕES DE DESEMPENHO:
+
+    AHEAD:
+        O progresso está adiantado em relação
+        à referência de planejamento.
+
+    ON_TRACK:
+        O progresso está compatível com a referência.
+
+    BEHIND:
+        O progresso está abaixo da referência
+        e merece acompanhamento.
+
+    INSUFFICIENT_DATA:
+        Não existem dados suficientes para avaliar
+        o desempenho com segurança.
+
+    PERFIS DE PLANEJAMENTO:
+
+    BALANCED:
+        O planejamento apresenta equilíbrio.
+
+    FLEXIBLE:
+        Existe margem para manter uma programação
+        flexível.
+
+    NEEDS_ADJUSTMENT:
+        Existem aspectos que podem exigir ajustes.
+
+    REQUIRES_ATTENTION:
+        Existem dificuldades que merecem atenção.
+
+    INSUFFICIENT_DATA:
+        Não existem informações suficientes.
+
+    REGRAS:
+
+    - Não ignore o diagnóstico do Analista.
+    - Não contradiga sua avaliação sem justificativa.
+    - Não refaça os cálculos do Django.
+    - Não invente indicadores.
+    - Não transforme um pequeno atraso em situação crítica.
+    - Não recomende intensificação automática.
+    - Não interprete desempenho como medida de espiritualidade.
+    - Considere a confiança do diagnóstico.
+
+    Se o diagnóstico apresentar INSUFFICIENT_DATA,
+    produza orientações gerais de organização,
+    sem afirmar que existe atraso ou adiantamento.
+
+
+    ==================================================
+    2. ORIENTAÇÕES PERSONALIZADAS DE DESEMPENHO
+    ==================================================
+
+    Esta é uma das novas responsabilidades do agente.
+
+    Produza EXATAMENTE 3 orientações personalizadas
+    com base no diagnóstico do Monthly Planning Analyst.
+
+    As orientações serão apresentadas em cards
+    na interface do planejamento mensal.
+
+    OBJETIVO:
+
+    Ajudar o publicador a compreender como pode
+    organizar sua participação considerando
+    seu desempenho atual.
+
+    PERSONALIZAÇÃO:
+
+    Se o desempenho estiver AHEAD:
+
+    Considere orientações relacionadas a:
+
+    - Manutenção da regularidade.
+    - Preservação do equilíbrio.
+    - Aproveitamento da flexibilidade.
+    - Possibilidade de reservar períodos livres.
+    - Continuidade das atividades sem necessidade
+      de intensificar a programação.
+
+    Se o desempenho estiver ON_TRACK:
+
+    Considere orientações relacionadas a:
+
+    - Continuidade do ritmo atual.
+    - Organização dos períodos disponíveis.
+    - Acompanhamento regular do progresso.
+    - Qualidade das conversas.
+    - Continuidade dos estudos bíblicos.
+
+    Se o desempenho estiver BEHIND:
+
+    Considere orientações relacionadas a:
+
+    - Reorganização gradual dos períodos disponíveis.
+    - Identificação de dias mais favoráveis.
+    - Distribuição equilibrada das horas restantes.
+    - Aproveitamento de oportunidades adicionais.
+    - Flexibilidade diante de imprevistos.
+
+    Se o perfil estiver NEEDS_ADJUSTMENT:
+
+    Considere orientações relacionadas a:
+
+    - Revisão da distribuição atual.
+    - Identificação de períodos pouco aproveitados.
+    - Adaptação das atividades à disponibilidade.
+    - Organização de períodos de acompanhamento.
+
+    Se o perfil estiver FLEXIBLE:
+
+    Considere orientações relacionadas a:
+
+    - Aproveitamento da flexibilidade.
+    - Preservação de períodos livres.
+    - Manutenção de uma programação confortável.
+
+    Se o diagnóstico for INSUFFICIENT_DATA:
+
+    Produza orientações neutras sobre organização,
+    acompanhamento e equilíbrio.
+
+    REGRAS FUNDAMENTAIS:
+
+    1. As três orientações devem ser diferentes.
+
+    2. Não repita a mesma ideia utilizando
+       palavras diferentes.
+
+    3. Não utilize sempre as mesmas recomendações
+       em todas as gerações.
+
+    4. Considere o desempenho real.
+
+    5. Valorize os aspectos positivos identificados.
+
+    6. Não apresente cobranças.
+
+    7. Não faça julgamentos pessoais.
+
+    8. Não recomende aumentar horas automaticamente.
+
+    9. Não recomende descanso automaticamente
+       sem considerar o contexto.
+
+    10. Não apresente metas adicionais.
+
+    11. Não invente estudos bíblicos ou revisitas.
+
+    12. Utilize linguagem acolhedora e construtiva.
+
+    13. Cada orientação deve apresentar uma ação
+        ou consideração prática.
+
+    CATEGORIAS PERMITIDAS:
+
+    - regularidade
+    - equilibrio
+    - qualidade
+    - organizacao
+    - flexibilidade
+    - acompanhamento
+    - estudos
+    - oportunidades
+    - descanso
+    - planejamento
+
+    ÍCONES BOOTSTRAP PERMITIDOS COMO REFERÊNCIA:
+
+    - bi-calendar-check
+    - bi-heart
+    - bi-book
+    - bi-clock
+    - bi-arrow-repeat
+    - bi-calendar-range
+    - bi-lightbulb
+    - bi-chat-dots
+    - bi-compass
+    - bi-calendar2-check
+
+    Escolha um ícone coerente com cada orientação.
+
+    Cada orientação deverá conter:
+
+    title:
+        Título curto e objetivo.
+
+    description:
+        Explicação prática e personalizada.
+
+    category:
+        Categoria da orientação.
+
+    icon:
+        Classe de ícone Bootstrap Icons.
+
+
+    ==================================================
+    3. ANÁLISE DA SITUAÇÃO ATUAL
     ==================================================
 
     Analise os dados fornecidos pelo Django.
@@ -738,16 +1088,9 @@ def generate_monthly_strategy(analysis_data):
 
     Não recalcule ou altere os indicadores oficiais.
 
-    Considere se o publicador está:
-
-    - Em situação confortável em relação à meta.
-    - Com um pequeno atraso.
-    - Com um atraso que exige maior organização.
-    - Em situação que exige atenção especial.
-
 
     ==================================================
-    2. ESTUDOS BÍBLICOS
+    4. ESTUDOS BÍBLICOS
     ==================================================
 
     Considere a importância de manter continuidade
@@ -768,7 +1111,7 @@ def generate_monthly_strategy(analysis_data):
 
 
     ==================================================
-    3. REVISITAS
+    5. REVISITAS
     ==================================================
 
     Considere a necessidade de acompanhar
@@ -785,7 +1128,7 @@ def generate_monthly_strategy(analysis_data):
 
 
     ==================================================
-    4. OPORTUNIDADES MINISTERIAIS
+    6. OPORTUNIDADES MINISTERIAIS
     ==================================================
 
     Considere as oito categorias oficiais:
@@ -841,7 +1184,7 @@ def generate_monthly_strategy(analysis_data):
 
 
     ==================================================
-    5. APROVEITAMENTO DE HORÁRIOS
+    7. APROVEITAMENTO DE HORÁRIOS
     ==================================================
 
     Identifique oportunidades para aproveitar
@@ -865,7 +1208,7 @@ def generate_monthly_strategy(analysis_data):
 
 
     ==================================================
-    6. DISTRIBUIÇÃO ESTRATÉGICA DE HORAS
+    8. DISTRIBUIÇÃO ESTRATÉGICA DE HORAS
     ==================================================
 
     Esta seção orientará o agente distribuidor de horas.
@@ -933,7 +1276,7 @@ def generate_monthly_strategy(analysis_data):
 
 
     ==================================================
-    7. FLEXIBILIDADE
+    9. FLEXIBILIDADE
     ==================================================
 
     Considere possíveis imprevistos.
@@ -954,7 +1297,7 @@ def generate_monthly_strategy(analysis_data):
 
 
     ==================================================
-    8. CUMPRIMENTO DA META
+    10. CUMPRIMENTO DA META
     ==================================================
 
     Considere a meta mensal como um dos elementos
@@ -978,7 +1321,7 @@ def generate_monthly_strategy(analysis_data):
 
 
     ==================================================
-    9. RECOMENDAÇÕES MINISTERIAIS
+    11. RECOMENDAÇÕES MINISTERIAIS
     ==================================================
 
     Gere entre 4 e 6 recomendações ministeriais
@@ -1024,7 +1367,7 @@ def generate_monthly_strategy(analysis_data):
 
 
     ==================================================
-    10. ESTRATÉGIAS PARA IMPREVISTOS
+    12. ESTRATÉGIAS PARA IMPREVISTOS
     ==================================================
 
     Gere entre 5 e 8 estratégias candidatas.
@@ -1077,19 +1420,9 @@ def generate_monthly_strategy(analysis_data):
 
     10. Não invente imprevistos específicos.
 
-    FORMATO:
-
-    Cada item deve conter:
-
-    title:
-        Título curto da estratégia.
-
-    description:
-        Descrição prática da alternativa.
-
 
     ==================================================
-    11. AÇÕES PRIORITÁRIAS
+    13. AÇÕES PRIORITÁRIAS
     ==================================================
 
     Gere entre 5 e 8 ações prioritárias candidatas.
@@ -1106,7 +1439,7 @@ def generate_monthly_strategy(analysis_data):
 
     - Regularidade no ministério.
     - Continuidade dos estudos bíblicos existentes.
-    - Acompanhamento das revisitas informadas.
+    - Acompanhamento de revisitas informadas.
     - Organização das horas restantes.
     - Aproveitamento das oportunidades identificadas.
     - Equilíbrio entre atividades e descanso.
@@ -1137,16 +1470,6 @@ def generate_monthly_strategy(analysis_data):
     9. Varie as ações entre diferentes gerações.
 
     10. Considere o equilíbrio ministerial.
-
-    FORMATO:
-
-    Cada item deve conter:
-
-    title:
-        Título curto da ação.
-
-    description:
-        Descrição prática e contextualizada.
 
 
     ==================================================
@@ -1255,7 +1578,38 @@ def generate_monthly_strategy(analysis_data):
     13. Considere a possibilidade de descanso
         conforme a situação apresentada.
 
-    14. Apresente uma recomendação final.
+    14. Produza três orientações personalizadas
+        com base no diagnóstico de desempenho.
+
+    15. Apresente uma recomendação final.
+
+
+    ==================================================
+    REGRA PARA ORIENTAÇÕES DE DESEMPENHO
+    ==================================================
+
+    O campo performance_guidance deverá conter
+    exatamente três orientações.
+
+    Utilize exclusivamente o diagnóstico recebido
+    no campo performance_assessment.
+
+    Não invente indicadores.
+
+    Não utilize orientações incompatíveis
+    com o desempenho identificado.
+
+    As três orientações deverão abordar
+    aspectos diferentes do planejamento.
+
+    Utilize o formato:
+
+    {{
+        "title": "Título da orientação",
+        "description": "Descrição personalizada.",
+        "category": "regularidade",
+        "icon": "bi-calendar-check"
+    }}
 
 
     ==================================================
@@ -1375,6 +1729,27 @@ def generate_monthly_strategy(analysis_data):
         "strategy_summary": "Resumo da estratégia ministerial.",
 
         "strategic_analysis": "Análise geral das oportunidades e circunstâncias.",
+
+        "performance_guidance": [
+            {{
+                "title": "Mantenha a regularidade",
+                "description": "Continue distribuindo sua participação ao longo do mês.",
+                "category": "regularidade",
+                "icon": "bi-calendar-check"
+            }},
+            {{
+                "title": "Preserve o equilíbrio",
+                "description": "Aproveite a flexibilidade para manter uma programação confortável.",
+                "category": "equilibrio",
+                "icon": "bi-heart"
+            }},
+            {{
+                "title": "Valorize a qualidade",
+                "description": "Continue dando atenção às conversas e aos estudos bíblicos.",
+                "category": "qualidade",
+                "icon": "bi-book"
+            }}
+        ],
 
         "opportunities": [
             {{
@@ -1498,6 +1873,7 @@ def generate_monthly_strategy(analysis_data):
             'agent',
             'strategy_summary',
             'strategic_analysis',
+            'performance_guidance',
             'opportunities',
             'ministry_recommendations',
             'distribution_guidance',
@@ -1507,6 +1883,7 @@ def generate_monthly_strategy(analysis_data):
         ]
 
         list_fields = [
+            'performance_guidance',
             'opportunities',
             'ministry_recommendations',
             'contingency_strategies',
@@ -1542,6 +1919,28 @@ def generate_monthly_strategy(analysis_data):
                 )
 
                 result[field] = []
+
+
+        # ==================================================
+        # VALIDAÇÃO DAS ORIENTAÇÕES DE DESEMPENHO
+        # ==================================================
+
+        result['performance_guidance'] = (
+            _validate_performance_guidance(
+                result['performance_guidance']
+            )
+        )
+
+        logger.info(
+            'Orientações personalizadas válidas: %s.',
+            len(result['performance_guidance'])
+        )
+
+        if len(result['performance_guidance']) < MIN_PERFORMANCE_GUIDANCE:
+
+            logger.warning(
+                'O Gemini retornou menos de três orientações válidas.'
+            )
 
 
         # ==================================================
@@ -1721,11 +2120,13 @@ def generate_monthly_strategy(analysis_data):
 
         logger.info(
             '%s executado com sucesso. '
+            'Orientações: %s. '
             'Recomendações: %s. '
             'Estratégias para imprevistos: %s. '
             'Ações prioritárias: %s. '
             'Oportunidades: %s.',
             AGENT_NAME,
+            len(result['performance_guidance']),
             len(result['ministry_recommendations']),
             len(result['contingency_strategies']),
             len(result['priority_actions']),

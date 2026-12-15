@@ -1,3 +1,4 @@
+
 import json
 import logging
 
@@ -24,6 +25,14 @@ de Jeová.
 Analisa metas, horas realizadas, disponibilidade,
 atividades ministeriais e possíveis dificuldades
 para manter um planejamento equilibrado e realista.
+
+Identifica o desempenho atual, pontos positivos,
+aspectos que merecem atenção e características
+do planejamento.
+
+Seu diagnóstico fornece informações estruturadas
+para que o agente estrategista produza orientações
+personalizadas conforme a situação do publicador.
 
 Compreende as diferentes modalidades do ministério,
 incluindo estudos bíblicos, revisitas, casa em casa,
@@ -194,6 +203,119 @@ do que produzir um diagnóstico elaborado.
 
 
 # ==================================================
+# AVALIAÇÃO DE DESEMPENHO
+# ==================================================
+
+PERFORMANCE_ASSESSMENT_RULES = """
+
+==================================================
+AVALIAÇÃO E CLASSIFICAÇÃO DO DESEMPENHO
+==================================================
+
+Além do diagnóstico geral, produza uma avaliação
+estruturada do desempenho mensal.
+
+Essa avaliação será utilizada pelo próximo agente
+para produzir orientações personalizadas.
+
+Utilize as informações fornecidas pelo Django.
+
+CLASSIFICAÇÃO DO DESEMPENHO:
+
+Utilize uma das seguintes classificações:
+
+AHEAD:
+
+O progresso está adiantado em relação à referência
+de planejamento fornecida pelo Django.
+
+ON_TRACK:
+
+O progresso está compatível com a referência
+de planejamento fornecida pelo Django.
+
+BEHIND:
+
+O progresso está abaixo da referência de planejamento
+e merece acompanhamento.
+
+INSUFFICIENT_DATA:
+
+Não existem informações suficientes para determinar
+a situação do desempenho com segurança.
+
+IMPORTANTE:
+
+A classificação deve considerar a referência
+de progresso fornecida pelo Django, quando disponível.
+
+Não compare simplesmente as horas realizadas
+com a meta total sem considerar o período do mês.
+
+Um publicador pode ter realizado poucas horas
+no início do mês sem que isso represente
+necessariamente um problema.
+
+Da mesma forma, uma porcentagem elevada de conclusão
+não significa automaticamente que seja necessário
+aumentar a participação.
+
+PERFIL DO PLANEJAMENTO:
+
+Utilize uma das seguintes classificações:
+
+BALANCED:
+
+O planejamento apresenta equilíbrio entre progresso
+e disponibilidade.
+
+FLEXIBLE:
+
+Existem condições para manter uma programação
+flexível, sem necessidade de intensificar o ritmo.
+
+NEEDS_ADJUSTMENT:
+
+Existem aspectos que podem exigir ajustes
+na distribuição das horas.
+
+REQUIRES_ATTENTION:
+
+Existem dificuldades que merecem atenção especial.
+
+INSUFFICIENT_DATA:
+
+Não existem informações suficientes para classificar
+o planejamento.
+
+AVALIAÇÃO QUALITATIVA:
+
+Identifique:
+
+1. Principal aspecto positivo do desempenho.
+2. Principal aspecto que merece atenção.
+3. Condição geral do planejamento.
+4. Necessidade ou não de reavaliar a distribuição.
+
+Não invente dificuldades.
+
+Não interprete um desempenho abaixo da referência
+como falta de motivação ou comprometimento.
+
+Não recomende aumentar a carga de atividades
+automaticamente.
+
+Não considere que estar adiantado significa
+que o publicador precisa realizar ainda mais horas.
+
+Não transforme o diagnóstico em uma cobrança.
+
+Quando os dados forem insuficientes, reconheça
+explicitamente essa limitação.
+"""
+
+
+# ==================================================
 # AGENTE DE DIAGNÓSTICO MENSAL
 # ==================================================
 
@@ -205,9 +327,13 @@ def analyze_monthly_planning(analysis_data):
     O Django fornece os dados calculados.
 
     O Gemini interpreta o contexto, identifica
-    dificuldades e produz um diagnóstico.
+    o desempenho e produz um diagnóstico estruturado.
 
-    O agente não realiza cálculos matemáticos.
+    O agente não realiza cálculos matemáticos,
+    não elabora estratégias e não distribui horas.
+
+    Sua avaliação será utilizada pelo estrategista
+    para produzir orientações personalizadas.
     """
 
     client = _get_gemini_client()
@@ -220,6 +346,8 @@ Você é o {AGENT_NAME}.
 
 {DATA_INTEGRITY_RULES}
 
+{PERFORMANCE_ASSESSMENT_RULES}
+
 
 ==================================================
 SUA RESPONSABILIDADE
@@ -228,14 +356,23 @@ SUA RESPONSABILIDADE
 Sua função é realizar um diagnóstico inteligente
 do planejamento mensal do ministério.
 
-Você deve interpretar os dados apresentados,
-identificar a situação atual e apontar aspectos
-que merecem atenção.
+Você deve:
+
+- Interpretar os dados apresentados.
+- Identificar o desempenho atual.
+- Reconhecer aspectos positivos.
+- Identificar pontos que merecem atenção.
+- Avaliar o equilíbrio do planejamento.
+- Produzir uma avaliação estruturada.
 
 Você NÃO é responsável por elaborar o planejamento
 nem distribuir atividades.
 
-Essas responsabilidades pertencem a outros agentes.
+Você também NÃO deve produzir recomendações
+estratégicas detalhadas.
+
+Essas responsabilidades pertencem aos próximos
+agentes.
 
 
 ==================================================
@@ -260,7 +397,8 @@ Utilize o valor oficial fornecido pelo Django.
 Avalie as horas já realizadas e o progresso
 em relação à meta.
 
-Utilize os indicadores fornecidos pelo sistema.
+Considere a referência de progresso fornecida
+pelo Django.
 
 3. HORAS RESTANTES
 
@@ -275,10 +413,10 @@ disponíveis informados pelo sistema.
 
 5. RITMO DO PLANEJAMENTO
 
-Avalie se o ritmo atual parece suficiente para
-alcançar a meta estabelecida.
+Avalie se o ritmo atual parece compatível
+com o planejamento estabelecido.
 
-Utilize o ritmo diário calculado pelo Django.
+Utilize os indicadores calculados pelo Django.
 
 Não estime um novo ritmo.
 
@@ -333,7 +471,7 @@ do próximo agente.
 
 
 ==================================================
-CLASSIFICAÇÃO DO PLANEJAMENTO
+CLASSIFICAÇÃO GERAL DO PLANEJAMENTO
 ==================================================
 
 Utilize uma das seguintes classificações:
@@ -366,6 +504,9 @@ e os dias efetivamente disponíveis.
 
 Leve em consideração que o planejamento deve
 ser realista e respeitar a capacidade humana.
+
+Se não houver informações suficientes,
+não invente uma classificação crítica.
 
 
 ==================================================
@@ -401,6 +542,22 @@ Retorne exclusivamente um JSON válido:
 
     "diagnosis": "Análise geral da situação atual.",
 
+    "performance_assessment": {{
+        "performance_status": "ON_TRACK",
+
+        "planning_profile": "BALANCED",
+
+        "performance_summary": "Resumo interpretativo do desempenho.",
+
+        "main_positive_aspect": "Principal aspecto positivo identificado.",
+
+        "main_attention_point": "Principal aspecto que merece atenção.",
+
+        "distribution_review_needed": false,
+
+        "assessment_confidence": "HIGH"
+    }},
+
     "positive_points": [
         "Aspecto positivo identificado."
     ],
@@ -412,11 +569,41 @@ Retorne exclusivamente um JSON válido:
     "conclusion": "Conclusão geral do diagnóstico."
 }}
 
+REGRAS DO JSON:
+
+performance_status deve utilizar exclusivamente:
+
+- AHEAD
+- ON_TRACK
+- BEHIND
+- INSUFFICIENT_DATA
+
+planning_profile deve utilizar exclusivamente:
+
+- BALANCED
+- FLEXIBLE
+- NEEDS_ADJUSTMENT
+- REQUIRES_ATTENTION
+- INSUFFICIENT_DATA
+
+assessment_confidence deve utilizar exclusivamente:
+
+- HIGH
+- MEDIUM
+- LOW
+
+distribution_review_needed deve ser booleano:
+
+true ou false.
+
 Não utilize Markdown.
 
 Não adicione explicações fora do JSON.
 
 Não invente dados para preencher os campos.
+
+Quando não houver informações suficientes,
+explique a limitação nos campos correspondentes.
 """
 
     try:

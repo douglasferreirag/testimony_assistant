@@ -16,6 +16,7 @@ def present_monthly_planning(ai_results):
     - Adaptar a estrutura do estrategista.
     - Preservar as recomendações ministeriais.
     - Organizar oportunidades identificadas.
+    - Organizar orientações baseadas no desempenho.
     - Organizar estratégias dinâmicas para imprevistos.
     - Organizar ações prioritárias.
     - Organizar a distribuição mensal de horas.
@@ -27,8 +28,8 @@ def present_monthly_planning(ai_results):
     IMPORTANTE:
 
     A seleção aleatória das recomendações,
-    estratégias e oportunidades é responsabilidade
-    da VIEW, não deste presenter.
+    estratégias, orientações e oportunidades
+    é responsabilidade da VIEW, não deste presenter.
     """
 
     if not isinstance(ai_results, dict):
@@ -384,6 +385,18 @@ def present_monthly_planning(ai_results):
         )
 
     # --------------------------------------------------
+    # ORIENTAÇÕES BASEADAS NO DESEMPENHO
+    # --------------------------------------------------
+
+    performance_guidance = normalize_dynamic_cards(
+
+        strategy.get('performance_guidance'),
+
+        'Orientação sobre o desempenho'
+
+    )
+
+    # --------------------------------------------------
     # ESTRATÉGIAS PARA IMPREVISTOS
     # --------------------------------------------------
 
@@ -490,9 +503,13 @@ def present_monthly_planning(ai_results):
         # Compatibilidade com estruturas anteriores.
         'recommendations': recommendations,
 
-        # Novas estruturas dinâmicas.
+        # Orientações baseadas no desempenho.
+        'performance_guidance': performance_guidance,
+
+        # Estratégias dinâmicas para imprevistos.
         'contingency_strategies': contingency_strategies,
 
+        # Ações prioritárias.
         'priority_actions': priority_actions,
 
         'final_recommendation': safe_text(
@@ -826,12 +843,14 @@ def present_monthly_planning(ai_results):
         'Presenter finalizado. '
         'Oportunidades: %s | '
         'Recomendações ministeriais: %s | '
+        'Orientações de desempenho: %s | '
         'Estratégias para imprevistos: %s | '
         'Ações prioritárias: %s | '
         'Dias planejados: %s | '
         'Dias de descanso: %s',
         len(final_result['strategy']['opportunities']),
         len(final_result['strategy']['ministry_recommendations']),
+        len(final_result['strategy']['performance_guidance']),
         len(final_result['strategy']['contingency_strategies']),
         len(final_result['strategy']['priority_actions']),
         len(final_result['schedule']['schedule']),

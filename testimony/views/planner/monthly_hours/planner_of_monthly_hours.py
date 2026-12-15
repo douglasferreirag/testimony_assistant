@@ -1,4 +1,3 @@
-
 import logging
 import random
 
@@ -36,6 +35,8 @@ logger = logging.getLogger(__name__)
 MAX_MONTHLY_OPPORTUNITIES = 2
 
 MAX_MONTHLY_RECOMMENDATIONS = 2
+
+MAX_PERFORMANCE_GUIDANCE = 3
 
 MAX_CONTINGENCY_STRATEGIES = 3
 
@@ -505,6 +506,12 @@ def planner_of_monthly_hours(request):
     # ==================================
 
     selected_recommendations = []
+
+    # ==================================
+    # ORIENTAÇÕES BASEADAS NO DESEMPENHO
+    # ==================================
+
+    selected_performance_guidance = []
 
     # ==================================
     # ESTRATÉGIAS PARA IMPREVISTOS
@@ -1030,6 +1037,32 @@ def planner_of_monthly_hours(request):
                 )
 
                 # ==================================
+                # SELEÇÃO DAS ORIENTAÇÕES
+                # BASEADAS NO DESEMPENHO
+                # ==================================
+
+                selected_performance_guidance = (
+                    select_monthly_dynamic_cards(
+
+                        ai_results=ai_results,
+
+                        field='performance_guidance',
+
+                        limit=MAX_PERFORMANCE_GUIDANCE,
+
+                        icon='bi bi-graph-up-arrow',
+
+                        fallback_title='Orientação sobre o desempenho'
+
+                    )
+                )
+
+                logger.info(
+                    'Orientações baseadas no desempenho selecionadas: %s.',
+                    len(selected_performance_guidance)
+                )
+
+                # ==================================
                 # SELEÇÃO DAS ESTRATÉGIAS
                 # PARA IMPREVISTOS
                 # ==================================
@@ -1116,6 +1149,8 @@ def planner_of_monthly_hours(request):
                 selected_opportunities = []
 
                 selected_recommendations = []
+
+                selected_performance_guidance = []
 
                 selected_contingency_strategies = []
 
@@ -1212,6 +1247,14 @@ def planner_of_monthly_hours(request):
         # ----------------------------------
 
         'selected_recommendations': selected_recommendations,
+
+        # ----------------------------------
+        # ORIENTAÇÕES BASEADAS NO DESEMPENHO
+        # ----------------------------------
+
+        'selected_performance_guidance': (
+            selected_performance_guidance
+        ),
 
         # ----------------------------------
         # ESTRATÉGIAS PARA IMPREVISTOS

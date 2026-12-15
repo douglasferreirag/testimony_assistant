@@ -314,7 +314,7 @@
 
                         <div class="row g-3">
 
-                            <!-- CARD: PONTOS POSITIVOS -->
+                            <!-- PONTOS POSITIVOS -->
 
                             <div class="col-md-6">
 
@@ -366,7 +366,7 @@
                             </div>
 
 
-                            <!-- CARD: PONTOS DE ATENÇÃO -->
+                            <!-- PONTOS DE ATENÇÃO -->
 
                             <div class="col-md-6">
 
@@ -846,6 +846,77 @@
                         {% endif %}
 
 
+                        <!-- ORIENTAÇÕES SOBRE O DESEMPENHO -->
+
+                        {% if selected_performance_guidance %}
+
+                            <div class="mb-4">
+
+                                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+
+                                    <h6 class="fw-bold mb-0">
+                                        <i class="bi bi-graph-up-arrow me-2 text-primary"></i>
+                                        Orientações sobre seu desempenho
+                                    </h6>
+
+                                    <span class="badge bg-primary bg-opacity-10 text-primary">
+                                        {{ selected_performance_guidance|length }} orientações selecionadas
+                                    </span>
+
+                                </div>
+
+                                <p class="text-muted small mb-3">
+                                    Sugestões elaboradas a partir do acompanhamento do seu desempenho
+                                    e dos aspectos identificados na análise mensal.
+                                </p>
+
+                                <div class="row g-3">
+
+                                    {% for guidance in selected_performance_guidance %}
+
+                                        <div class="col-md-4">
+
+                                            <div class="card border-0 shadow-sm h-100">
+
+                                                <div class="card-body">
+
+                                                    <div class="d-flex align-items-center mb-3">
+
+                                                        <div class="rounded-circle bg-primary bg-opacity-10 p-2 me-3">
+
+                                                            <i class="{{ guidance.icon|default:'bi bi-graph-up-arrow' }} text-primary fs-5"></i>
+
+                                                        </div>
+
+                                                        <span class="badge bg-primary bg-opacity-10 text-primary">
+                                                            Orientação
+                                                        </span>
+
+                                                    </div>
+
+                                                    <h6 class="fw-bold mb-2">
+                                                        {{ guidance.title }}
+                                                    </h6>
+
+                                                    <p class="text-muted small mb-0">
+                                                        {{ guidance.description }}
+                                                    </p>
+
+                                                </div>
+
+                                            </div>
+
+                                        </div>
+
+                                    {% endfor %}
+
+                                </div>
+
+                            </div>
+
+                        {% endif %}
+
+
                         <!-- RECOMENDAÇÃO FINAL -->
 
                         {% if ai_results.strategy.final_recommendation %}
@@ -1010,31 +1081,6 @@
                         </div>
 
 
-                        <!-- RECOMENDAÇÕES DO DISTRIBUIDOR -->
-
-                        {% if ai_results.schedule.recommendations %}
-
-                            <h6 class="fw-bold mt-4 mb-3">
-                                <i class="bi bi-lightbulb me-2 text-info"></i>
-                                Orientações sobre a distribuição
-                            </h6>
-
-                            <ul class="list-unstyled">
-
-                                {% for recommendation in ai_results.schedule.recommendations %}
-
-                                    <li class="mb-2">
-                                        <i class="bi bi-check-circle text-info me-2"></i>
-                                        {{ recommendation }}
-                                    </li>
-
-                                {% endfor %}
-
-                            </ul>
-
-                        {% endif %}
-
-
                         <!-- MENSAGEM FINAL -->
 
                         {% if ai_results.schedule.final_message %}
@@ -1077,6 +1123,8 @@
                 <div class="card-body">
 
                     {% if ai_results.evaluator %}
+
+                        <!-- NOTA E RESULTADO DA AVALIAÇÃO -->
 
                         <div class="row align-items-center mb-4">
 
@@ -1137,68 +1185,198 @@
                         <hr>
 
 
-                        <!-- PONTOS FORTES E RISCOS -->
+                        <!-- PONTOS FORTES E RISCOS IDENTIFICADOS -->
 
-                        <div class="row g-4">
+                        <div class="mb-4">
 
-                            <div class="col-md-6">
+                            <h6 class="fw-bold mb-3">
+                                <i class="bi bi-clipboard2-check me-2 text-primary"></i>
+                                Análise dos pontos fortes e riscos
+                            </h6>
 
-                                <h6 class="fw-bold text-success mb-3">
-                                    <i class="bi bi-award me-2"></i>
-                                    Pontos fortes
-                                </h6>
-
-                                <ul class="list-unstyled">
-
-                                    {% for strength in ai_results.evaluator.strengths %}
-
-                                        <li class="mb-2">
-                                            <i class="bi bi-check-circle text-success me-2"></i>
-                                            {{ strength }}
-                                        </li>
-
-                                    {% empty %}
-
-                                        <li class="text-muted">
-                                            Nenhum ponto forte informado.
-                                        </li>
-
-                                    {% endfor %}
-
-                                </ul>
-
-                            </div>
+                            <p class="text-muted small mb-4">
+                                Aspectos positivos do planejamento e situações que merecem
+                                atenção durante o acompanhamento mensal.
+                            </p>
 
 
-                            <div class="col-md-6">
+                            <div class="row g-4">
 
-                                <h6 class="fw-bold text-danger mb-3">
-                                    <i class="bi bi-exclamation-triangle me-2"></i>
-                                    Riscos identificados
-                                </h6>
+                                <!-- PONTOS FORTES -->
 
-                                <ul class="list-unstyled">
+                                <div class="col-md-6">
 
-                                    {% for risk in ai_results.evaluator.risks %}
+                                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
 
-                                        <li class="mb-2">
-                                            <i class="bi bi-exclamation-circle text-danger me-2"></i>
-                                            {{ risk }}
-                                        </li>
+                                        <h6 class="fw-bold text-success mb-0">
 
-                                    {% empty %}
+                                            <i class="bi bi-award-fill me-2"></i>
+                                            Pontos fortes
 
-                                        <li class="text-muted">
-                                            Nenhum risco informado.
-                                        </li>
+                                        </h6>
 
-                                    {% endfor %}
+                                        <span class="badge bg-success bg-opacity-10 text-success">
 
-                                </ul>
+                                            {{ ai_results.evaluator.strengths|length }}
+                                            identificado(s)
+
+                                        </span>
+
+                                    </div>
+
+
+                                    <div class="row g-3">
+
+                                        {% for strength in ai_results.evaluator.strengths %}
+
+                                            <div class="col-12">
+
+                                                <div class="card border-0 shadow-sm h-100 bg-success bg-opacity-10">
+
+                                                    <div class="card-body">
+
+                                                        <div class="d-flex align-items-start">
+
+                                                            <div class="rounded-circle bg-success bg-opacity-10 p-2 me-3 flex-shrink-0">
+
+                                                                <i class="bi bi-check-circle-fill text-success fs-5"></i>
+
+                                                            </div>
+
+                                                            <div>
+
+                                                                <h6 class="fw-bold text-success mb-2">
+                                                                    Ponto forte {{ forloop.counter }}
+                                                                </h6>
+
+                                                                <p class="mb-0">
+                                                                    {{ strength }}
+                                                                </p>
+
+                                                            </div>
+
+                                                        </div>
+
+                                                    </div>
+
+                                                </div>
+
+                                            </div>
+
+                                        {% empty %}
+
+                                            <div class="col-12">
+
+                                                <div class="card border-0 bg-light">
+
+                                                    <div class="card-body text-muted small">
+
+                                                        <i class="bi bi-info-circle me-2"></i>
+                                                        Nenhum ponto forte foi identificado nesta avaliação.
+
+                                                    </div>
+
+                                                </div>
+
+                                            </div>
+
+                                        {% endfor %}
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- RISCOS IDENTIFICADOS -->
+
+                                <div class="col-md-6">
+
+                                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+
+                                        <h6 class="fw-bold text-warning mb-0">
+
+                                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                                            Riscos identificados
+
+                                        </h6>
+
+                                        <span class="badge bg-warning bg-opacity-10 text-dark">
+
+                                            {{ ai_results.evaluator.risks|length }}
+                                            identificado(s)
+
+                                        </span>
+
+                                    </div>
+
+
+                                    <div class="row g-3">
+
+                                        {% for risk in ai_results.evaluator.risks %}
+
+                                            <div class="col-12">
+
+                                                <div class="card border-0 shadow-sm h-100 bg-warning bg-opacity-10">
+
+                                                    <div class="card-body">
+
+                                                        <div class="d-flex align-items-start">
+
+                                                            <div class="rounded-circle bg-warning bg-opacity-10 p-2 me-3 flex-shrink-0">
+
+                                                                <i class="bi bi-exclamation-triangle-fill text-warning fs-5"></i>
+
+                                                            </div>
+
+                                                            <div>
+
+                                                                <h6 class="fw-bold text-warning mb-2">
+                                                                    Ponto de atenção {{ forloop.counter }}
+                                                                </h6>
+
+                                                                <p class="mb-0">
+                                                                    {{ risk }}
+                                                                </p>
+
+                                                            </div>
+
+                                                        </div>
+
+                                                    </div>
+
+                                                </div>
+
+                                            </div>
+
+                                        {% empty %}
+
+                                            <div class="col-12">
+
+                                                <div class="card border-0 bg-light">
+
+                                                    <div class="card-body text-muted small">
+
+                                                        <i class="bi bi-check-circle me-2 text-success"></i>
+                                                        Nenhum risco relevante foi identificado nesta avaliação.
+
+                                                    </div>
+
+                                                </div>
+
+                                            </div>
+
+                                        {% endfor %}
+
+                                    </div>
+
+                                </div>
 
                             </div>
 
                         </div>
+
+
+                        <hr>
 
 
                         <!-- MELHORIAS RECOMENDADAS -->
