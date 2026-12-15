@@ -1,4 +1,3 @@
-
 import logging
 import uuid
 
@@ -20,6 +19,17 @@ from testimony.services.agents.planner.annual.annual_planning_evaluator import (
 
 
 logger = logging.getLogger(__name__)
+
+
+# ==================================================
+# STATUS PERMITIDOS
+# ==================================================
+
+VALID_AGENT_STATUSES = {
+    "SUCCESS",
+    "ATTENTION",
+    "FAVORABLE"
+}
 
 
 # ==================================================
@@ -193,6 +203,9 @@ def validate_agent_result(
     ATTENTION:
     Execução concluída com pontos que merecem atenção.
 
+    FAVORABLE:
+    Resultado com avaliação favorável.
+
     ERROR / FAILED:
     Execução não concluída.
     """
@@ -205,10 +218,7 @@ def validate_agent_result(
 
     if allowed_statuses is None:
 
-        allowed_statuses = [
-            "SUCCESS",
-            "ATTENTION"
-        ]
+        allowed_statuses = VALID_AGENT_STATUSES
 
     status = str(
         result.get("status", "")
@@ -231,6 +241,13 @@ def validate_agent_result(
 
         logger.warning(
             "%s concluiu a execução com pontos de atenção.",
+            agent_name
+        )
+
+    elif status == "FAVORABLE":
+
+        logger.info(
+            "%s concluiu a execução com avaliação favorável.",
             agent_name
         )
 
@@ -500,15 +517,35 @@ def coordinate_annual_planning(
 
             for agent_name, result in agent_results.items()
 
-            if result.get("status", "").upper() == "ATTENTION"
+            if str(
+                result.get("status", "")
+            ).strip().upper() == "ATTENTION"
 
         ]
 
-        overall_status = (
-            "ATTENTION"
-            if attention_agents
-            else "SUCCESS"
-        )
+        favorable_agents = [
+
+            agent_name
+
+            for agent_name, result in agent_results.items()
+
+            if str(
+                result.get("status", "")
+            ).strip().upper() == "FAVORABLE"
+
+        ]
+
+        if attention_agents:
+
+            overall_status = "ATTENTION"
+
+        elif favorable_agents:
+
+            overall_status = "FAVORABLE"
+
+        else:
+
+            overall_status = "SUCCESS"
 
         # ==========================================
         # 10. RESULTADO CONSOLIDADO
@@ -536,6 +573,11 @@ def coordinate_annual_planning(
         )
 
         logger.info(
+            "Agentes com avaliação favorável: %s",
+            favorable_agents
+        )
+
+        logger.info(
             "Saldo restante: %s minutos.",
             remaining_minutes
         )
@@ -554,6 +596,8 @@ def coordinate_annual_planning(
             "status": overall_status,
 
             "attention_agents": attention_agents,
+
+            "favorable_agents": favorable_agents,
 
             "analyst": analyst_result,
 
