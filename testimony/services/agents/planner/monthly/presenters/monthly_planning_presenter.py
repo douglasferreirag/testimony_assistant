@@ -1,3 +1,4 @@
+
 import logging
 
 logger = logging.getLogger(__name__)
@@ -21,6 +22,7 @@ def present_monthly_planning(ai_results):
     - Organizar ações prioritárias.
     - Organizar a distribuição mensal de horas.
     - Organizar os dias de descanso.
+    - Garantir pelo menos duas melhorias recomendadas.
     - Preparar os dados para o template.
     - Evitar incompatibilidade entre os JSONs
       retornados pelo Gemini e a apresentação.
@@ -75,8 +77,43 @@ def present_monthly_planning(ai_results):
 
         return value if isinstance(value, bool) else False
 
+    def normalize_text_list(items):
+
+        """
+        Normaliza listas de textos.
+
+        Remove:
+        - Valores que não sejam textos.
+        - Textos vazios.
+        - Itens duplicados.
+        """
+
+        normalized = []
+        seen = set()
+
+        for item in safe_list(items):
+
+            if not isinstance(item, str):
+                continue
+
+            item = item.strip()
+
+            if not item:
+                continue
+
+            unique_key = item.casefold()
+
+            if unique_key in seen:
+                continue
+
+            seen.add(unique_key)
+
+            normalized.append(item)
+
+        return normalized
+
     # ==================================================
-    # NORMALIZAÇÃO
+    # NORMALIZAÇÃO DOS AGENTES
     # ==================================================
 
     analyst = safe_dict(analyst)
@@ -136,7 +173,6 @@ def present_monthly_planning(ai_results):
                 if not description:
                     continue
 
-                # Compatibilidade com respostas antigas.
                 title = category
 
             else:
@@ -190,11 +226,11 @@ def present_monthly_planning(ai_results):
             analyst.get('diagnosis')
         ),
 
-        'positive_points': safe_list(
+        'positive_points': normalize_text_list(
             analyst.get('positive_points')
         ),
 
-        'attention_points': safe_list(
+        'attention_points': normalize_text_list(
             analyst.get('attention_points')
         ),
 
@@ -494,22 +530,18 @@ def present_monthly_planning(ai_results):
 
         'opportunities': opportunities,
 
-        'intermediate_objectives': safe_list(
+        'intermediate_objectives': normalize_text_list(
             strategy.get('intermediate_objectives')
         ),
 
         'ministry_recommendations': recommendations,
 
-        # Compatibilidade com estruturas anteriores.
         'recommendations': recommendations,
 
-        # Orientações baseadas no desempenho.
         'performance_guidance': performance_guidance,
 
-        # Estratégias dinâmicas para imprevistos.
         'contingency_strategies': contingency_strategies,
 
-        # Ações prioritárias.
         'priority_actions': priority_actions,
 
         'final_recommendation': safe_text(
@@ -574,6 +606,8 @@ def present_monthly_planning(ai_results):
 
     rest_days = []
 
+    seen_rest_days = set()
+
     for item in raw_rest_days:
 
         if isinstance(item, dict):
@@ -589,28 +623,33 @@ def present_monthly_planning(ai_results):
             if not day:
                 continue
 
-            rest_days.append({
-
-                'day': day,
-
-                'reason': reason,
-
-            })
-
         elif isinstance(item, str):
 
             day = item.strip()
 
+            reason = ''
+
             if not day:
                 continue
 
-            rest_days.append({
+        else:
 
-                'day': day,
+            continue
 
-                'reason': '',
+        unique_key = day.casefold()
 
-            })
+        if unique_key in seen_rest_days:
+            continue
+
+        seen_rest_days.add(unique_key)
+
+        rest_days.append({
+
+            'day': day,
+
+            'reason': reason,
+
+        })
 
     # --------------------------------------------------
     # AVALIAÇÃO DOS DESCANSOS
@@ -688,31 +727,9 @@ def present_monthly_planning(ai_results):
     # RECOMENDAÇÕES DO DISTRIBUIDOR
     # --------------------------------------------------
 
-    schedule_recommendations = []
-
-    for item in safe_list(
+    schedule_recommendations = normalize_text_list(
         schedule.get('recommendations')
-    ):
-
-        if isinstance(item, str):
-
-            recommendation = item.strip()
-
-            if recommendation:
-                schedule_recommendations.append(
-                    recommendation
-                )
-
-        elif isinstance(item, dict):
-
-            recommendation = safe_text(
-                item.get('recommendation')
-            )
-
-            if recommendation:
-                schedule_recommendations.append(
-                    recommendation
-                )
+    )
 
     # --------------------------------------------------
     # DADOS DO DISTRIBUIDOR DE HORAS
@@ -765,7 +782,6 @@ def present_monthly_planning(ai_results):
 
         'schedule': daily_schedule,
 
-        # Compatibilidade com templates anteriores.
         'activities': daily_schedule,
 
         'rest_days': rest_days,
@@ -784,10 +800,112 @@ def present_monthly_planning(ai_results):
     # AGENTE 4: AVALIADOR
     # ==================================================
 
-    score = evaluator.get(
-        'score',
-        0
+    # --------------------------------------------------
+    # PONTUAÇÃO
+    # --------------------------------------------------
+
+    try:
+
+        score = int(
+            evaluator.get('score', 0)
+        )
+
+    except (ValueError, TypeError):
+
+        score = 0
+
+    score = max(
+        0,
+        min(100, score)
     )
+
+    # --------------------------------------------------
+    # PONTOS POSITIVOS E RISCOS
+    # --------------------------------------------------
+
+    strengths = normalize_text_list(
+        evaluator.get('strengths')
+    )
+
+    risks = normalize_text_list(
+        evaluator.get('risks')
+    )
+
+    # --------------------------------------------------
+    # MELHORIAS RECOMENDADAS
+    # --------------------------------------------------
+
+    improvements = normalize_text_list(
+        evaluator.get('improvements')
+    )
+
+    """
+    Segunda camada de proteção.
+
+    O agente avaliador deve retornar pelo menos duas
+    melhorias. Entretanto, o presenter também verifica
+    essa condição para proteger o template contra
+    respostas incompletas do Gemini.
+    """
+
+    fallback_improvements = [
+
+        (
+            'Acompanhe a evolução do planejamento durante '
+            'o mês e faça pequenos ajustes quando necessário, '
+            'respeitando as circunstâncias e a disponibilidade.'
+        ),
+
+        (
+            'Preserve uma margem de flexibilidade para '
+            'imprevistos e considere a continuidade dos '
+            'estudos bíblicos e das revisitas, quando fizerem '
+            'parte das atividades planejadas.'
+        ),
+
+        (
+            'Reavalie periodicamente se a distribuição das '
+            'horas continua equilibrada e adequada à rotina, '
+            'evitando transformar a programação em algo rígido.'
+        ),
+
+    ]
+
+    if len(improvements) < 2:
+
+        logger.warning(
+            'Avaliador retornou apenas %s melhoria(s). '
+            'Presenter irá complementar a lista.',
+            len(improvements)
+        )
+
+        existing_improvements = {
+            item.casefold()
+            for item in improvements
+        }
+
+        for suggestion in fallback_improvements:
+
+            if len(improvements) >= 2:
+                break
+
+            if suggestion.casefold() in existing_improvements:
+                continue
+
+            improvements.append(suggestion)
+
+            existing_improvements.add(
+                suggestion.casefold()
+            )
+
+    logger.info(
+        'Presenter: %s melhorias recomendadas organizadas.',
+        len(improvements)
+    )
+
+    # --------------------------------------------------
+    # DADOS DO AVALIADOR
+    # --------------------------------------------------
 
     evaluator_data = {
 
@@ -801,17 +919,11 @@ def present_monthly_planning(ai_results):
             evaluator.get('evaluation')
         ),
 
-        'strengths': safe_list(
-            evaluator.get('strengths')
-        ),
+        'strengths': strengths,
 
-        'risks': safe_list(
-            evaluator.get('risks')
-        ),
+        'risks': risks,
 
-        'improvements': safe_list(
-            evaluator.get('improvements')
-        ),
+        'improvements': improvements,
 
         'final_recommendation': safe_text(
             evaluator.get('final_recommendation')
@@ -847,14 +959,16 @@ def present_monthly_planning(ai_results):
         'Estratégias para imprevistos: %s | '
         'Ações prioritárias: %s | '
         'Dias planejados: %s | '
-        'Dias de descanso: %s',
+        'Dias de descanso: %s | '
+        'Melhorias recomendadas: %s',
         len(final_result['strategy']['opportunities']),
         len(final_result['strategy']['ministry_recommendations']),
         len(final_result['strategy']['performance_guidance']),
         len(final_result['strategy']['contingency_strategies']),
         len(final_result['strategy']['priority_actions']),
         len(final_result['schedule']['schedule']),
-        len(final_result['schedule']['rest_days'])
+        len(final_result['schedule']['rest_days']),
+        len(final_result['evaluator']['improvements'])
     )
 
     return final_result

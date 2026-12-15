@@ -1,3 +1,4 @@
+
 import logging
 import random
 
@@ -56,6 +57,7 @@ def format_minutes(total_minutes):
     )
 
     hours = total_minutes // 60
+
     minutes = total_minutes % 60
 
     return f'{hours:02d}:{minutes:02d}'
@@ -94,6 +96,47 @@ def get_monthly_strategy(ai_results):
 
 # ==================================
 # FUNÇÃO AUXILIAR
+# RECUPERAR DADOS DE UM AGENTE
+# ==================================
+
+def get_monthly_agent_data(
+    ai_results,
+    agent_name
+):
+
+    """
+    Recupera os resultados de um agente específico.
+
+    Aceita resultados no formato de dicionário
+    ou lista contendo um dicionário.
+    """
+
+    if not isinstance(ai_results, dict):
+
+        return {}
+
+    agent_data = ai_results.get(
+        agent_name,
+        {}
+    )
+
+    if isinstance(agent_data, list):
+
+        if not agent_data:
+
+            return {}
+
+        agent_data = agent_data[0]
+
+    if not isinstance(agent_data, dict):
+
+        return {}
+
+    return agent_data
+
+
+# ==================================
+# FUNÇÃO AUXILIAR
 # SELECIONAR OPORTUNIDADES
 # ==================================
 
@@ -107,14 +150,16 @@ def select_monthly_opportunities(
 
     Responsabilidades:
 
-    - Recuperar oportunidades normalizadas pelo presenter.
+    - Recuperar oportunidades do estrategista.
     - Descartar itens inválidos.
     - Evitar oportunidades sem descrição.
     - Selecionar até o limite estabelecido.
     - Adaptar os dados para apresentação no template.
     """
 
-    strategy = get_monthly_strategy(ai_results)
+    strategy = get_monthly_strategy(
+        ai_results
+    )
 
     opportunities = strategy.get(
         'opportunities',
@@ -188,7 +233,9 @@ def select_monthly_recommendations(
     A seleção acontece na view, não no agente de IA.
     """
 
-    strategy = get_monthly_strategy(ai_results)
+    strategy = get_monthly_strategy(
+        ai_results
+    )
 
     recommendations = strategy.get(
         'ministry_recommendations',
@@ -312,7 +359,12 @@ def select_monthly_dynamic_cards(
 ):
 
     """
-    Seleciona cards dinâmicos produzidos pelo estrategista.
+    Seleciona cards dinâmicos produzidos pelos agentes.
+
+    Prioridade de recuperação:
+
+    1. Agente avaliador.
+    2. Estrategista, como alternativa.
 
     Estrutura esperada:
 
@@ -322,23 +374,36 @@ def select_monthly_dynamic_cards(
             'description': 'Descrição da recomendação.'
         }
     ]
-
-    Responsabilidades:
-
-    - Recuperar a lista produzida pelo estrategista.
-    - Validar título e descrição.
-    - Descartar itens incompletos.
-    - Evitar cards duplicados.
-    - Selecionar aleatoriamente até o limite.
-    - Adicionar ícone para apresentação no template.
     """
 
-    strategy = get_monthly_strategy(ai_results)
+    # ==================================
+    # RECUPERAR DADOS DO AVALIADOR
+    # ==================================
 
-    items = strategy.get(
+    evaluator = get_monthly_agent_data(
+        ai_results,
+        'evaluator'
+    )
+
+    items = evaluator.get(
         field,
         []
     )
+
+    # ==================================
+    # COMPATIBILIDADE COM ESTRATEGISTA
+    # ==================================
+
+    if not isinstance(items, list) or not items:
+
+        strategy = get_monthly_strategy(
+            ai_results
+        )
+
+        items = strategy.get(
+            field,
+            []
+        )
 
     if not isinstance(items, list):
 
@@ -362,21 +427,25 @@ def select_monthly_dynamic_cards(
 
         description = item.get('description')
 
-        if not isinstance(title, str):
-
-            continue
-
         if not isinstance(description, str):
 
             continue
 
-        title = title.strip()
-
         description = description.strip()
 
-        if not title or not description:
+        if not description:
 
             continue
+
+        if not isinstance(title, str):
+
+            title = fallback_title
+
+        title = title.strip()
+
+        if not title:
+
+            title = fallback_title
 
         # ==================================
         # EVITAR DUPLICIDADES
@@ -433,6 +502,7 @@ def planner_of_monthly_hours(request):
     # ==================================
 
     selected_month = today.month
+
     selected_year = today.year
 
     analysis_type = 'monthly'
@@ -972,7 +1042,9 @@ def planner_of_monthly_hours(request):
 
                 presenter_input = dict(raw_ai_results)
 
-                strategy_result = presenter_input.get('strategy')
+                strategy_result = presenter_input.get(
+                    'strategy'
+                )
 
                 if isinstance(strategy_result, list):
 
@@ -1007,11 +1079,38 @@ def planner_of_monthly_hours(request):
                     )
 
                 # ==================================
+                # RESULTADOS PARA SELEÇÃO DOS CARDS
+                # ==================================
+
+                card_results = dict(ai_results)
+
+                # Preserva os dados originais do avaliador.
+                # Isso garante acesso aos cards mesmo que
+                # o presenter ainda não os normalize.
+
+                evaluator_result = raw_ai_results.get(
+                    'evaluator',
+                    {}
+                )
+
+                if isinstance(evaluator_result, list):
+
+                    evaluator_result = (
+                        evaluator_result[0]
+                        if evaluator_result
+                        else {}
+                    )
+
+                if isinstance(evaluator_result, dict):
+
+                    card_results['evaluator'] = evaluator_result
+
+                # ==================================
                 # SELEÇÃO DAS OPORTUNIDADES
                 # ==================================
 
                 selected_opportunities = select_monthly_opportunities(
-                    ai_results,
+                    card_results,
                     limit=MAX_MONTHLY_OPPORTUNITIES
                 )
 
@@ -1026,7 +1125,7 @@ def planner_of_monthly_hours(request):
                 # ==================================
 
                 selected_recommendations = select_monthly_recommendations(
-                    ai_results,
+                    card_results,
                     limit=MAX_MONTHLY_RECOMMENDATIONS
                 )
 
@@ -1044,7 +1143,7 @@ def planner_of_monthly_hours(request):
                 selected_performance_guidance = (
                     select_monthly_dynamic_cards(
 
-                        ai_results=ai_results,
+                        ai_results=card_results,
 
                         field='performance_guidance',
 
@@ -1070,7 +1169,7 @@ def planner_of_monthly_hours(request):
                 selected_contingency_strategies = (
                     select_monthly_dynamic_cards(
 
-                        ai_results=ai_results,
+                        ai_results=card_results,
 
                         field='contingency_strategies',
 
@@ -1095,7 +1194,7 @@ def planner_of_monthly_hours(request):
                 selected_priority_actions = (
                     select_monthly_dynamic_cards(
 
-                        ai_results=ai_results,
+                        ai_results=card_results,
 
                         field='priority_actions',
 

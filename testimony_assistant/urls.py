@@ -58,11 +58,6 @@ from testimony.views.publication.list_of_publications import list_of_publication
 from testimony.views.monthlyreport.registry_of_monthly_report import registry_of_monthly_report
 from testimony.views.monthlyreport.list_of_monthly_reports import list_of_monthly_reports
 
-# Analyze of Monthly Hours
-from testimony.views.analyze.monthly_hours.analyze_of_monthly_hours import analyze_of_monthly_hours
-
-# Analyze of Annual Hours
-from testimony.views.analyze.annual_hours.analyze_of_annual_hours import analyze_of_annual_hours
 
 # Planning of Monthly Hours
 from testimony.views.planner.monthly_hours.planner_of_monthly_hours import planner_of_monthly_hours
@@ -124,10 +119,6 @@ urlpatterns = [
     # Monthly Report
     path('monthlyreport/registry/', registry_of_monthly_report, name='registry_of_monthly_report'),
     path('monthlyreport/list/', list_of_monthly_reports, name='list_of_monthly_reports'),   
-
-    # Analyze of Monthly Hours
-    path('analyze/monthly_hours/',analyze_of_monthly_hours,name='analyze_of_monthly_hours'),
-    path('analyze/annual_hours/',analyze_of_annual_hours,name='analyze_of_annual_hours'),
 
     # Planning of Monthly Hours
     path('planner/monthly_hours/', planner_of_monthly_hours, name='planner_of_monthly_hours'),

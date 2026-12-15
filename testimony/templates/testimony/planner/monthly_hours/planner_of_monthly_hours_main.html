@@ -1379,33 +1379,88 @@
                         <hr>
 
 
-                        <!-- MELHORIAS RECOMENDADAS -->
+                        <!-- MELHORIAS RECOMENDADAS EM CARDS -->
 
                         <div class="mt-4">
 
-                            <h6 class="fw-bold text-primary mb-3">
-                                <i class="bi bi-graph-up-arrow me-2"></i>
-                                Melhorias recomendadas
-                            </h6>
+                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
 
-                            <ul class="list-group list-group-flush">
+                                <h6 class="fw-bold text-primary mb-0">
+                                    <i class="bi bi-graph-up-arrow me-2"></i>
+                                    Melhorias recomendadas
+                                </h6>
+
+                                <span class="badge bg-primary bg-opacity-10 text-primary">
+                                    {{ ai_results.evaluator.improvements|length }}
+                                    melhoria(s) sugerida(s)
+                                </span>
+
+                            </div>
+
+                            <p class="text-muted small mb-3">
+                                Sugestões que podem contribuir para tornar o planejamento
+                                mais equilibrado, flexível e adequado às circunstâncias.
+                            </p>
+
+
+                            <div class="row g-3">
 
                                 {% for improvement in ai_results.evaluator.improvements %}
 
-                                    <li class="list-group-item px-0">
-                                        <i class="bi bi-arrow-right-circle text-primary me-2"></i>
-                                        {{ improvement }}
-                                    </li>
+                                    <div class="col-md-6">
+
+                                        <div class="card border-0 shadow-sm h-100 bg-primary bg-opacity-10">
+
+                                            <div class="card-body">
+
+                                                <div class="d-flex align-items-start">
+
+                                                    <div class="rounded-circle bg-primary bg-opacity-10 p-2 me-3 flex-shrink-0">
+
+                                                        <i class="bi bi-arrow-up-circle-fill text-primary fs-5"></i>
+
+                                                    </div>
+
+                                                    <div>
+
+                                                        <h6 class="fw-bold text-primary mb-2">
+                                                            Melhoria {{ forloop.counter }}
+                                                        </h6>
+
+                                                        <p class="mb-0">
+                                                            {{ improvement }}
+                                                        </p>
+
+                                                    </div>
+
+                                                </div>
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
 
                                 {% empty %}
 
-                                    <li class="list-group-item px-0 text-muted">
-                                        Nenhuma melhoria informada.
-                                    </li>
+                                    <div class="col-12">
+
+                                        <div class="card border-0 bg-light">
+
+                                            <div class="card-body text-muted small">
+
+                                                <i class="bi bi-info-circle me-2"></i>
+                                                Nenhuma melhoria adicional foi sugerida nesta avaliação.
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
 
                                 {% endfor %}
 
-                            </ul>
+                            </div>
 
                         </div>
 
