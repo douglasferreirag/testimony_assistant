@@ -65,6 +65,9 @@ from testimony.views.planner.monthly_hours.planner_of_monthly_hours import plann
 # Planning of Annual Hours
 from testimony.views.planner.annual_hours.planner_of_annual_hours import planner_of_annual_hours
 
+# Dashboard Ministry Vision
+from testimony.views.dashboards.ministry_vision.ministry_vision import ministry_vision
+
 urlpatterns = [
 
     path('admin/', admin.site.urls),
@@ -118,12 +121,16 @@ urlpatterns = [
 
     # Monthly Report
     path('monthlyreport/registry/', registry_of_monthly_report, name='registry_of_monthly_report'),
-    path('monthlyreport/list/', list_of_monthly_reports, name='list_of_monthly_reports'),   
+    path('monthlyreport/list/', list_of_monthly_reports, name='list_of_monthly_reports'),
 
     # Planning of Monthly Hours
     path('planner/monthly_hours/', planner_of_monthly_hours, name='planner_of_monthly_hours'),
-    
-    # Planning of Annual Hours
-    path('planner/annual_hours/', planner_of_annual_hours, name='planner_of_annual_hours')
+
+    # Planning of Annual Hours  
+    path('planner/annual_hours/', planner_of_annual_hours, name='planner_of_annual_hours'),
+
+    # Dashboard
+   path('dashboards/ministry_vision/', ministry_vision, name='ministry_vision'),
+
 
 ]

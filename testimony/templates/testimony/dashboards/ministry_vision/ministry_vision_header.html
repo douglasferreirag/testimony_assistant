@@ -1,0 +1,85 @@
+{% load static %}
+
+<!-- =========================================
+     HEADER - VISÃO GERAL DO MINISTÉRIO
+========================================== -->
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+
+    <div class="container-fluid">
+
+        <!-- MARCA -->
+
+        <a class="navbar-brand fw-bold" href="/">
+            <i class="bi bi-speedometer2 me-2"></i>
+            Testimony Assistant
+        </a>
+
+
+        <!-- BOTÃO MOBILE -->
+
+        <button class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarMinistryVision"
+                aria-controls="navbarMinistryVision"
+                aria-expanded="false"
+                aria-label="Alternar navegação">
+
+            <span class="navbar-toggler-icon"></span>
+
+        </button>
+
+
+        <!-- MENU -->
+
+        <div class="collapse navbar-collapse" id="navbarMinistryVision">
+
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+
+                <!-- VISÃO GERAL -->
+
+                <li class="nav-item">
+
+                    <a class="nav-link active"
+                       href="{% url 'ministry_vision' %}">
+
+                        <i class="bi bi-bar-chart-line me-1"></i>
+                        Visão geral
+
+                    </a>
+
+                </li>
+
+
+                <!-- PÁGINA INICIAL -->
+
+                <li class="nav-item">
+
+                    <a class="nav-link" href="/">
+
+                        <i class="bi bi-house-door me-1"></i>
+                        Página inicial
+
+                    </a>
+
+                </li>
+
+            </ul>
+
+        </div>
+
+    </div>
+
+</nav>
+
+
+<!-- =========================================
+     ESTILOS
+========================================== -->
+
+<link rel="stylesheet"
+      href="{% static 'testimony/css/bootstrap.min.css' %}">
+
+<link rel="stylesheet"
+      href="{% static 'testimony/css/style.css' %}">

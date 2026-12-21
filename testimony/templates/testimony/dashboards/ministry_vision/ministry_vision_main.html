@@ -1,0 +1,1173 @@
+{% load static %}
+
+<style>
+
+    .ministry-dashboard {
+        --dashboard-radius: 16px;
+    }
+
+    .ministry-dashboard .dashboard-header {
+        background: linear-gradient(135deg, #f8faff, #eef4ff);
+        border: 1px solid #e5ecf8;
+        border-radius: var(--dashboard-radius);
+        padding: 1.5rem;
+    }
+
+    .ministry-dashboard .dashboard-icon {
+        width: 52px;
+        height: 52px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 14px;
+        background: rgba(13, 110, 253, .10);
+        color: #0d6efd;
+        font-size: 1.5rem;
+        flex-shrink: 0;
+    }
+
+    .ministry-dashboard .dashboard-card {
+        border: 1px solid #edf0f5 !important;
+        border-radius: var(--dashboard-radius);
+        transition: transform .2s ease, box-shadow .2s ease;
+        overflow: hidden;
+    }
+
+    .ministry-dashboard .dashboard-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .08) !important;
+    }
+
+    .ministry-dashboard .indicator-card {
+        position: relative;
+    }
+
+    .ministry-dashboard .indicator-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: var(--indicator-color);
+    }
+
+    .ministry-dashboard .indicator-label {
+        font-size: .85rem;
+        font-weight: 600;
+        color: #6c757d;
+        margin-bottom: .65rem;
+    }
+
+    .ministry-dashboard .indicator-value {
+        font-size: clamp(1.5rem, 2vw, 1.9rem);
+        font-weight: 700;
+        color: #212529;
+        margin-bottom: .35rem;
+    }
+
+    .ministry-dashboard .indicator-description {
+        font-size: .78rem;
+        color: #8a929b;
+        margin-bottom: 0;
+    }
+
+    .ministry-dashboard .indicator-icon {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 13px;
+        font-size: 1.35rem;
+        flex-shrink: 0;
+    }
+
+    .ministry-dashboard .section-card {
+        border: 1px solid #edf0f5;
+        border-radius: var(--dashboard-radius);
+        background: #fff;
+        box-shadow: 0 .125rem .5rem rgba(0, 0, 0, .04);
+    }
+
+    .ministry-dashboard .section-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #212529;
+    }
+
+    .ministry-dashboard .section-description {
+        font-size: .82rem;
+        color: #8a929b;
+    }
+
+    .ministry-dashboard .comparison-table thead th {
+        background: #f8f9fc;
+        color: #6c757d;
+        font-size: .78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .35px;
+        padding: 1rem .85rem;
+        white-space: nowrap;
+    }
+
+    .ministry-dashboard .comparison-table tbody td {
+        padding: 1rem .85rem;
+        font-size: .9rem;
+        vertical-align: middle;
+    }
+
+    .ministry-dashboard .status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: .4rem .7rem;
+        border-radius: 8px;
+        font-size: .78rem;
+        font-weight: 700;
+    }
+
+    .ministry-dashboard .variation-positive {
+        color: #198754;
+    }
+
+    .ministry-dashboard .variation-negative {
+        color: #dc3545;
+    }
+
+    .ministry-dashboard .variation-neutral {
+        color: #6c757d;
+    }
+
+    .ministry-dashboard .variation-unavailable {
+        color: #adb5bd;
+    }
+
+    .ministry-dashboard .filter-card {
+        background: #fff;
+        border: 1px solid #edf0f5;
+        border-radius: var(--dashboard-radius);
+        padding: 1.25rem;
+    }
+
+    .ministry-dashboard .filter-card label {
+        font-size: .82rem;
+        font-weight: 600;
+        color: #6c757d;
+        margin-bottom: .4rem;
+    }
+
+    .ministry-dashboard .filter-card .form-control {
+        border-radius: 9px;
+    }
+
+    .ministry-dashboard .chart-container {
+        position: relative;
+        width: 100%;
+        height: 340px;
+    }
+
+    .ministry-dashboard .chart-container-small {
+        height: 280px;
+    }
+
+    .ministry-dashboard .participation-summary {
+        display: flex;
+        flex-direction: column;
+        gap: .65rem;
+        max-height: 300px;
+        overflow-y: auto;
+        padding-right: .25rem;
+    }
+
+    .ministry-dashboard .participation-month {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .75rem;
+        padding: .65rem .75rem;
+        background: #f8f9fc;
+        border: 1px solid #edf0f5;
+        border-radius: 10px;
+    }
+
+    .ministry-dashboard .participation-month-name {
+        font-size: .88rem;
+        font-weight: 600;
+        color: #495057;
+    }
+
+    .ministry-dashboard .history-details {
+        width: 100%;
+    }
+
+    .ministry-dashboard .history-summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        cursor: pointer;
+        list-style: none;
+        color: #343a40;
+        font-weight: 700;
+    }
+
+    .ministry-dashboard .history-summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .ministry-dashboard .history-chevron {
+        transition: transform .2s ease;
+        color: #6c757d;
+    }
+
+    .ministry-dashboard .history-details[open] .history-chevron {
+        transform: rotate(180deg);
+    }
+
+    @media (max-width: 767.98px) {
+
+        .ministry-dashboard .chart-container {
+            height: 280px;
+        }
+
+        .ministry-dashboard .chart-container-small {
+            height: 250px;
+        }
+
+        .ministry-dashboard .participation-month {
+            align-items: flex-start;
+        }
+
+
+        .ministry-dashboard .dashboard-header {
+            padding: 1.15rem;
+        }
+
+        .ministry-dashboard .dashboard-header h2 {
+            font-size: 1.35rem;
+        }
+
+    }
+
+</style>
+
+
+<main class="container-fluid py-4 ministry-dashboard">
+
+    <!-- CABEÇALHO -->
+
+    <section class="mb-4">
+
+        <div class="dashboard-header">
+
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+
+                <div class="d-flex align-items-center gap-3">
+
+                    <div class="dashboard-icon">
+                        <i class="bi bi-speedometer2"></i>
+                    </div>
+
+                    <div>
+
+                        <h2 class="fw-bold mb-1">
+                            Visão geral do ministério
+                        </h2>
+
+                        <p class="text-muted mb-0">
+                            Acompanhe sua atividade e visualize sua evolução ao longo do tempo.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2">
+                    <i class="bi bi-calendar3 me-1"></i>
+                    Ano de serviço: {{ service_year }}
+                </span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- FILTRO DE PERÍODO -->
+
+    <section class="mb-4">
+
+        <form method="get" class="filter-card">
+
+            <div class="d-flex flex-wrap align-items-end gap-3">
+
+                <div class="flex-grow-1">
+
+                    <label for="service_year">
+                        Ano de serviço
+                    </label>
+
+                    <input
+                        type="number"
+                        class="form-control"
+                        id="service_year"
+                        name="service_year"
+                        min="1900"
+                        max="9999"
+                        value="{{ service_year }}"
+                        required
+                    >
+
+                    <small class="text-muted mt-1 d-block">
+                        Ano de serviço atual: {{ current_service_year }}.
+                        Período de setembro a agosto.
+                    </small>
+
+                </div>
+
+                <div class="d-flex gap-2">
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-funnel me-1"></i>
+                        Aplicar filtro
+                    </button>
+
+                    <a href="?" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>
+                        Limpar
+                    </a>
+
+                </div>
+
+            </div>
+
+            {% if filter_error %}
+
+                <div class="alert alert-danger mt-3 mb-0">
+                    <i class="bi bi-exclamation-circle me-2"></i>
+                    {{ filter_error }}
+                </div>
+
+            {% endif %}
+
+        </form>
+
+    </section>
+
+
+    <!-- ESTADO DO DASHBOARD -->
+
+    {% if not state.has_data %}
+
+        <div class="alert alert-info d-flex align-items-start gap-3 mb-4">
+
+            <i class="bi bi-info-circle fs-4"></i>
+
+            <div>
+
+                <strong>Nenhum registro encontrado.</strong>
+
+                <p class="mb-0">
+                    Não existem atividades registradas para o período selecionado.
+                    Quando houver registros, seus indicadores e sua evolução serão apresentados aqui.
+                </p>
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- INDICADORES GERAIS -->
+
+    <section class="mb-4">
+
+        <div class="d-flex align-items-center gap-2 mb-3">
+
+            <i class="bi bi-grid-1x2 text-primary"></i>
+
+            <h5 class="fw-bold mb-0">
+                Indicadores gerais
+            </h5>
+
+        </div>
+
+        <div class="row g-3">
+
+            <!-- TOTAL DE HORAS -->
+
+            <div class="col-12 col-sm-6 col-xl-3">
+
+                <div class="card dashboard-card indicator-card shadow-sm h-100"
+                     style="--indicator-color: #0d6efd;">
+
+                    <div class="card-body p-4">
+
+                        <div class="d-flex justify-content-between align-items-start gap-3">
+
+                            <div>
+
+                                <p class="indicator-label">
+                                    Total de horas
+                                </p>
+
+                                <h3 class="indicator-value">
+                                    {{ dashboard.total_hours_formatted|default:"00:00" }}
+                                </h3>
+
+                                <p class="indicator-description">
+                                    Horas realizadas no período
+                                </p>
+
+                            </div>
+
+                            <div class="indicator-icon bg-primary bg-opacity-10 text-primary">
+                                <i class="bi bi-clock-history"></i>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ESTUDOS BÍBLICOS -->
+
+            <div class="col-12 col-sm-6 col-xl-3">
+
+                <div class="card dashboard-card indicator-card shadow-sm h-100"
+                     style="--indicator-color: #198754;">
+
+                    <div class="card-body p-4">
+
+                        <div class="d-flex justify-content-between align-items-start gap-3">
+
+                            <div>
+
+                                <p class="indicator-label">
+                                    Estudos bíblicos
+                                </p>
+
+                                <h3 class="indicator-value">
+                                    {{ dashboard.total_studies|default:0 }}
+                                </h3>
+
+                                <p class="indicator-description">
+                                    Total de estudos registrados
+                                </p>
+
+                            </div>
+
+                            <div class="indicator-icon bg-success bg-opacity-10 text-success">
+                                <i class="bi bi-book"></i>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- REGISTROS -->
+
+            <div class="col-12 col-sm-6 col-xl-3">
+
+                <div class="card dashboard-card indicator-card shadow-sm h-100"
+                     style="--indicator-color: #ffc107;">
+
+                    <div class="card-body p-4">
+
+                        <div class="d-flex justify-content-between align-items-start gap-3">
+
+                            <div>
+
+                                <p class="indicator-label">
+                                    Registros
+                                </p>
+
+                                <h3 class="indicator-value">
+                                    {{ dashboard.total_records|default:0 }}
+                                </h3>
+
+                                <p class="indicator-description">
+                                    Registros encontrados no período
+                                </p>
+
+                            </div>
+
+                            <div class="indicator-icon bg-warning bg-opacity-10 text-warning">
+                                <i class="bi bi-database"></i>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- PARTICIPAÇÃO -->
+
+            <div class="col-12 col-sm-6 col-xl-3">
+
+                <div class="card dashboard-card indicator-card shadow-sm h-100"
+                     style="--indicator-color: #0dcaf0;">
+
+                    <div class="card-body p-4">
+
+                        <div class="d-flex justify-content-between align-items-start gap-3">
+
+                            <div>
+
+                                <p class="indicator-label">
+                                    Meses com participação
+                                </p>
+
+                                <h3 class="indicator-value">
+                                    {{ participation.participated|default:0 }}
+                                </h3>
+
+                                <p class="indicator-description">
+                                    Meses com participação registrada
+                                </p>
+
+                            </div>
+
+                            <div class="indicator-icon bg-info bg-opacity-10 text-info">
+                                <i class="bi bi-calendar-check"></i>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ESTATÍSTICAS GERAIS -->
+
+    <section class="mb-4">
+
+        <div class="row g-3">
+
+            <div class="col-12 col-md-4">
+
+                <div class="section-card p-4 h-100">
+
+                    <small class="text-muted d-block mb-2">
+                        Média mensal de horas
+                    </small>
+
+                    <h4 class="fw-bold mb-1">
+                        {{ dashboard.average_hours_formatted|default:"00:00" }}
+                    </h4>
+
+                    <small class="text-muted">
+                        Considerando os meses com registros.
+                    </small>
+
+                </div>
+
+            </div>
+
+            <div class="col-12 col-md-4">
+
+                <div class="section-card p-4 h-100">
+
+                    <small class="text-muted d-block mb-2">
+                        Taxa de participação
+                    </small>
+
+                    <h4 class="fw-bold mb-1">
+                        {{ participation.rate_formatted|default:"0,00%" }}
+                    </h4>
+
+                    <small class="text-muted">
+                        Percentual de meses com participação entre os meses com registros.
+                    </small>
+
+                </div>
+
+            </div>
+
+            <div class="col-12 col-md-4">
+
+                <div class="section-card p-4 h-100">
+
+                    <small class="text-muted d-block mb-2">
+                        Meses sem participação
+                    </small>
+
+                    <h4 class="fw-bold mb-1">
+                        {{ participation.not_participated|default:0 }}
+                    </h4>
+
+                    <small class="text-muted">
+                        Meses com registros, mas sem participação.
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- EVOLUÇÃO MENSAL -->
+
+    <section class="mb-4">
+
+        <div class="d-flex align-items-center gap-2 mb-3">
+            <i class="bi bi-graph-up-arrow text-primary"></i>
+            <h5 class="fw-bold mb-0">Evolução mensal</h5>
+        </div>
+
+        <div class="row g-3">
+
+            <!-- GRÁFICO DE HORAS -->
+            <div class="col-12">
+                <div class="section-card dashboard-card h-100">
+                    <div class="card-body p-4">
+
+                        <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
+                            <div>
+                                <h5 class="section-title mb-1">Evolução das horas</h5>
+                                <p class="section-description mb-0">
+                                    Acompanhe a quantidade de horas realizadas em cada mês do ano de serviço selecionado.
+                                </p>
+                            </div>
+
+                            <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2">
+                                <i class="bi bi-clock me-1"></i>
+                                Horas realizadas
+                            </span>
+                        </div>
+
+                        <div class="chart-container">
+                            <canvas id="monthlyHoursChart"
+                                    role="img"
+                                    aria-label="Gráfico de linhas com a evolução mensal das horas realizadas">
+                            </canvas>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- GRÁFICO DE ESTUDOS BÍBLICOS -->
+            <div class="col-12 col-xl-6">
+                <div class="section-card dashboard-card h-100">
+                    <div class="card-body p-4">
+
+                        <div class="mb-3">
+                            <h5 class="section-title mb-1">Estudos bíblicos</h5>
+                            <p class="section-description mb-0">
+                                Quantidade de estudos registrados por mês.
+                            </p>
+                        </div>
+
+                        <div class="chart-container chart-container-small">
+                            <canvas id="monthlyStudiesChart"
+                                    role="img"
+                                    aria-label="Gráfico de barras com a quantidade mensal de estudos bíblicos">
+                            </canvas>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- PARTICIPAÇÕES MENSAIS -->
+            <div class="col-12 col-xl-6">
+                <div class="section-card dashboard-card h-100">
+                    <div class="card-body p-4">
+
+                        <div class="mb-3">
+                            <h5 class="section-title mb-1">Participações mensais</h5>
+                            <p class="section-description mb-0">
+                                Visualize os meses em que houve participação registrada.
+                            </p>
+                        </div>
+
+                        <div class="participation-summary">
+
+                            {% for item in monthly_history %}
+                                <div class="participation-month">
+                                    <span class="participation-month-name">
+                                        {{ item.month }}
+                                    </span>
+
+                                    {% if item.participation %}
+                                        <span class="status-badge bg-success bg-opacity-10 text-success">
+                                            <i class="bi bi-check-circle me-1"></i>
+                                            Participou
+                                        </span>
+                                    {% elif item.hours_minutes or item.studies %}
+                                        <span class="status-badge bg-secondary bg-opacity-10 text-secondary">
+                                            <i class="bi bi-dash-circle me-1"></i>
+                                            Sem participação
+                                        </span>
+                                    {% else %}
+                                        <span class="status-badge bg-light text-muted">
+                                            Sem registros
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            {% empty %}
+                                <div class="text-center text-muted py-4">
+                                    Nenhum dado disponível para o período.
+                                </div>
+                            {% endfor %}
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- HISTÓRICO DETALHADO -->
+        <div class="section-card dashboard-card mt-3">
+            <div class="card-body p-4">
+
+                <details class="history-details">
+                    <summary class="history-summary">
+                        <span>
+                            <i class="bi bi-table text-primary me-2"></i>
+                            Consultar histórico detalhado
+                        </span>
+                        <i class="bi bi-chevron-down history-chevron"></i>
+                    </summary>
+
+                    <div class="table-responsive mt-3">
+                        <table class="table table-hover comparison-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Mês</th>
+                                    <th>Horas realizadas</th>
+                                    <th>Estudos bíblicos</th>
+                                    <th>Participações</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for item in monthly_history %}
+                                    <tr>
+                                        <td class="fw-semibold">{{ item.month }}</td>
+                                        <td>{{ item.formatted_hours }}</td>
+                                        <td>{{ item.studies }}</td>
+                                        <td>
+                                            {% if item.participation %}
+                                                <span class="status-badge bg-success bg-opacity-10 text-success">
+                                                    <i class="bi bi-check-circle me-1"></i>
+                                                    Participou
+                                                </span>
+                                            {% elif item.hours_minutes or item.studies %}
+                                                <span class="status-badge bg-secondary bg-opacity-10 text-secondary">
+                                                    <i class="bi bi-dash-circle me-1"></i>
+                                                    Sem participação
+                                                </span>
+                                            {% else %}
+                                                <span class="status-badge bg-light text-muted">
+                                                    Sem registros
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="4" class="text-center py-4 text-muted">
+                                            Nenhuma evolução disponível para o período selecionado.
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </details>
+
+            </div>
+        </div>
+
+    </section>
+
+    <!-- DADOS DOS GRÁFICOS -->
+    {{ monthly_history|json_script:"monthly-history-data" }}
+
+    <!-- CHART.JS -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const historyElement = document.getElementById("monthly-history-data");
+
+            if (!historyElement || typeof Chart === "undefined") {
+                console.error("Não foi possível carregar os dados ou a biblioteca dos gráficos.");
+                return;
+            }
+
+            let monthlyHistory = [];
+
+            try {
+                monthlyHistory = JSON.parse(historyElement.textContent);
+            } catch (error) {
+                console.error("Erro ao interpretar o histórico mensal:", error);
+                return;
+            }
+
+            if (!Array.isArray(monthlyHistory) || monthlyHistory.length === 0) {
+                return;
+            }
+
+            const labels = monthlyHistory.map(item => item.month || "");
+
+            /*
+             * Os valores são trabalhados em minutos para preservar a precisão.
+             * Exemplo: 51:17 corresponde a 3077 minutos.
+             */
+            const hoursInMinutes = monthlyHistory.map(item => {
+                const value = Number(item.hours_minutes);
+                return Number.isFinite(value) ? value : 0;
+            });
+
+            const studies = monthlyHistory.map(item => {
+                const value = Number(item.studies);
+                return Number.isFinite(value) ? value : 0;
+            });
+
+            function formatMinutes(totalMinutes) {
+                const safeMinutes = Math.max(0, Math.round(totalMinutes || 0));
+                const hours = Math.floor(safeMinutes / 60);
+                const minutes = safeMinutes % 60;
+
+                return String(hours).padStart(2, "0") + ":" +
+                       String(minutes).padStart(2, "0");
+            }
+
+            Chart.defaults.font.family = "inherit";
+            Chart.defaults.color = "#8a929b";
+
+            const commonOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    intersect: false,
+                    mode: "index"
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: "#212529",
+                        padding: 12,
+                        cornerRadius: 8,
+                        titleFont: {
+                            weight: "bold"
+                        }
+                    }
+                }
+            };
+
+            // GRÁFICO DE HORAS
+            const hoursCanvas = document.getElementById("monthlyHoursChart");
+
+            if (hoursCanvas) {
+                new Chart(hoursCanvas, {
+                    type: "line",
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: "Horas realizadas",
+                            data: hoursInMinutes,
+                            borderColor: "#0d6efd",
+                            backgroundColor: "rgba(13, 110, 253, 0.10)",
+                            borderWidth: 3,
+                            pointRadius: 4,
+                            pointHoverRadius: 7,
+                            pointBackgroundColor: "#ffffff",
+                            pointBorderColor: "#0d6efd",
+                            pointBorderWidth: 2,
+                            fill: true,
+                            tension: 0.35
+                        }]
+                    },
+                    options: {
+                        ...commonOptions,
+                        plugins: {
+                            ...commonOptions.plugins,
+                            tooltip: {
+                                ...commonOptions.plugins.tooltip,
+                                callbacks: {
+                                    label: function (context) {
+                                        return " Horas realizadas: " +
+                                               formatMinutes(context.parsed.y);
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: { display: false },
+                                ticks: { maxRotation: 0 }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: "Horas realizadas"
+                                },
+                                ticks: {
+                                    callback: function (value) {
+                                        return formatMinutes(value);
+                                    }
+                                },
+                                grid: {
+                                    color: "rgba(0, 0, 0, 0.05)"
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // GRÁFICO DE ESTUDOS BÍBLICOS
+            const studiesCanvas = document.getElementById("monthlyStudiesChart");
+
+            if (studiesCanvas) {
+                new Chart(studiesCanvas, {
+                    type: "bar",
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: "Estudos bíblicos",
+                            data: studies,
+                            backgroundColor: "rgba(25, 135, 84, 0.75)",
+                            hoverBackgroundColor: "#198754",
+                            borderRadius: 7,
+                            maxBarThickness: 38
+                        }]
+                    },
+                    options: {
+                        ...commonOptions,
+                        plugins: {
+                            ...commonOptions.plugins,
+                            tooltip: {
+                                ...commonOptions.plugins.tooltip,
+                                callbacks: {
+                                    label: function (context) {
+                                        return " Estudos bíblicos: " + context.parsed.y;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: { display: false },
+                                ticks: { maxRotation: 0 }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    precision: 0,
+                                    stepSize: 1
+                                },
+                                title: {
+                                    display: true,
+                                    text: "Quantidade de estudos"
+                                },
+                                grid: {
+                                    color: "rgba(0, 0, 0, 0.05)"
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+        });
+    </script>
+
+    <!-- COMPARAÇÃO ENTRE PERÍODOS -->
+
+    <section class="mb-4">
+
+        <div class="d-flex align-items-center gap-2 mb-3">
+
+            <i class="bi bi-arrow-left-right text-primary"></i>
+
+            <h5 class="fw-bold mb-0">
+                Comparação entre períodos
+            </h5>
+
+        </div>
+
+        <div class="section-card dashboard-card">
+
+            <div class="card-body p-4">
+
+                {% if comparison.previous.total_records %}
+
+                    <div class="mb-4">
+
+                        <h5 class="section-title mb-1">
+                            Desempenho comparativo
+                        </h5>
+
+                        <p class="section-description mb-0">
+                            Comparação dos resultados com o período anterior.
+                        </p>
+
+                    </div>
+
+                    <div class="table-responsive">
+
+                        <table class="table table-hover comparison-table align-middle">
+
+                            <thead>
+
+                                <tr>
+                                    <th>Indicador</th>
+                                    <th>Período atual</th>
+                                    <th>Período anterior</th>
+                                    <th>Variação</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                <!-- HORAS -->
+
+                                <tr>
+
+                                    <td class="fw-semibold">
+                                        <i class="bi bi-clock me-2 text-primary"></i>
+                                        Horas realizadas
+                                    </td>
+
+                                    <td>
+                                        {{ comparison.hours.current|default:"00:00" }}
+                                    </td>
+
+                                    <td>
+                                        {{ comparison.hours.previous|default:"00:00" }}
+                                    </td>
+
+                                    <td>
+
+                                        <span class="fw-bold variation-{{ comparison.hours.change_status }}">
+                                            {{ comparison.hours.change_formatted }}
+                                        </span>
+
+                                    </td>
+
+                                </tr>
+
+
+                                <!-- ESTUDOS -->
+
+                                <tr>
+
+                                    <td class="fw-semibold">
+                                        <i class="bi bi-book me-2 text-success"></i>
+                                        Estudos bíblicos
+                                    </td>
+
+                                    <td>
+                                        {{ comparison.studies.current|default:0 }}
+                                    </td>
+
+                                    <td>
+                                        {{ comparison.studies.previous|default:0 }}
+                                    </td>
+
+                                    <td>
+
+                                        <span class="fw-bold variation-{{ comparison.studies.change_status }}">
+                                            {{ comparison.studies.change_formatted }}
+                                        </span>
+
+                                    </td>
+
+                                </tr>
+
+
+                                <!-- PARTICIPAÇÃO -->
+
+                                <tr>
+
+                                    <td class="fw-semibold">
+                                        <i class="bi bi-calendar-week me-2 text-info"></i>
+                                        Taxa de participação
+                                    </td>
+
+                                    <td>
+                                        {{ comparison.participation.current|default:0 }}%
+                                    </td>
+
+                                    <td>
+                                        {{ comparison.participation.previous|default:0 }}%
+                                    </td>
+
+                                    <td>
+
+                                        <span class="fw-bold variation-{{ comparison.participation.change_status }}">
+                                            {{ comparison.participation.change_formatted }}
+                                        </span>
+
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="text-center py-4">
+
+                        <i class="bi bi-bar-chart-line fs-1 text-muted"></i>
+
+                        <h6 class="fw-bold mt-3">
+                            Comparação indisponível
+                        </h6>
+
+                        <p class="text-muted mb-0">
+                            Ainda não existem registros no período anterior para realizar uma comparação.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>

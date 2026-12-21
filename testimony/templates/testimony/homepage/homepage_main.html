@@ -1,106 +1,248 @@
-<!-- Conteúdo principal com cards -->
 
 {% load static %}
 
-<main class="container mt-5">
+<main class="container mt-5 mb-5">
 
-    <h1 class="mb-4">Bem-vindo ao Testimony Assistant</h1>
-    <p class="mb-5">Organize seu ministério de forma eficiente.</p>
+    <!-- CABEÇALHO -->
+    <div class="mb-5">
+        <h1 class="fw-bold">
+            Bem-vindo ao Testimony Assistant
+        </h1>
+
+        <p class="text-muted">
+            Organize seu ministério de forma eficiente.
+            Gerencie registros, acompanhe atividades e planeje suas ações.
+        </p>
+    </div>
 
     <div class="row">
 
-        <!-- Card Cartas -->
+        <!-- CARD CARTAS -->
         <div class="col-md-4 mb-4">
-            <div class="card shadow-sm menu-card">
+            <div class="card shadow-sm menu-card h-100">
                 <div class="card-body">
-                    <h5 class="card-title">Cartas</h5>
-                    <button class="btn btn-primary" data-bs-toggle="collapse" data-bs-target="#submenuCartas">Acessar</button>
+
+                    <h5 class="card-title fw-bold">
+                        <i class="bi bi-envelope-paper text-primary me-2"></i>
+                        Cartas
+                    </h5>
+
+                    <p class="card-text text-muted">
+                        Gerencie a correspondência utilizada no ministério,
+                        mantendo registros organizados de cartas preparadas.
+                    </p>
+
+                    <button class="btn btn-primary"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#submenuCartas">
+                        <i class="bi bi-arrow-right-circle me-1"></i>
+                        Acessar
+                    </button>
+
                     <div class="collapse mt-3" id="submenuCartas">
                         <ul class="list-group">
-                            <li class="list-group-item"><a href="{% url 'registry_of_letter' %}">Cadastrar Carta</a></li>
-                            <li class="list-group-item"><a href="{% url 'list_of_letters' %}">Listar Cartas</a></li>
+                            <li class="list-group-item">
+                                <a href="{% url 'registry_of_letter' %}">
+                                    Cadastrar Carta
+                                </a>
+                            </li>
+                            <li class="list-group-item">
+                                <a href="{% url 'list_of_letters' %}">
+                                    Listar Cartas
+                                </a>
+                            </li>
                         </ul>
                     </div>
+
                 </div>
             </div>
         </div>
 
-        <!-- Card Territórios -->
+        <!-- CARD TERRITÓRIOS -->
         <div class="col-md-4 mb-4">
-            <div class="card shadow-sm menu-card">
+            <div class="card shadow-sm menu-card h-100">
                 <div class="card-body">
-                    <h5 class="card-title">Territórios</h5>
-                    <button class="btn btn-primary" data-bs-toggle="collapse" data-bs-target="#submenuTerritorios">Acessar</button>
+
+                    <h5 class="card-title fw-bold">
+                        <i class="bi bi-map text-primary me-2"></i>
+                        Territórios
+                    </h5>
+
+                    <p class="card-text text-muted">
+                        Organize os territórios, acompanhe seus registros
+                        e mantenha o controle das áreas trabalhadas.
+                    </p>
+
+                    <button class="btn btn-primary"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#submenuTerritorios">
+                        <i class="bi bi-arrow-right-circle me-1"></i>
+                        Acessar
+                    </button>
+
                     <div class="collapse mt-3" id="submenuTerritorios">
                         <ul class="list-group">
-                            <li class="list-group-item"><a href="{% url 'registry_of_territory' %}">Cadastrar Território</a></li>
-                            <li class="list-group-item"><a href="{% url 'list_of_territories' %}">Listar Territórios</a></li>
+                            <li class="list-group-item">
+                                <a href="{% url 'registry_of_territory' %}">
+                                    Cadastrar Território
+                                </a>
+                            </li>
+                            <li class="list-group-item">
+                                <a href="{% url 'list_of_territories' %}">
+                                    Listar Territórios
+                                </a>
+                            </li>
                         </ul>
                     </div>
+
                 </div>
             </div>
         </div>
 
-        <!-- Card Entregas -->
+        <!-- CARD ENTREGAS -->
         <div class="col-md-4 mb-4">
-            <div class="card shadow-sm menu-card">
+            <div class="card shadow-sm menu-card h-100">
                 <div class="card-body">
-                    <h5 class="card-title">Entregas</h5>
-                    <button class="btn btn-primary" data-bs-toggle="collapse" data-bs-target="#submenuEntregas">Acessar</button>
+
+                    <h5 class="card-title fw-bold">
+                        <i class="bi bi-mailbox-flag text-primary me-2"></i>
+                        Entregas
+                    </h5>
+
+                    <p class="card-text text-muted">
+                        Registre e acompanhe as entregas de cartas,
+                        facilitando a organização e o controle das atividades.
+                    </p>
+
+                    <button class="btn btn-primary"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#submenuEntregas">
+                        <i class="bi bi-arrow-right-circle me-1"></i>
+                        Acessar
+                    </button>
+
                     <div class="collapse mt-3" id="submenuEntregas">
                         <ul class="list-group">
-                            <li class="list-group-item"><a href="{% url 'registry_of_letter_delivery' %}">Cadastrar Entrega</a></li>
-                            <li class="list-group-item"><a href="{% url 'list_of_letters_deliveries' %}">Listar Entregas</a></li>
+                            <li class="list-group-item">
+                                <a href="{% url 'registry_of_letter_delivery' %}">
+                                    Cadastrar Entrega
+                                </a>
+                            </li>
+                            <li class="list-group-item">
+                                <a href="{% url 'list_of_letters_deliveries' %}">
+                                    Listar Entregas
+                                </a>
+                            </li>
                         </ul>
                     </div>
+
                 </div>
             </div>
         </div>
 
-        <!-- Card Pessoas -->
+        <!-- CARD PESSOAS -->
         <div class="col-md-4 mb-4">
-            <div class="card shadow-sm menu-card">
+            <div class="card shadow-sm menu-card h-100">
                 <div class="card-body">
-                    <h5 class="card-title">Pessoas</h5>
-                    <button class="btn btn-primary" data-bs-toggle="collapse" data-bs-target="#submenuPessoas">Acessar</button>
+
+                    <h5 class="card-title fw-bold">
+                        <i class="bi bi-people text-primary me-2"></i>
+                        Pessoas
+                    </h5>
+
+                    <p class="card-text text-muted">
+                        Mantenha organizados os registros das pessoas,
+                        facilitando o acompanhamento dos contatos realizados.
+                    </p>
+
+                    <button class="btn btn-primary"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#submenuPessoas">
+                        <i class="bi bi-arrow-right-circle me-1"></i>
+                        Acessar
+                    </button>
+
                     <div class="collapse mt-3" id="submenuPessoas">
                         <ul class="list-group">
-                            <li class="list-group-item"><a href="{% url 'registry_of_person' %}">Cadastrar Pessoa</a></li>
-                            <li class="list-group-item"><a href="{% url 'list_of_persons' %}">Listar Pessoas</a></li>
+                            <li class="list-group-item">
+                                <a href="{% url 'registry_of_person' %}">
+                                    Cadastrar Pessoa
+                                </a>
+                            </li>
+                            <li class="list-group-item">
+                                <a href="{% url 'list_of_persons' %}">
+                                    Listar Pessoas
+                                </a>
+                            </li>
                         </ul>
                     </div>
+
                 </div>
             </div>
         </div>
 
-        <!-- Card Conversas -->
+        <!-- CARD CONVERSAS -->
         <div class="col-md-4 mb-4">
-            <div class="card shadow-sm menu-card">
+            <div class="card shadow-sm menu-card h-100">
                 <div class="card-body">
-                    <h5 class="card-title">Conversas</h5>
-                    <button class="btn btn-primary" data-bs-toggle="collapse" data-bs-target="#submenuConversas">Acessar</button>
+
+                    <h5 class="card-title fw-bold">
+                        <i class="bi bi-chat-dots text-primary me-2"></i>
+                        Conversas
+                    </h5>
+
+                    <p class="card-text text-muted">
+                        Registre conversas e contatos realizados,
+                        mantendo um histórico organizado das interações.
+                    </p>
+
+                    <button class="btn btn-primary"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#submenuConversas">
+                        <i class="bi bi-arrow-right-circle me-1"></i>
+                        Acessar
+                    </button>
+
                     <div class="collapse mt-3" id="submenuConversas">
                         <ul class="list-group">
-                            <li class="list-group-item"><a href="{% url 'registry_of_conversation' %}">Cadastrar Conversa</a></li>
-                            <li class="list-group-item"><a href="{% url 'list_of_conversations' %}">Listar Conversas</a></li>
+                            <li class="list-group-item">
+                                <a href="{% url 'registry_of_conversation' %}">
+                                    Cadastrar Conversa
+                                </a>
+                            </li>
+                            <li class="list-group-item">
+                                <a href="{% url 'list_of_conversations' %}">
+                                    Listar Conversas
+                                </a>
+                            </li>
                         </ul>
                     </div>
+
                 </div>
             </div>
         </div>
 
-        <!-- Card Publicações -->
+        <!-- CARD PUBLICAÇÕES -->
         <div class="col-md-4 mb-4">
-            <div class="card shadow-sm menu-card">
+            <div class="card shadow-sm menu-card h-100">
                 <div class="card-body">
 
-                    <h5 class="card-title">Publicações</h5>
+                    <h5 class="card-title fw-bold">
+                        <i class="bi bi-book text-primary me-2"></i>
+                        Publicações
+                    </h5>
+
+                    <p class="card-text text-muted">
+                        Administre livros, revistas, folhetos, vídeos
+                        e outras publicações utilizadas nas atividades ministeriais.
+                    </p>
 
                     <button class="btn btn-primary"
                             data-bs-toggle="collapse"
                             data-bs-target="#submenuPublicacoes"
                             aria-expanded="false"
                             aria-controls="submenuPublicacoes">
+                        <i class="bi bi-arrow-right-circle me-1"></i>
                         Acessar
                     </button>
 
@@ -108,53 +250,68 @@
 
                         <ul class="list-group">
 
-                            <!-- Publicação principal -->
                             <li class="list-group-item">
                                 <strong>Publicação</strong>
                                 <div class="mt-2">
-                                    <a href="{% url 'registry_of_publication' %}">Cadastrar Publicação</a>
+                                    <a href="{% url 'registry_of_publication' %}">
+                                        Cadastrar Publicação
+                                    </a>
                                     <br>
-                                    <a href="{% url 'list_of_publications' %}">Listar Publicações</a>
+                                    <a href="{% url 'list_of_publications' %}">
+                                        Listar Publicações
+                                    </a>
                                 </div>
                             </li>
 
-                            <!-- Livros -->
                             <li class="list-group-item">
                                 <strong>Livros</strong>
                                 <div class="mt-2">
-                                    <a href="{% url 'registry_of_book' %}">Cadastrar Livro</a>
+                                    <a href="{% url 'registry_of_book' %}">
+                                        Cadastrar Livro
+                                    </a>
                                     <br>
-                                    <a href="{% url 'list_of_books' %}">Listar Livros</a>
+                                    <a href="{% url 'list_of_books' %}">
+                                        Listar Livros
+                                    </a>
                                 </div>
                             </li>
 
-                            <!-- Revistas -->
                             <li class="list-group-item">
                                 <strong>Revistas</strong>
                                 <div class="mt-2">
-                                    <a href="{% url 'registry_of_magazine' %}">Cadastrar Revista</a>
+                                    <a href="{% url 'registry_of_magazine' %}">
+                                        Cadastrar Revista
+                                    </a>
                                     <br>
-                                    <a href="{% url 'list_of_magazines' %}">Listar Revistas</a>
+                                    <a href="{% url 'list_of_magazines' %}">
+                                        Listar Revistas
+                                    </a>
                                 </div>
                             </li>
 
-                            <!-- Folhetos -->
                             <li class="list-group-item">
                                 <strong>Folhetos</strong>
                                 <div class="mt-2">
-                                    <a href="{% url 'registry_of_leaflet' %}">Cadastrar Folheto</a>
+                                    <a href="{% url 'registry_of_leaflet' %}">
+                                        Cadastrar Folheto
+                                    </a>
                                     <br>
-                                    <a href="{% url 'list_of_leaflets' %}">Listar Folhetos</a>
+                                    <a href="{% url 'list_of_leaflets' %}">
+                                        Listar Folhetos
+                                    </a>
                                 </div>
                             </li>
 
-                            <!-- Vídeos -->
                             <li class="list-group-item">
                                 <strong>Vídeos</strong>
                                 <div class="mt-2">
-                                    <a href="{% url 'registry_of_video' %}">Cadastrar Vídeo</a>
+                                    <a href="{% url 'registry_of_video' %}">
+                                        Cadastrar Vídeo
+                                    </a>
                                     <br>
-                                    <a href="{% url 'list_of_videos' %}">Listar Vídeos</a>
+                                    <a href="{% url 'list_of_videos' %}">
+                                        Listar Vídeos
+                                    </a>
                                 </div>
                             </li>
 
@@ -165,34 +322,68 @@
             </div>
         </div>
 
-        <!-- Card Estudos -->
+        <!-- CARD ESTUDOS -->
         <div class="col-md-4 mb-4">
-            <div class="card shadow-sm menu-card">
+            <div class="card shadow-sm menu-card h-100">
                 <div class="card-body">
-                    <h5 class="card-title">Estudos</h5>
-                    <button class="btn btn-primary" data-bs-toggle="collapse" data-bs-target="#submenuStudies">Acessar</button>
+
+                    <h5 class="card-title fw-bold">
+                        <i class="bi bi-journal-bookmark text-primary me-2"></i>
+                        Estudos
+                    </h5>
+
+                    <p class="card-text text-muted">
+                        Organize os estudos bíblicos, registre informações
+                        e acompanhe o desenvolvimento dos estudos iniciados.
+                    </p>
+
+                    <button class="btn btn-primary"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#submenuStudies">
+                        <i class="bi bi-arrow-right-circle me-1"></i>
+                        Acessar
+                    </button>
+
                     <div class="collapse mt-3" id="submenuStudies">
                         <ul class="list-group">
-                            <li class="list-group-item"><a href="{% url 'registry_of_study' %}">Cadastrar Estudo</a></li>
-                            <li class="list-group-item"><a href="{% url 'list_of_studies' %}">Listar Estudos</a></li>
+                            <li class="list-group-item">
+                                <a href="{% url 'registry_of_study' %}">
+                                    Cadastrar Estudo
+                                </a>
+                            </li>
+                            <li class="list-group-item">
+                                <a href="{% url 'list_of_studies' %}">
+                                    Listar Estudos
+                                </a>
+                            </li>
                         </ul>
                     </div>
+
                 </div>
             </div>
         </div>
 
-        <!-- Card Relatórios Mensais -->
+        <!-- CARD RELATÓRIOS MENSAIS -->
         <div class="col-md-4 mb-4">
-            <div class="card shadow-sm menu-card">
+            <div class="card shadow-sm menu-card h-100">
                 <div class="card-body">
 
-                    <h5 class="card-title">Relatórios Mensais</h5>
+                    <h5 class="card-title fw-bold">
+                        <i class="bi bi-calendar-check text-primary me-2"></i>
+                        Relatórios Mensais
+                    </h5>
+
+                    <p class="card-text text-muted">
+                        Registre sua participação nas atividades ministeriais,
+                        horas trabalhadas e estudos realizados mensalmente.
+                    </p>
 
                     <button class="btn btn-primary"
                             data-bs-toggle="collapse"
                             data-bs-target="#submenuMonthlyReports"
                             aria-expanded="false"
                             aria-controls="submenuMonthlyReports">
+                        <i class="bi bi-arrow-right-circle me-1"></i>
                         Acessar
                     </button>
 
@@ -220,18 +411,28 @@
             </div>
         </div>
 
-        <!-- Card Planejamento Inteligente -->
+        <!-- CARD PLANEJAMENTO INTELIGENTE -->
         <div class="col-md-4 mb-4">
-            <div class="card shadow-sm menu-card">
+            <div class="card shadow-sm menu-card h-100">
                 <div class="card-body">
 
-                    <h5 class="card-title">Planejamento Inteligente</h5>
+                    <h5 class="card-title fw-bold">
+                        <i class="bi bi-robot text-primary me-2"></i>
+                        Planejamento Inteligente
+                    </h5>
+
+                    <p class="card-text text-muted">
+                        Utilize inteligência artificial para analisar
+                        seus registros e criar estratégias personalizadas
+                        de planejamento mensal e anual.
+                    </p>
 
                     <button class="btn btn-primary"
                             data-bs-toggle="collapse"
                             data-bs-target="#submenuSmartPlanner"
                             aria-expanded="false"
                             aria-controls="submenuSmartPlanner">
+                        <i class="bi bi-arrow-right-circle me-1"></i>
                         Acessar
                     </button>
 
@@ -254,6 +455,32 @@
                         </ul>
 
                     </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- CARD DASHBOARDS -->
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm menu-card h-100">
+                <div class="card-body">
+
+                    <h5 class="card-title fw-bold">
+                        <i class="bi bi-bar-chart-line text-primary me-2"></i>
+                        Dashboards
+                    </h5>
+
+                    <p class="card-text text-muted">
+                        Visualize indicadores, estatísticas, evolução mensal
+                        e comparações entre períodos por meio de gráficos
+                        e painéis interativos.
+                    </p>
+
+                    <a href="{% url 'ministry_vision' %}"
+                       class="btn btn-primary">
+                        <i class="bi bi-speedometer2 me-1"></i>
+                        Acessar Dashboard
+                    </a>
 
                 </div>
             </div>

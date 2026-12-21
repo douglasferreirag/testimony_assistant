@@ -97,3 +97,7 @@ def planner_of_monthly_hours(request):
 # Planning of Annual Hours
 def planner_of_annual_hours(request):
     return render(request, 'testimony/planner/annual_hours/planner_of_annual_hours.html')
+
+# Dashboard Ministry Vision
+def ministry_vision(request):
+    return render(request, 'testimony/dashboards/ministry_vision.html')    
