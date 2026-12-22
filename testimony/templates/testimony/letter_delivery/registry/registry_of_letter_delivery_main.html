@@ -8,7 +8,9 @@
     {% if messages %}
         {% for message in messages %}
             {% if 'letter_delivery' in message.tags %}
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
+
+                <div class="alert alert-success alert-dismissible fade show"
+                     role="alert">
 
                     {{ message }}
 
@@ -19,9 +21,11 @@
                     </button>
 
                 </div>
+
             {% endif %}
         {% endfor %}
     {% endif %}
+
 
     <!-- Formulário de cadastro -->
     <form method="POST" id="letter-delivery-form">
@@ -36,7 +40,9 @@
                 <div class="card shadow-sm h-100">
 
                     <div class="card-header bg-primary text-white">
+
                         <h5 class="mb-0">Dados da carta</h5>
+
                     </div>
 
                     <div class="card-body p-4">
@@ -74,13 +80,16 @@
 
             </div>
 
+
             <!-- Dados do território -->
             <div class="col-lg-4">
 
                 <div class="card shadow-sm h-100">
 
                     <div class="card-header bg-primary text-white">
+
                         <h5 class="mb-0">Dados do território</h5>
+
                     </div>
 
                     <div class="card-body p-4">
@@ -118,13 +127,16 @@
 
             </div>
 
+
             <!-- Dados da entrega -->
             <div class="col-lg-4">
 
                 <div class="card shadow-sm h-100">
 
                     <div class="card-header bg-primary text-white">
+
                         <h5 class="mb-0">Dados da entrega</h5>
+
                     </div>
 
                     <div class="card-body p-4">
@@ -145,6 +157,7 @@
 
                         </div>
 
+
                         <!-- Data da entrega -->
                         <div class="mb-3">
 
@@ -155,8 +168,10 @@
                             <input type="date"
                                    class="form-control"
                                    id="delivery_date"
-                                   name="delivery_date"
-                                   required>
+                                   value="{{ current_date|date:'Y-m-d' }}"
+                                   readonly>
+
+                           
 
                         </div>
 
@@ -167,8 +182,6 @@
             </div>
 
         </div>
-
-       
 
     </form>
 

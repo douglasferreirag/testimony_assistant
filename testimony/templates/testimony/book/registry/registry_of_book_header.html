@@ -1,76 +1,82 @@
 {% load static %}
 
 <!-- header.html -->
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
 
-    <div class="container-fluid">
+<header>
 
-        <a class="navbar-brand" href="/">
-            Testimony Assistant
-        </a>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
 
-        <button
-            class="navbar-toggler"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#navbarNav"
-            aria-controls="navbarNav"
-            aria-expanded="false"
-            aria-label="Toggle navigation">
+        <div class="container-fluid">
 
-            <span class="navbar-toggler-icon"></span>
+            <a class="navbar-brand" href="/">
+                Testimony Assistant
+            </a>
 
-        </button>
+            <button
+                class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarNav"
+                aria-controls="navbarNav"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
 
-        <!-- Menu items -->
-        <div class="collapse navbar-collapse" id="navbarNav">
+                <span class="navbar-toggler-icon"></span>
 
-            <ul class="navbar-nav ms-auto">
+            </button>
 
-                <!-- Register -->
-                <li class="nav-item">
+            <!-- Menu items -->
+            <div class="collapse navbar-collapse" id="navbarNav">
 
-                    <button
-                        type="submit"
-                        class="nav-link"
-                        form="book-form">
+                <ul class="navbar-nav ms-auto">
 
-                        Cadastrar
+                    <!-- Register -->
+                    <li class="nav-item">
 
-                    </button>
+                        <button
+                            type="submit"
+                            class="nav-link"
+                            form="book-form">
 
-                </li>
+                            Cadastrar
 
-                <!-- Clear -->
-                <li class="nav-item">
+                        </button>
 
-                    <button
-                        type="reset"
-                        class="nav-link"
-                        form="book-form">
+                    </li>
 
-                        Limpar
+                    <!-- Clear -->
+                    <li class="nav-item">
 
-                    </button>
+                        <button
+                            type="reset"
+                            class="nav-link"
+                            form="book-form">
 
-                </li>
+                            Limpar
 
-                <!-- Home -->
-                <li class="nav-item">
+                        </button>
 
-                    <a class="nav-link" href="/">
-                        Página Inicial
-                    </a>
+                    </li>
 
-                </li>
+                    <!-- Home -->
+                    <li class="nav-item">
 
-            </ul>
+                        <a class="nav-link" href="/">
+                            Página Inicial
+                        </a>
+
+                    </li>
+
+                </ul>
+
+            </div>
 
         </div>
 
-    </div>
+    </nav>
 
-</nav>
+    <link rel="stylesheet" href="{% static 'testimony/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'testimony/css/style.css' %}">
 
-<link rel="stylesheet" href="{% static 'testimony/css/bootstrap.min.css' %}">
-<link rel="stylesheet" href="{% static 'testimony/css/style.css' %}">
+</header>
+

@@ -2,63 +2,67 @@
 
 {% load static %}
 
-<!-- Bootstrap CSS local -->
-<link rel="stylesheet" href="{% static 'testimony/css/bootstrap.min.css' %}">
-<link rel="stylesheet" href="{% static 'testimony/css/style.css' %}">
+<header>
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-    <div class="container-fluid">
+    <!-- Bootstrap CSS local -->
+    <link rel="stylesheet" href="{% static 'testimony/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'testimony/css/style.css' %}">
 
-        <!-- Brand -->
-        <a class="navbar-brand" href="{% url 'homepage' %}">
-            Testimony Assistant
-        </a>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
 
-        <!-- Mobile menu button -->
-        <button
-            class="navbar-toggler"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#navbar-menu"
-            aria-controls="navbar-menu"
-            aria-expanded="false"
-            aria-label="Toggle navigation"
-        >
-            <span class="navbar-toggler-icon"></span>
-        </button>
+            <!-- Brand -->
+            <a class="navbar-brand" href="{% url 'homepage' %}">
+                Testimony Assistant
+            </a>
 
-        <!-- Navigation items -->
-        <div class="collapse navbar-collapse" id="navbar-menu">
+            <!-- Mobile menu button -->
+            <button
+                class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbar-menu"
+                aria-controls="navbar-menu"
+                aria-expanded="false"
+                aria-label="Toggle navigation"
+            >
+                <span class="navbar-toggler-icon"></span>
+            </button>
 
-            <ul class="navbar-nav ms-auto">
+            <!-- Navigation items -->
+            <div class="collapse navbar-collapse" id="navbar-menu">
 
-                <li class="nav-item">
-                    <a class="nav-link"
-                                href="#"
-                                onclick="document.getElementById('person-form').submit(); return false;">
+                <ul class="navbar-nav ms-auto">
+
+                    <li class="nav-item">
+                        <a class="nav-link"
+                                    href="#"
+                                    onclick="document.getElementById('person-form').submit(); return false;">
+                                    
+                            Cadastrar
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a  
+                                    class="nav-link" 
+                                    href="#" 
+                                    onclick="document.getElementById('person-form').reset(); return false;">
                                 
-                        Cadastrar
-                    </a>
-                </li>
+                            Limpar
+                        </a>
+                    </li>
 
-                <li class="nav-item">
-                    <a  
-                                class="nav-link" 
-                                href="#" 
-                                onclick="document.getElementById('person-form').reset(); return false;">
-                               
-                        Limpar
-                    </a>
-                </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'homepage' %}">
+                            Página Inicial
+                        </a>
+                    </li>
 
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'homepage' %}">
-                        Página Inicial
-                    </a>
-                </li>
+                </ul>
 
-            </ul>
-
+            </div>
         </div>
-    </div>
-</nav>
+    </nav>
+
+</header>

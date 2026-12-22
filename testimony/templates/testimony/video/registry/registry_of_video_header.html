@@ -1,62 +1,66 @@
-{% load static %}
-
 <!-- Navbar -->
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+<header>
 
-    <div class="container-fluid">
+    {% load static %}
 
-        <a class="navbar-brand" href="#">Testimony Assistant</a>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
 
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
-                data-bs-target="#navbarNav" aria-controls="navbarNav"
-                aria-expanded="false" aria-label="Toggle navigation">
+        <div class="container-fluid">
 
-            <span class="navbar-toggler-icon"></span>
+            <a class="navbar-brand" href="#">Testimony Assistant</a>
 
-        </button>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#navbarNav" aria-controls="navbarNav"
+                    aria-expanded="false" aria-label="Toggle navigation">
 
-        <!-- Itens do menu -->
-        <div class="collapse navbar-collapse" id="navbarNav">
+                <span class="navbar-toggler-icon"></span>
 
-            <ul class="navbar-nav ms-auto">
+            </button>
 
-               <!-- Register -->
-                <li class="nav-item">
-                    <a class="nav-link active" href="#"
-                       onclick="document.getElementById('video-form').requestSubmit(); return false;">
+            <!-- Itens do menu -->
+            <div class="collapse navbar-collapse" id="navbarNav">
 
-                        Cadastrar
+                <ul class="navbar-nav ms-auto">
 
-                    </a>
-                </li>
+                <!-- Register -->
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#"
+                        onclick="document.getElementById('video-form').requestSubmit(); return false;">
 
-                <!-- Clear -->
-                <li class="nav-item">
-                    <a class="nav-link" href="#"
-                       onclick="document.getElementById('video-form').reset(); return false;">
+                            Cadastrar
 
-                        Limpar
+                        </a>
+                    </li>
 
-                    </a>
-                </li>
+                    <!-- Clear -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="#"
+                        onclick="document.getElementById('video-form').reset(); return false;">
 
-                <!-- Home -->
-                <li class="nav-item">
-                    <a class="nav-link" href="/">
-                        Página Inicial
-                    </a>
-                </li>
+                            Limpar
+
+                        </a>
+                    </li>
+
+                    <!-- Home -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">
+                            Página Inicial
+                        </a>
+                    </li>
 
 
-            </ul>
+                </ul>
+
+            </div>
 
         </div>
 
-    </div>
+    </nav>
 
-</nav>
+    <!-- Bootstrap CSS local -->
+    <link rel="stylesheet" href="{% static 'testimony/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'testimony/css/style.css' %}">
 
-<!-- Bootstrap CSS local -->
-<link rel="stylesheet" href="{% static 'testimony/css/bootstrap.min.css' %}">
-<link rel="stylesheet" href="{% static 'testimony/css/style.css' %}">
+</header>

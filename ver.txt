@@ -1,32 +1,29 @@
-funcionando
+Ja vi
 
-registry_of_letter
-list_of_letters
-registry_of_book
 list_of_books
-list_person
-registry_of_person 
-registry_of_territory
-list_of_territories
-registry_of_publication
-list_of_publications
+registry_of_book
+list_of_conversations
+registry_of_conversation
+ministry_vision (dashbord visão geral)
+homepage
 registry_of_leaflet
 list_of_leaflets
+registry_of_letter_delivery
+list_of_letters_deliveries
 registry_of_magazine
 list_of_magazines
-registry_of_video
-list_of_videos
-list_of_letters_deliveries
-registry_of_letter_delivery
-analyzemonthhours
-
-
-planner of monthly
-
-sortear as recomendações ministeriais
-diferentes estratégias para imprevistos
-diferente ações prioritárias
-
+registry_of_monthly_report
+list_of_monthly_report
+list_of_persons
+registry_of_persons
+planner_of_annual_hours
+planner_of_montly_hours
+registry_of_publication
+list_of_publications
+registry_of_study
+list_of_studies
+list_of_territories
+registry_of_territories
 
 
 

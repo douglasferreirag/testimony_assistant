@@ -1,146 +1,104 @@
 
 {% load static %}
 
-<!-- Navbar -->
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+<header>
 
-    <div class="container-fluid">
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
 
-        <a class="navbar-brand" href="/">
-            Testimony Assistant
-        </a>
+        <div class="container-fluid">
 
-        <button
-            class="navbar-toggler"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#navbarNav"
-            aria-controls="navbarNav"
-            aria-expanded="false"
-            aria-label="Toggle navigation"
-        >
+            <a class="navbar-brand" href="/">
+                Testimony Assistant
+            </a>
 
-            <span class="navbar-toggler-icon"></span>
+            <button
+                class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarNav"
+                aria-controls="navbarNav"
+                aria-expanded="false"
+                aria-label="Toggle navigation"
+            >
 
-        </button>
+                <span class="navbar-toggler-icon"></span>
 
-        <div class="collapse navbar-collapse" id="navbarNav">
+            </button>
 
-            <ul class="navbar-nav ms-auto">
+            <div class="collapse navbar-collapse" id="navbarNav">
 
-                <!-- Generate Annual Planning -->
-                <li class="nav-item">
+                <ul class="navbar-nav ms-auto">
 
-                    <a
-                        class="nav-link active"
-                        href="#"
-                        onclick="submitAnnualPlanningForm(); return false;"
-                    >
+                    <!-- Generate Annual Planning -->
+                    <li class="nav-item">
 
-                        <i class="bi bi-stars me-1"></i>
-                        Gerar planejamento
+                        <a
+                            class="nav-link active"
+                            href="#"
+                            data-action="generate-planning"
+                        >
 
-                    </a>
+                            <i class="bi bi-stars me-1"></i>
+                            Gerar planejamento
 
-                </li>
+                        </a>
 
-                <!-- Clear Annual Planning -->
-                <li class="nav-item">
+                    </li>
 
-                    <a
-                        class="nav-link"
-                        href="#"
-                        onclick="clearAnnualPlanningForm(); return false;"
-                    >
+                    <!-- Clear Annual Planning -->
+                    <li class="nav-item">
 
-                        <i class="bi bi-eraser me-1"></i>
-                        Limpar
+                        <a
+                            class="nav-link"
+                            href="#"
+                            data-action="clear-planning"
+                            data-url="{% url 'planner_of_annual_hours' %}"
+                        >
 
-                    </a>
+                            <i class="bi bi-eraser me-1"></i>
+                            Limpar
 
-                </li>
+                        </a>
 
-                <!-- Home -->
-                <li class="nav-item">
+                    </li>
 
-                    <a class="nav-link" href="/">
+                    <!-- Home -->
+                    <li class="nav-item">
 
-                        <i class="bi bi-house me-1"></i>
-                        Página Inicial
+                        <a class="nav-link" href="/">
 
-                    </a>
+                            <i class="bi bi-house me-1"></i>
+                            Página Inicial
 
-                </li>
+                        </a>
 
-            </ul>
+                    </li>
+
+                </ul>
+
+            </div>
 
         </div>
 
-    </div>
-
-</nav>
+    </nav>
 
 
-<!-- Local Bootstrap CSS -->
-<link
-    rel="stylesheet"
-    href="{% static 'testimony/css/bootstrap.min.css' %}"
->
+    <!-- CSS -->
+    <link
+        rel="stylesheet"
+        href="{% static 'testimony/css/bootstrap.min.css' %}"
+    >
 
-<link
-    rel="stylesheet"
-    href="{% static 'testimony/css/style.css' %}"
->
+    <link
+        rel="stylesheet"
+        href="{% static 'testimony/css/style.css' %}"
+    >
 
+    <!-- JavaScript -->
+    <script
+        src="{% static 'testimony/js/annual_planner.js' %}"
+        defer
+    ></script>
 
-<!-- Annual Planning Functions -->
-<script>
-
-    // ==================================
-    // SUBMIT ANNUAL PLANNING
-    // ==================================
-
-    function submitAnnualPlanningForm() {
-
-        const form = document.getElementById(
-            'planner-annual-hours-form'
-        );
-
-        if (!form) {
-
-            console.error(
-                'Annual planning form not found.'
-            );
-
-            return;
-
-        }
-
-        if (form.reportValidity()) {
-
-            form.requestSubmit();
-
-        }
-
-    }
-
-
-    // ==================================
-    // CLEAR ANNUAL PLANNING
-    // ==================================
-
-    function clearAnnualPlanningForm() {
-
-        const confirmation = confirm(
-            'Deseja realmente limpar o planejamento anual?'
-        );
-
-        if (!confirmation) {
-            return;
-        }
-
-        window.location.href = "{% url 'planner_of_annual_hours' %}";
-
-    }
-
-</script>
+</header>

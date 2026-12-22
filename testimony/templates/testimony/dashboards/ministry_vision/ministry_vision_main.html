@@ -1,256 +1,9 @@
 {% load static %}
 
-<style>
-
-    .ministry-dashboard {
-        --dashboard-radius: 16px;
-    }
-
-    .ministry-dashboard .dashboard-header {
-        background: linear-gradient(135deg, #f8faff, #eef4ff);
-        border: 1px solid #e5ecf8;
-        border-radius: var(--dashboard-radius);
-        padding: 1.5rem;
-    }
-
-    .ministry-dashboard .dashboard-icon {
-        width: 52px;
-        height: 52px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 14px;
-        background: rgba(13, 110, 253, .10);
-        color: #0d6efd;
-        font-size: 1.5rem;
-        flex-shrink: 0;
-    }
-
-    .ministry-dashboard .dashboard-card {
-        border: 1px solid #edf0f5 !important;
-        border-radius: var(--dashboard-radius);
-        transition: transform .2s ease, box-shadow .2s ease;
-        overflow: hidden;
-    }
-
-    .ministry-dashboard .dashboard-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .08) !important;
-    }
-
-    .ministry-dashboard .indicator-card {
-        position: relative;
-    }
-
-    .ministry-dashboard .indicator-card::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 4px;
-        height: 100%;
-        background: var(--indicator-color);
-    }
-
-    .ministry-dashboard .indicator-label {
-        font-size: .85rem;
-        font-weight: 600;
-        color: #6c757d;
-        margin-bottom: .65rem;
-    }
-
-    .ministry-dashboard .indicator-value {
-        font-size: clamp(1.5rem, 2vw, 1.9rem);
-        font-weight: 700;
-        color: #212529;
-        margin-bottom: .35rem;
-    }
-
-    .ministry-dashboard .indicator-description {
-        font-size: .78rem;
-        color: #8a929b;
-        margin-bottom: 0;
-    }
-
-    .ministry-dashboard .indicator-icon {
-        width: 48px;
-        height: 48px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 13px;
-        font-size: 1.35rem;
-        flex-shrink: 0;
-    }
-
-    .ministry-dashboard .section-card {
-        border: 1px solid #edf0f5;
-        border-radius: var(--dashboard-radius);
-        background: #fff;
-        box-shadow: 0 .125rem .5rem rgba(0, 0, 0, .04);
-    }
-
-    .ministry-dashboard .section-title {
-        font-size: 1.05rem;
-        font-weight: 700;
-        color: #212529;
-    }
-
-    .ministry-dashboard .section-description {
-        font-size: .82rem;
-        color: #8a929b;
-    }
-
-    .ministry-dashboard .comparison-table thead th {
-        background: #f8f9fc;
-        color: #6c757d;
-        font-size: .78rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: .35px;
-        padding: 1rem .85rem;
-        white-space: nowrap;
-    }
-
-    .ministry-dashboard .comparison-table tbody td {
-        padding: 1rem .85rem;
-        font-size: .9rem;
-        vertical-align: middle;
-    }
-
-    .ministry-dashboard .status-badge {
-        display: inline-flex;
-        align-items: center;
-        padding: .4rem .7rem;
-        border-radius: 8px;
-        font-size: .78rem;
-        font-weight: 700;
-    }
-
-    .ministry-dashboard .variation-positive {
-        color: #198754;
-    }
-
-    .ministry-dashboard .variation-negative {
-        color: #dc3545;
-    }
-
-    .ministry-dashboard .variation-neutral {
-        color: #6c757d;
-    }
-
-    .ministry-dashboard .variation-unavailable {
-        color: #adb5bd;
-    }
-
-    .ministry-dashboard .filter-card {
-        background: #fff;
-        border: 1px solid #edf0f5;
-        border-radius: var(--dashboard-radius);
-        padding: 1.25rem;
-    }
-
-    .ministry-dashboard .filter-card label {
-        font-size: .82rem;
-        font-weight: 600;
-        color: #6c757d;
-        margin-bottom: .4rem;
-    }
-
-    .ministry-dashboard .filter-card .form-control {
-        border-radius: 9px;
-    }
-
-    .ministry-dashboard .chart-container {
-        position: relative;
-        width: 100%;
-        height: 340px;
-    }
-
-    .ministry-dashboard .chart-container-small {
-        height: 280px;
-    }
-
-    .ministry-dashboard .participation-summary {
-        display: flex;
-        flex-direction: column;
-        gap: .65rem;
-        max-height: 300px;
-        overflow-y: auto;
-        padding-right: .25rem;
-    }
-
-    .ministry-dashboard .participation-month {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: .75rem;
-        padding: .65rem .75rem;
-        background: #f8f9fc;
-        border: 1px solid #edf0f5;
-        border-radius: 10px;
-    }
-
-    .ministry-dashboard .participation-month-name {
-        font-size: .88rem;
-        font-weight: 600;
-        color: #495057;
-    }
-
-    .ministry-dashboard .history-details {
-        width: 100%;
-    }
-
-    .ministry-dashboard .history-summary {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-        cursor: pointer;
-        list-style: none;
-        color: #343a40;
-        font-weight: 700;
-    }
-
-    .ministry-dashboard .history-summary::-webkit-details-marker {
-        display: none;
-    }
-
-    .ministry-dashboard .history-chevron {
-        transition: transform .2s ease;
-        color: #6c757d;
-    }
-
-    .ministry-dashboard .history-details[open] .history-chevron {
-        transform: rotate(180deg);
-    }
-
-    @media (max-width: 767.98px) {
-
-        .ministry-dashboard .chart-container {
-            height: 280px;
-        }
-
-        .ministry-dashboard .chart-container-small {
-            height: 250px;
-        }
-
-        .ministry-dashboard .participation-month {
-            align-items: flex-start;
-        }
-
-
-        .ministry-dashboard .dashboard-header {
-            padding: 1.15rem;
-        }
-
-        .ministry-dashboard .dashboard-header h2 {
-            font-size: 1.35rem;
-        }
-
-    }
-
-</style>
+<link
+    rel="stylesheet"
+    href="{% static 'testimony/css/ministry_vision.css' %}"
+>
 
 
 <main class="container-fluid py-4 ministry-dashboard">
@@ -644,369 +397,288 @@
         <div class="row g-3">
 
             <!-- GRÁFICO DE HORAS -->
+
             <div class="col-12">
+
                 <div class="section-card dashboard-card h-100">
+
                     <div class="card-body p-4">
 
                         <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
+
                             <div>
-                                <h5 class="section-title mb-1">Evolução das horas</h5>
+
+                                <h5 class="section-title mb-1">
+                                    Evolução das horas
+                                </h5>
+
                                 <p class="section-description mb-0">
                                     Acompanhe a quantidade de horas realizadas em cada mês do ano de serviço selecionado.
                                 </p>
+
                             </div>
 
                             <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2">
                                 <i class="bi bi-clock me-1"></i>
                                 Horas realizadas
                             </span>
+
                         </div>
 
                         <div class="chart-container">
-                            <canvas id="monthlyHoursChart"
-                                    role="img"
-                                    aria-label="Gráfico de linhas com a evolução mensal das horas realizadas">
+
+                            <canvas
+                                id="monthlyHoursChart"
+                                role="img"
+                                aria-label="Gráfico de linhas com a evolução mensal das horas realizadas">
                             </canvas>
+
                         </div>
 
                     </div>
+
                 </div>
+
             </div>
 
+
             <!-- GRÁFICO DE ESTUDOS BÍBLICOS -->
+
             <div class="col-12 col-xl-6">
+
                 <div class="section-card dashboard-card h-100">
+
                     <div class="card-body p-4">
 
                         <div class="mb-3">
-                            <h5 class="section-title mb-1">Estudos bíblicos</h5>
+
+                            <h5 class="section-title mb-1">
+                                Estudos bíblicos
+                            </h5>
+
                             <p class="section-description mb-0">
                                 Quantidade de estudos registrados por mês.
                             </p>
+
                         </div>
 
                         <div class="chart-container chart-container-small">
-                            <canvas id="monthlyStudiesChart"
-                                    role="img"
-                                    aria-label="Gráfico de barras com a quantidade mensal de estudos bíblicos">
+
+                            <canvas
+                                id="monthlyStudiesChart"
+                                role="img"
+                                aria-label="Gráfico de barras com a quantidade mensal de estudos bíblicos">
                             </canvas>
+
                         </div>
 
                     </div>
+
                 </div>
+
             </div>
 
+
             <!-- PARTICIPAÇÕES MENSAIS -->
+
             <div class="col-12 col-xl-6">
+
                 <div class="section-card dashboard-card h-100">
+
                     <div class="card-body p-4">
 
                         <div class="mb-3">
-                            <h5 class="section-title mb-1">Participações mensais</h5>
+
+                            <h5 class="section-title mb-1">
+                                Participações mensais
+                            </h5>
+
                             <p class="section-description mb-0">
                                 Visualize os meses em que houve participação registrada.
                             </p>
+
                         </div>
 
                         <div class="participation-summary">
 
                             {% for item in monthly_history %}
+
                                 <div class="participation-month">
+
                                     <span class="participation-month-name">
                                         {{ item.month }}
                                     </span>
 
                                     {% if item.participation %}
+
                                         <span class="status-badge bg-success bg-opacity-10 text-success">
                                             <i class="bi bi-check-circle me-1"></i>
                                             Participou
                                         </span>
+
                                     {% elif item.hours_minutes or item.studies %}
+
                                         <span class="status-badge bg-secondary bg-opacity-10 text-secondary">
                                             <i class="bi bi-dash-circle me-1"></i>
                                             Sem participação
                                         </span>
+
                                     {% else %}
+
                                         <span class="status-badge bg-light text-muted">
                                             Sem registros
                                         </span>
+
                                     {% endif %}
+
                                 </div>
+
                             {% empty %}
+
                                 <div class="text-center text-muted py-4">
                                     Nenhum dado disponível para o período.
                                 </div>
+
                             {% endfor %}
 
                         </div>
+
                     </div>
+
                 </div>
+
             </div>
 
         </div>
 
+
         <!-- HISTÓRICO DETALHADO -->
+
         <div class="section-card dashboard-card mt-3">
+
             <div class="card-body p-4">
 
                 <details class="history-details">
+
                     <summary class="history-summary">
+
                         <span>
                             <i class="bi bi-table text-primary me-2"></i>
                             Consultar histórico detalhado
                         </span>
+
                         <i class="bi bi-chevron-down history-chevron"></i>
+
                     </summary>
 
                     <div class="table-responsive mt-3">
+
                         <table class="table table-hover comparison-table align-middle mb-0">
+
                             <thead>
+
                                 <tr>
                                     <th>Mês</th>
                                     <th>Horas realizadas</th>
                                     <th>Estudos bíblicos</th>
                                     <th>Participações</th>
                                 </tr>
+
                             </thead>
 
                             <tbody>
+
                                 {% for item in monthly_history %}
+
                                     <tr>
-                                        <td class="fw-semibold">{{ item.month }}</td>
-                                        <td>{{ item.formatted_hours }}</td>
-                                        <td>{{ item.studies }}</td>
+
+                                        <td class="fw-semibold">
+                                            {{ item.month }}
+                                        </td>
+
                                         <td>
+                                            {{ item.formatted_hours }}
+                                        </td>
+
+                                        <td>
+                                            {{ item.studies }}
+                                        </td>
+
+                                        <td>
+
                                             {% if item.participation %}
+
                                                 <span class="status-badge bg-success bg-opacity-10 text-success">
                                                     <i class="bi bi-check-circle me-1"></i>
                                                     Participou
                                                 </span>
+
                                             {% elif item.hours_minutes or item.studies %}
+
                                                 <span class="status-badge bg-secondary bg-opacity-10 text-secondary">
                                                     <i class="bi bi-dash-circle me-1"></i>
                                                     Sem participação
                                                 </span>
+
                                             {% else %}
+
                                                 <span class="status-badge bg-light text-muted">
                                                     Sem registros
                                                 </span>
+
                                             {% endif %}
+
                                         </td>
+
                                     </tr>
+
                                 {% empty %}
+
                                     <tr>
+
                                         <td colspan="4" class="text-center py-4 text-muted">
                                             Nenhuma evolução disponível para o período selecionado.
                                         </td>
+
                                     </tr>
+
                                 {% endfor %}
+
                             </tbody>
+
                         </table>
+
                     </div>
+
                 </details>
 
             </div>
+
         </div>
 
     </section>
 
-    <!-- DADOS DOS GRÁFICOS -->
+
+    <!-- ================================================== -->
+    <!-- DADOS DOS GRÁFICOS                                 -->
+    <!-- ================================================== -->
+
     {{ monthly_history|json_script:"monthly-history-data" }}
 
-    <!-- CHART.JS -->
+
+    <!-- ================================================== -->
+    <!-- BIBLIOTECA CHART.JS                                -->
+    <!-- ================================================== -->
+
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
 
-            const historyElement = document.getElementById("monthly-history-data");
+    <!-- ================================================== -->
+    <!-- JAVASCRIPT DO DASHBOARD                            -->
+    <!-- ================================================== -->
 
-            if (!historyElement || typeof Chart === "undefined") {
-                console.error("Não foi possível carregar os dados ou a biblioteca dos gráficos.");
-                return;
-            }
+    <script src="{% static 'testimony/js/ministry_vision.js' %}"></script>
 
-            let monthlyHistory = [];
-
-            try {
-                monthlyHistory = JSON.parse(historyElement.textContent);
-            } catch (error) {
-                console.error("Erro ao interpretar o histórico mensal:", error);
-                return;
-            }
-
-            if (!Array.isArray(monthlyHistory) || monthlyHistory.length === 0) {
-                return;
-            }
-
-            const labels = monthlyHistory.map(item => item.month || "");
-
-            /*
-             * Os valores são trabalhados em minutos para preservar a precisão.
-             * Exemplo: 51:17 corresponde a 3077 minutos.
-             */
-            const hoursInMinutes = monthlyHistory.map(item => {
-                const value = Number(item.hours_minutes);
-                return Number.isFinite(value) ? value : 0;
-            });
-
-            const studies = monthlyHistory.map(item => {
-                const value = Number(item.studies);
-                return Number.isFinite(value) ? value : 0;
-            });
-
-            function formatMinutes(totalMinutes) {
-                const safeMinutes = Math.max(0, Math.round(totalMinutes || 0));
-                const hours = Math.floor(safeMinutes / 60);
-                const minutes = safeMinutes % 60;
-
-                return String(hours).padStart(2, "0") + ":" +
-                       String(minutes).padStart(2, "0");
-            }
-
-            Chart.defaults.font.family = "inherit";
-            Chart.defaults.color = "#8a929b";
-
-            const commonOptions = {
-                responsive: true,
-                maintainAspectRatio: false,
-                interaction: {
-                    intersect: false,
-                    mode: "index"
-                },
-                plugins: {
-                    legend: {
-                        display: false
-                    },
-                    tooltip: {
-                        backgroundColor: "#212529",
-                        padding: 12,
-                        cornerRadius: 8,
-                        titleFont: {
-                            weight: "bold"
-                        }
-                    }
-                }
-            };
-
-            // GRÁFICO DE HORAS
-            const hoursCanvas = document.getElementById("monthlyHoursChart");
-
-            if (hoursCanvas) {
-                new Chart(hoursCanvas, {
-                    type: "line",
-                    data: {
-                        labels: labels,
-                        datasets: [{
-                            label: "Horas realizadas",
-                            data: hoursInMinutes,
-                            borderColor: "#0d6efd",
-                            backgroundColor: "rgba(13, 110, 253, 0.10)",
-                            borderWidth: 3,
-                            pointRadius: 4,
-                            pointHoverRadius: 7,
-                            pointBackgroundColor: "#ffffff",
-                            pointBorderColor: "#0d6efd",
-                            pointBorderWidth: 2,
-                            fill: true,
-                            tension: 0.35
-                        }]
-                    },
-                    options: {
-                        ...commonOptions,
-                        plugins: {
-                            ...commonOptions.plugins,
-                            tooltip: {
-                                ...commonOptions.plugins.tooltip,
-                                callbacks: {
-                                    label: function (context) {
-                                        return " Horas realizadas: " +
-                                               formatMinutes(context.parsed.y);
-                                    }
-                                }
-                            }
-                        },
-                        scales: {
-                            x: {
-                                grid: { display: false },
-                                ticks: { maxRotation: 0 }
-                            },
-                            y: {
-                                beginAtZero: true,
-                                title: {
-                                    display: true,
-                                    text: "Horas realizadas"
-                                },
-                                ticks: {
-                                    callback: function (value) {
-                                        return formatMinutes(value);
-                                    }
-                                },
-                                grid: {
-                                    color: "rgba(0, 0, 0, 0.05)"
-                                }
-                            }
-                        }
-                    }
-                });
-            }
-
-            // GRÁFICO DE ESTUDOS BÍBLICOS
-            const studiesCanvas = document.getElementById("monthlyStudiesChart");
-
-            if (studiesCanvas) {
-                new Chart(studiesCanvas, {
-                    type: "bar",
-                    data: {
-                        labels: labels,
-                        datasets: [{
-                            label: "Estudos bíblicos",
-                            data: studies,
-                            backgroundColor: "rgba(25, 135, 84, 0.75)",
-                            hoverBackgroundColor: "#198754",
-                            borderRadius: 7,
-                            maxBarThickness: 38
-                        }]
-                    },
-                    options: {
-                        ...commonOptions,
-                        plugins: {
-                            ...commonOptions.plugins,
-                            tooltip: {
-                                ...commonOptions.plugins.tooltip,
-                                callbacks: {
-                                    label: function (context) {
-                                        return " Estudos bíblicos: " + context.parsed.y;
-                                    }
-                                }
-                            }
-                        },
-                        scales: {
-                            x: {
-                                grid: { display: false },
-                                ticks: { maxRotation: 0 }
-                            },
-                            y: {
-                                beginAtZero: true,
-                                ticks: {
-                                    precision: 0,
-                                    stepSize: 1
-                                },
-                                title: {
-                                    display: true,
-                                    text: "Quantidade de estudos"
-                                },
-                                grid: {
-                                    color: "rgba(0, 0, 0, 0.05)"
-                                }
-                            }
-                        }
-                    }
-                });
-            }
-
-        });
-    </script>
 
     <!-- COMPARAÇÃO ENTRE PERÍODOS -->
 

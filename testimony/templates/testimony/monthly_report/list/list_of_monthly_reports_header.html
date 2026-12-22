@@ -1,51 +1,55 @@
 {% load static %}
 
-<!-- Navbar -->
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+<header>
 
-    <div class="container-fluid">
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
 
-        <a class="navbar-brand" href="/">
-            <i class="bi bi-journal-text me-2"></i>
-            Testimony Assistant
-        </a>
+        <div class="container-fluid">
 
-        <button class="navbar-toggler" type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#navbarNav"
-                aria-controls="navbarNav"
-                aria-expanded="false"
-                aria-label="Toggle navigation">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-journal-text me-2"></i>
+                Testimony Assistant
+            </a>
 
-            <span class="navbar-toggler-icon"></span>
+            <button class="navbar-toggler" type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navbarNav"
+                    aria-controls="navbarNav"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation">
 
-        </button>
+                <span class="navbar-toggler-icon"></span>
 
-        <!-- Navigation menu items -->
-        <div class="collapse navbar-collapse" id="navbarNav">
+            </button>
 
-            <ul class="navbar-nav ms-auto">
+            <!-- Navigation menu items -->
+            <div class="collapse navbar-collapse" id="navbarNav">
 
-                <!-- Home -->
-                <li class="nav-item">
+                <ul class="navbar-nav ms-auto">
 
-                    <a class="nav-link" href="/">
+                    <!-- Home -->
+                    <li class="nav-item">
 
-                        <i class="bi bi-house me-1"></i>
-                        Página Inicial
+                        <a class="nav-link" href="/">
 
-                    </a>
+                            <i class="bi bi-house me-1"></i>
+                            Página Inicial
 
-                </li>
+                        </a>
 
-            </ul>
+                    </li>
+
+                </ul>
+
+            </div>
 
         </div>
 
-    </div>
+    </nav>
 
-</nav>
+    <!-- Local Bootstrap CSS -->
+    <link rel="stylesheet" href="{% static 'testimony/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'testimony/css/style.css' %}">
 
-<!-- Local Bootstrap CSS -->
-<link rel="stylesheet" href="{% static 'testimony/css/bootstrap.min.css' %}">
-<link rel="stylesheet" href="{% static 'testimony/css/style.css' %}">
+</header>

@@ -1,3 +1,4 @@
+
 from django.shortcuts import (
     render,
     redirect,
@@ -5,6 +6,7 @@ from django.shortcuts import (
 )
 
 from django.contrib import messages
+from django.utils import timezone
 
 from testimony.models import (
     Delivery,
@@ -30,7 +32,7 @@ def registry_of_letter_delivery(request):
         delivery = Delivery(
             letter=letter,
             territory=territory,
-            delivery_date=request.POST.get('delivery_date'),
+            delivery_date=timezone.localdate(),
             location=request.POST.get('location')
         )
 
@@ -53,6 +55,7 @@ def registry_of_letter_delivery(request):
         'testimony/letter_delivery/registry/registry_of_letter_delivery.html',
         {
             'letters': letters,
-            'territories': territories
+            'territories': territories,
+            'current_date': timezone.localdate()
         }
     )

@@ -1,3 +1,4 @@
+
 {% load static %}
 
 <!-- ================================== -->
@@ -54,7 +55,7 @@
                     <button
                         type="button"
                         class="nav-link"
-                        onclick="generateMonthlyStrategy()"
+                        data-action="generate-strategy"
                         style="border: none; background: none;"
                     >
 
@@ -74,7 +75,8 @@
                     <button
                         type="button"
                         class="nav-link"
-                        onclick="clearMonthlyHoursPlanner()"
+                        data-action="clear-planning"
+                        data-url="{% url 'planner_of_monthly_hours' %}"
                         style="border: none; background: none;"
                     >
 
@@ -114,59 +116,7 @@
 <!-- JAVASCRIPT -->
 <!-- ================================== -->
 
-<script>
-
-    // ==================================
-    // GERAR ESTRATÉGIA
-    // ==================================
-
-    function generateMonthlyStrategy() {
-
-        const form = document.getElementById(
-            'planner-monthly-hours-form'
-        );
-
-        if (!form) {
-
-            console.error(
-                'Formulário de planejamento mensal não encontrado!'
-            );
-
-            return;
-
-        }
-
-        // Verifica os campos obrigatórios
-        if (!form.reportValidity()) {
-            return;
-        }
-
-        // Envia o formulário
-        form.requestSubmit();
-
-    }
-
-
-    // ==================================
-    // LIMPAR PLANEJAMENTO
-    // ==================================
-
-    function clearMonthlyHoursPlanner() {
-
-        const confirmation = confirm(
-            'Deseja limpar o planejamento e começar novamente?'
-        );
-
-        if (!confirmation) {
-            return;
-        }
-
-        // Retorna à página inicial do planejamento.
-        // A View recuperará o mês e o ano atuais
-        // e não exibirá os resultados anteriores.
-
-        window.location.href = "{% url 'planner_of_monthly_hours' %}";
-
-    }
-
-</script>
+<script
+    src="{% static 'testimony/js/monthly_planner.js' %}"
+    defer
+></script>

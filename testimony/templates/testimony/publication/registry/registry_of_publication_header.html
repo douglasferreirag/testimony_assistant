@@ -1,69 +1,73 @@
 {% load static %}
 
-<!-- Bootstrap CSS local -->
-<link rel="stylesheet" href="{% static 'testimony/css/bootstrap.min.css' %}">
-<link rel="stylesheet" href="{% static 'testimony/css/style.css' %}">
+<header>
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <!-- Bootstrap CSS local -->
+    <link rel="stylesheet" href="{% static 'testimony/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'testimony/css/style.css' %}">
 
-    <div class="container-fluid">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
 
-        <!-- Brand -->
-        <a class="navbar-brand" href="{% url 'homepage' %}">
-            Testimony Assistant
-        </a>
+        <div class="container-fluid">
 
-        <!-- Mobile menu button -->
-        <button
-            class="navbar-toggler"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#navbar-menu"
-            aria-controls="navbar-menu"
-            aria-expanded="false"
-            aria-label="Toggle navigation"
-        >
-            <span class="navbar-toggler-icon"></span>
-        </button>
+            <!-- Brand -->
+            <a class="navbar-brand" href="{% url 'homepage' %}">
+                Testimony Assistant
+            </a>
 
-        <!-- Navigation items -->
-        <div class="collapse navbar-collapse" id="navbar-menu">
+            <!-- Mobile menu button -->
+            <button
+                class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbar-menu"
+                aria-controls="navbar-menu"
+                aria-expanded="false"
+                aria-label="Toggle navigation"
+            >
+                <span class="navbar-toggler-icon"></span>
+            </button>
 
-            <ul class="navbar-nav ms-auto">
+            <!-- Navigation items -->
+            <div class="collapse navbar-collapse" id="navbar-menu">
 
-                <!-- Register -->
-                <li class="nav-item">
-                    <button
-                        class="nav-link btn btn-link"
-                        type="submit"
-                        form="publication-form"
-                    >
-                        Cadastrar
-                    </button>
-                </li>
+                <ul class="navbar-nav ms-auto">
 
-                <!-- Clear -->
-                <li class="nav-item">
-                    <button
-                        class="nav-link btn btn-link"
-                        type="reset"
-                        form="publication-form"
-                    >
-                        Limpar
-                    </button>
-                </li>
+                    <!-- Register -->
+                    <li class="nav-item">
+                        <button
+                            class="nav-link btn btn-link"
+                            type="submit"
+                            form="publication-form"
+                        >
+                            Cadastrar
+                        </button>
+                    </li>
 
-                <!-- Homepage -->
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'homepage' %}">
-                        Página Inicial
-                    </a>
-                </li>
+                    <!-- Clear -->
+                    <li class="nav-item">
+                        <button
+                            class="nav-link btn btn-link"
+                            type="reset"
+                            form="publication-form"
+                        >
+                            Limpar
+                        </button>
+                    </li>
 
-            </ul>
+                    <!-- Homepage -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'homepage' %}">
+                            Página Inicial
+                        </a>
+                    </li>
+
+                </ul>
+
+            </div>
 
         </div>
 
-    </div>
+    </nav>
 
-</nav>
+</header>

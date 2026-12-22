@@ -1,5 +1,7 @@
+
 from django.shortcuts import render, redirect
 from django.contrib import messages
+from django.utils import timezone
 
 from testimony.models import Publication
 
@@ -11,7 +13,7 @@ def registry_of_publication(request):
         publication = Publication(
             id=request.POST.get('id'),
             description=request.POST.get('description'),
-            year=request.POST.get('year')
+            year=timezone.localdate().year
         )
 
         try:
@@ -48,5 +50,8 @@ def registry_of_publication(request):
 
     return render(
         request,
-        'testimony/publication/registry/registry_of_publication.html'
+        'testimony/publication/registry/registry_of_publication.html',
+        {
+            'current_year': timezone.localdate().year
+        }
     )
